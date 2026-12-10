@@ -116,3 +116,16 @@ test('transcript: messages sent to and received from other sessions are remember
   tr.aplicar(t, { type: 'assistant', timestamp: ts, message: { content: [{ type: 'tool_use', id: 'a2', name: 'SendMessage', input: { to: 'uds:/run/x.sock', message: 'x' } }] } });
   assert.deepStrictEqual(tr.vista(t).contactos.map(([n]) => n), ['Pantalla completa', 'Terminal de Claude', 'Kira tasks']);
 });
+
+import { esCarpetaGeneral } from '../renderer/js/autogrupos-core.js';
+test('sessions merely started in the home folder never group or link; an old home team comes apart', () => {
+  for (const p of ['/home/ana', '/home/ana/', '/root', '/']) assert.ok(esCarpetaGeneral(p), p);
+  for (const p of ['/home/ana/proyectos/x', '/home', '/srv/code']) assert.ok(!esCarpetaGeneral(p), p);
+  assert.deepStrictEqual(planAutoGrupos({ miembros: [m('x:a', '/home/ana'), m('x:b', '/home/ana')] }).crear, []);
+  const equipos = [{ id: 7, auto: true, proyecto: '/home/ana' }];
+  assert.deepStrictEqual(planAutoGrupos({ miembros: [m('x:a', '/home/ana', 7), m('x:b', '/home/ana', 7)], equipos }).soltar, [{ equipo: 7, keys: ['x:a', 'x:b'], disolver: true }]);
+  const a = { key: 'x:a', proyecto: '/home/ana', nombres: ['A'], contactos: [['B', 1]], editados: [] }, b = { key: 'x:b', proyecto: '/home/ana', nombres: ['B'], contactos: [], editados: [] };
+  assert.deepStrictEqual(vinculos([a, b]), []);
+  const { clave } = clavesAuto({ miembros: [a, b] });
+  assert.strictEqual(clave.get('x:a'), ''); assert.strictEqual(clave.get('x:b'), '');
+});

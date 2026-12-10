@@ -5,11 +5,16 @@
 // Folder name of a project root: "/srv/code/acme/" → "acme".
 export const nombreProyecto = (p) => String(p || '').replace(/\/+$/, '').split('/').pop() || String(p || '');
 
+// The home folder (or /) is not a project: sessions merely started there have nothing in common, so they never group or link.
+export const esCarpetaGeneral = (p) => /^\/(?:home\/[^/]+|root|Users\/[^/]+)?\/*$/.test(String(p || ''));
+const sinGeneral = (ms) => ms.map((m) => (m.proyecto && esCarpetaGeneral(m.proyecto) ? { ...m, proyecto: '' } : m));
+
 // miembros = live agents of ONE workspace: [{ key, proyecto, equipo }] · equipos = that workspace's teams
 // vetados = projects whose automatic team the user took apart (they stay apart) · sueltos = keys the user took out of an automatic team
 // → { crear: [{ proyecto, keys }], asignar: [{ equipo, keys }], soltar: [{ equipo, keys, disolver }] }
 export function planAutoGrupos({ miembros = [], equipos = [], vetados = [], sueltos = [] }) {
   const veto = new Set(vetados), suelto = new Set(sueltos), porProy = new Map();
+  miembros = sinGeneral(miembros);
   for (const m of miembros) if (m.proyecto) (porProy.get(m.proyecto) || porProy.set(m.proyecto, []).get(m.proyecto)).push(m);
   const crear = [], asignar = [], soltar = [];
   for (const [p, ms] of porProy) {
@@ -89,6 +94,7 @@ const esCluster = (p, proyecto) => typeof p === 'string' && p.startsWith(proyect
 // → [{ a, b, tipo: 'msg' | 'tema', archivos }] (pairs of the same project only)
 export function vinculos(miembros, ahora = Date.now(), ventana = VENTANA_TEMA) {
   const out = [];
+  miembros = sinGeneral(miembros);
   for (let i = 0; i < miembros.length; i++) for (let j = i + 1; j < miembros.length; j++) {
     const A = miembros[i], B = miembros[j];
     if (!A.proyecto || A.proyecto !== B.proyecto) continue;
@@ -107,6 +113,7 @@ export function vinculos(miembros, ahora = Date.now(), ventana = VENTANA_TEMA) {
 // equipos = the space's teams. → { clave: Map(key → team key), nombre: Map(team key → label) }
 export function clavesAuto({ miembros = [], equipos = [], ahora = Date.now() }) {
   const porId = new Map(equipos.map((e) => [e.id, e])), clave = new Map(), nombre = new Map();
+  miembros = sinGeneral(miembros);
   const padre = new Map(miembros.map((m) => [m.key, m.key]));
   const raiz = (k) => { while (padre.get(k) !== k) k = padre.get(k); return k; };
   const links = vinculos(miembros, ahora);
