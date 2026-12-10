@@ -3,7 +3,7 @@
 import { h, base, corta, cadaSiVisible } from './dom.js';
 import { icono, fichaAgente } from './iconos.js';
 import { S, duracion } from './strings.js';
-import { agruparMapa, agruparPorCarpeta, cuentaPorCarpeta, marcarSinVer, ultimaLinea } from './missionmap-core.js';
+import { agruparMapa, cuentaPorCarpeta, marcarSinVer, ultimaLinea } from './missionmap-core.js';
 import { COLORES_EQUIPO } from './teams-core.js';
 import { textoDisparador, textoVueltas } from './loops-core.js';
 
@@ -34,17 +34,13 @@ function mensajeDe(c) {
 
 export function crearMapa({ consolas, espacios, equipos, home, alIr, loops = null, externas = null, alOrdenar = null }) {
   let abierto = false, reloj = 0, filtro = '';
-  let porCarpeta = false; try { porCarpeta = localStorage.getItem('paddock-mapa-carpeta') === '1'; } catch {}
   const previo = new Map(), sinVer = new Set();
   let porCarpetaN = new Map();
-  const vista = h('button', { class: 'boton chico mapa-vista', on: { click: () => { porCarpeta = !porCarpeta; try { localStorage.setItem('paddock-mapa-carpeta', porCarpeta ? '1' : '0'); } catch {} pintarVista(); firma = ''; pintar(); } } });
-  function pintarVista() { vista.textContent = porCarpeta ? S.mapa.porEstado : S.mapa.porCarpeta; vista.title = porCarpeta ? S.mapa.porEstadoTitulo : S.mapa.porCarpetaTitulo; }
-  pintarVista();
   const campo = h('input', { class: 'mapa-filtro', type: 'search', placeholder: S.mapa.filtro, spellcheck: 'false', autocomplete: 'off', 'aria-label': S.mapa.filtroAria });
   const total = h('span', { class: 'guardado ver mapa-total' });
   const cuerpo = h('div', { class: 'mapa-cuerpo' });
   const el = h('aside', { class: 'mapa', role: 'dialog', 'aria-label': S.mapa.titulo, hidden: true },
-    h('header', {}, h('b', {}, S.mapa.titulo), total, h('span', { class: 'hueco' }), vista,
+    h('header', {}, h('b', {}, S.mapa.titulo), total, h('span', { class: 'hueco' }),
       alOrdenar ? h('button', { class: 'boton chico mapa-ordenar', title: S.mapa.ordenarTitulo, on: { click: () => alOrdenar() } }, icono('presets', 13), S.mapa.ordenar) : '',
       h('button', { class: 'b-icono', title: S.mapa.cerrar, 'aria-label': S.mapa.cerrar, on: { click: () => cerrar() } }, icono('cerrar', 15))),
     h('div', { class: 'mapa-buscar' }, campo), cuerpo);
@@ -95,7 +91,7 @@ export function crearMapa({ consolas, espacios, equipos, home, alIr, loops = nul
       nuevo.p = x.p; nuevo.r = x.r; firma = ''; pintar();
     }).catch(() => {});
   }
-  const agrupar = (xs) => (porCarpeta ? agruparPorCarpeta(xs, filtro) : agruparMapa(xs, filtro));
+  const agrupar = (xs) => agruparMapa(xs, filtro);
   const grupos = () => agrupar(items());
 
   function fila(i, ahora) {
@@ -149,7 +145,7 @@ export function crearMapa({ consolas, espacios, equipos, home, alIr, loops = nul
     total.textContent = S.mapa.total(todos.length, espacios.lista.length);
     // Rows are rebuilt only when something changed; otherwise just the "time in state" labels tick (so clicks never get lost).
     const ls = filasLoops();
-    const f = JSON.stringify([filtro, porCarpeta, ls.map(({ l, c }) => [l.id, l.estado, l.fase, l.vueltas, l.tope, l.motivo, l.ultimoObjetivo, c ? c.nombre : '']), gs.map((g) => g.items.map((i) => [i.id, i.estado, i.nombre, i.rol, i.equipo, i.espacio, i.mensaje, i.pedido, i.carpeta, i.sinVer, (resumenes.get(i.id) || {}).p, (resumenes.get(i.id) || {}).r, i.c && i.c.tarea, porCarpetaN.get(String(i.carpeta || '').replace(/\/+$/, '')) || 0]))]);
+    const f = JSON.stringify([filtro, ls.map(({ l, c }) => [l.id, l.estado, l.fase, l.vueltas, l.tope, l.motivo, l.ultimoObjetivo, c ? c.nombre : '']), gs.map((g) => g.items.map((i) => [i.id, i.estado, i.nombre, i.rol, i.equipo, i.espacio, i.mensaje, i.pedido, i.carpeta, i.sinVer, (resumenes.get(i.id) || {}).p, (resumenes.get(i.id) || {}).r, i.c && i.c.tarea, porCarpetaN.get(String(i.carpeta || '').replace(/\/+$/, '')) || 0]))]);
     if (f === firma) { for (const g of gs) for (const i of g.items) { const t = cuerpo.querySelector(`.mapa-fila[data-id="${i.id}"] time`); if (t) t.textContent = duracion(ahora - i.desde); } return; }
     firma = f;
     const seccionLoops = ls.length ? h('section', { class: 'mapa-grupo mapa-loops', 'data-grupo': 'loops' },
