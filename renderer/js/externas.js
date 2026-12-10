@@ -58,7 +58,7 @@ export function crearExternasTarjetas({ mundo, cables, tablero, home, ajustes, a
     if (c.tipo === 'app') { pintarApp(c); return; }
     const pend = c.tipo === 'pendiente';
     const ayuda = pend && c.confiar ? S.externas.confiarAyuda : pend ? S.externas.pendienteAyuda : S.externas.shellAyuda;
-    // Claude waits on "Do you trust this folder?": answer it from the card (Enter = "Yes, proceed", its first option).
+    // Claude waits on "Do you trust this folder?": answer it from the card (main sends Down + Enter: "No, exit" comes first).
     const boton = pend && c.confiar && !c.fin ? h('button', { class: 'v-resp si sh-confiar', type: 'button', on: { click: (e) => { e.stopPropagation(); confiar(c); } } }, S.externas.confiarBoton) : '';
     const cola = pend && c.enCola ? h('div', { class: 'v-u sh-cola' }, h('span', { class: 'v-sig' }, '>'), h('span', { class: 'v-t' }, c.enCola)) : '';
     c.vivo.replaceChildren(h('span', { class: 'sh-ico', 'aria-hidden': 'true' }, icono(pend ? 'chispa' : 'prompt', 22)), h('div', { class: 'sh-titulo', title: c.titulo }, c.titulo || (pend ? 'Claude' : S.externas.shellEtiqueta)), h('div', { class: 'sh-carpeta', title: c.carpeta }, c.carpeta ? corta(c.carpeta, home) : S.externas.sinCarpeta),

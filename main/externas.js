@@ -323,7 +323,14 @@ function crearExternas({ dirClaude = process.env.PADDOCK_CLAUDE_DIR || process.e
     const t = String(texto == null ? '' : texto);
     if (!t || t.length > 100000) return { ok: false, error: 'The text is empty or too long.' };
     // An order to a session that "needs you" is an answer: 1-9 / y / n go as one key, anything else as text + Enter.
-    if (x.tipo === 'pendiente' && !(tipo === 'keys' && x.confiar && t === '\r')) return { ok: false, error: 'Claude is still starting.' };   // only "trust this folder" (Enter) goes now
+    if (x.tipo === 'pendiente' && !(tipo === 'keys' && x.confiar && t === '\r')) return { ok: false, error: 'Claude is still starting.' };   // only "trust this folder" goes now
+    // Claude's trust question lists "No, exit" first and selected: a bare Enter quits Claude. Down picks "Yes, I trust this folder", then Enter.
+    if (x.tipo === 'pendiente') {
+      const e = await LR.enviar(ruta, { type: 'keys', data: '\x1b[B' });
+      if (!e.ok) return e;
+      await new Promise((ok) => setTimeout(ok, 150));
+      return LR.enviar(ruta, { type: 'keys', data: '\r' });
+    }
     if (tipo !== 'keys' && x.estado === 'necesita') {
       const r = respuestaPara(t);
       const e = await LR.enviar(ruta, r.tipo === 'keys' ? { type: 'keys', data: r.dato } : { type: 'text', text: r.dato });
