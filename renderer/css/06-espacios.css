@@ -123,3 +123,8 @@ button.pildora { cursor: default; }
 /* the pill-shaped inputs draw their own focus ring: no extra outline inside them */
 .orden-campo:focus-visible, .mapa-filtro:focus-visible, .preset-nombre:focus-visible, .nombre-edit:focus-visible { outline: none; }
 
+
+/* Team frame corner grip: drag to grow or shrink the whole team */
+.equipo-asa { position: absolute; right: -7px; bottom: -7px; width: 22px; height: 22px; pointer-events: auto; cursor: nwse-resize; border-radius: 0 0 16px 0;
+  border-right: 3px solid color-mix(in srgb, var(--eq) 60%, transparent); border-bottom: 3px solid color-mix(in srgb, var(--eq) 60%, transparent); opacity: .55; transition: opacity .15s; }
+.equipo-asa:hover, body.arrastrando .equipo-asa { opacity: 1; }

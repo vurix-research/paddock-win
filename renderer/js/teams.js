@@ -6,7 +6,7 @@ import { S } from './strings.js';
 import { ESTADOS } from './estados.js';
 import { COLORES_EQUIPO, marcoEquipo, contarEstados, idsEnRect, nombreEquipoLibre, nombreUnico, colorLibre, agruparEn, desagrupar, podarEquipos } from './teams-core.js';
 import { planAutoGrupos, cadena, archivosEnComun, clavesAuto, acomodar, SEP } from './autogrupos-core.js';
-import { lugarLibre, cajaReal } from './geometria.js';
+import { lugarLibre, cajaReal, MIN } from './geometria.js';
 
 // puedePodar(): false while the saved board is still being restored (consoles come back one by one, so teams look empty).
 export function crearEquipos({ externas = () => null, nodos = () => null, mundo, tablero, consolas, espacios, alCambiar, alGuardar, puedePodar = () => true, paraleloDe = () => false, alComparar = () => {} }) {
@@ -131,9 +131,11 @@ export function crearEquipos({ externas = () => null, nodos = () => null, mundo,
     // "Compare": only on the team of a parallel run (same task in N agents); shown by dibujar()
     const comparar = h('button', { class: 'eq-comparar', hidden: true, title: S.paralelo.compararTitulo, on: { pointerdown: (e) => e.stopPropagation(), click: (e) => { e.stopPropagation(); alComparar(t.id); } } }, S.paralelo.comparar);
     const etq = h('div', { class: 'equipo-etq', title: S.equipos.etiquetaTitulo }, h('i', { class: 'eq-punto' }), nombre, contadores, comparar);
-    const el = h('div', { class: 'equipo', 'data-eq': String(t.id) }, etq);
+    const asa = h('div', { class: 'equipo-asa', title: S.equipos.agrandarTitulo });
+    const el = h('div', { class: 'equipo', 'data-eq': String(t.id) }, etq, asa);
     mundo.prepend(el);
     etq.style.touchAction = 'none'; etq.addEventListener('pointerdown', (e) => arrastrarEtiqueta(e, t));
+    asa.style.touchAction = 'none'; asa.addEventListener('pointerdown', (e) => agrandarEquipo(e, t));
     etq.addEventListener('contextmenu', (e) => { e.preventDefault(); abrirMenu(e, t); });
     etq.addEventListener('dblclick', (e) => { e.stopPropagation(); editarNombre(t.id); });
     const m = { el, etq, nombre, contadores, comparar };
@@ -275,20 +277,56 @@ export function crearEquipos({ externas = () => null, nodos = () => null, mundo,
     const ms = [...miembros(t), ...miembrosExt(t), ...miembrosNodo(t)], ini = ms.map((c) => ({ c, x: c.caja.x, y: c.caja.y })), x0 = e.clientX, y0 = e.clientY;
     const etq = e.currentTarget; try { etq.setPointerCapture(e.pointerId); } catch {} etq.classList.add('moviendo'); document.body.classList.add('arrastrando');
     let movio = false;
-    const mover = (m) => {
+    const alMover = (m) => {
       if (m.pointerId !== e.pointerId) return;
       const dx = (m.clientX - x0) / tablero.z, dy = (m.clientY - y0) / tablero.z;
       if (!movio && Math.abs(dx) + Math.abs(dy) < 2) return;
       movio = true;
       for (const i of ini) mover(i.c, i.x + dx, i.y + dy);
+      dibujar();
     };
     const soltar = (u) => {
       if (u.pointerId !== e.pointerId) return;
-      etq.removeEventListener('pointermove', mover); etq.removeEventListener('pointerup', soltar); etq.removeEventListener('pointercancel', soltar);
+      etq.removeEventListener('pointermove', alMover); etq.removeEventListener('pointerup', soltar); etq.removeEventListener('pointercancel', soltar);
       etq.classList.remove('moviendo'); document.body.classList.remove('arrastrando');
       if (movio) alGuardar();
     };
-    etq.addEventListener('pointermove', mover); etq.addEventListener('pointerup', soltar); etq.addEventListener('pointercancel', soltar);
+    etq.addEventListener('pointermove', alMover); etq.addEventListener('pointerup', soltar); etq.addEventListener('pointercancel', soltar);
+  }
+  // Dragging the frame's corner grows or shrinks the whole team: every card keeps its place in the layout, scaled
+  // (positions from the team's top-left corner, and sizes, never under the smallest card size).
+  function agrandarEquipo(e, t) {
+    if (e.button !== 0 || editando) return;
+    e.preventDefault(); e.stopPropagation();
+    consolas.enfocar(null);
+    const ms = [...miembros(t), ...miembrosExt(t), ...miembrosNodo(t)]; if (!ms.length) return;
+    const ini = ms.map((c) => ({ c, caja: { ...c.caja } }));
+    const ox = Math.min(...ini.map((i) => i.caja.x)), oy = Math.min(...ini.map((i) => i.caja.y));
+    const w0 = Math.max(...ini.map((i) => i.caja.x + i.caja.w)) - ox, h0 = Math.max(...ini.map((i) => i.caja.y + i.caja.h)) - oy;
+    const asa = e.currentTarget, x0 = e.clientX, y0 = e.clientY;
+    try { asa.setPointerCapture(e.pointerId); } catch {} document.body.classList.add('arrastrando');
+    let movio = false;
+    const alMover = (m) => {
+      if (m.pointerId !== e.pointerId) return;
+      const dx = (m.clientX - x0) / tablero.z, dy = (m.clientY - y0) / tablero.z;
+      if (!movio && Math.abs(dx) + Math.abs(dy) < 2) return;
+      movio = true;
+      const sx = Math.max(0.2, (w0 + dx) / w0), sy = Math.max(0.2, (h0 + dy) / h0);
+      for (const { c, caja } of ini) {
+        const esNodo = todosNodos().includes(c);
+        const w = esNodo ? caja.w : Math.max(MIN.w, caja.w * sx), hh = esNodo ? caja.h : Math.max(MIN.h, caja.h * sy);
+        c.caja = { ...c.caja, w: Math.round(w), h: Math.round(hh) };
+        mover(c, ox + (caja.x - ox) * sx, oy + (caja.y - oy) * sy);
+      }
+      dibujar();
+    };
+    const soltar = (u) => {
+      if (u.pointerId !== e.pointerId) return;
+      asa.removeEventListener('pointermove', alMover); asa.removeEventListener('pointerup', soltar); asa.removeEventListener('pointercancel', soltar);
+      document.body.classList.remove('arrastrando');
+      if (movio) { for (const { c } of ini) if (c.t && c.t.ajustar) c.t.ajustar(); alCambiar(); alGuardar(); }
+    };
+    asa.addEventListener('pointermove', alMover); asa.addEventListener('pointerup', soltar); asa.addEventListener('pointercancel', soltar);
   }
   // Programmatic block move (tests and tools).
   function moverBloque(id, dx, dy) {

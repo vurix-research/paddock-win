@@ -626,7 +626,7 @@ export const S = {
   equipos: {
     agrupar: 'Group', agruparTitulo: 'Group the selected consoles into a team (Ctrl+G)', limpiar: 'Clear',
     seleccionadas: (n) => `${n} selected`, nombreBase: 'Team', desagrupar: 'Ungroup', cerrarGrupo: 'Close group', cerrarGrupoSeguro: (n) => `Click again: close ${n} consoles`, renombrar: 'Rename', color: 'Color',
-    colores: ['Red', 'Amber', 'Green', 'Blue', 'Violet', 'Pink'], etiquetaTitulo: 'Drag to move the whole team · right-click for options',
+    colores: ['Red', 'Amber', 'Green', 'Blue', 'Violet', 'Pink'], etiquetaTitulo: 'Drag to move the whole team · right-click for options', agrandarTitulo: 'Drag to make the whole team bigger or smaller',
     nombreAria: 'Team name', musica: 'Now playing', anadir: (n) => `Add ${n} to the group`, quitarDe: (n) => `Take ${n} out of the group`, seleccionarMiembros: 'Select its consoles',
     autoTitulo: (p) => `Grouped by itself: these sessions work on the same project (${p}) · drag to move · right-click for options`,
     autoTituloLazo: (p) => `Grouped by itself: these sessions talk to each other or edit the same files of ${p} · drag to move · right-click for options`,
