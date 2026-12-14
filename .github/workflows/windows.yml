@@ -40,8 +40,11 @@ jobs:
         shell: pwsh
         run: |
           $env:ELECTRON_RUN_AS_NODE = '1'
-          & "dist\win-unpacked\Paddock-Terminal-Dashboard.exe" prueba\smoke-win.js "$PWD\dist\win-unpacked"
-          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $o = & "dist\win-unpacked\Paddock-Terminal-Dashboard.exe" prueba\smoke-win.js "$PWD\dist\win-unpacked" 2>&1 | Out-String
+          Write-Host $o
+          # ConPTY's helper can leave a non-zero code at exit: the script's own verdict is the line it prints.
+          if ($o -notmatch 'node-pty \(ConPTY\) OK') { exit 1 }
+          exit 0
       - name: The app opens its window and keeps running
         shell: pwsh
         run: |

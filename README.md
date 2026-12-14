@@ -1,6 +1,6 @@
 # Paddock
 
-A desktop board for Linux that shows all your terminal AI agents (Claude Code, Codex, Gemini and others) on one screen.
+A desktop board for Linux and Windows that shows all your terminal AI agents (Claude Code, Codex, Gemini and others) on one screen.
 
 [![Release](https://img.shields.io/github/v/release/vurix-research/paddock-ia-agent?style=flat-square&label=release)](https://github.com/vurix-research/paddock-ia-agent/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-black?style=flat-square)](LICENSE)
@@ -46,7 +46,21 @@ Every picture is the real app with sample data.
 </tr>
 </table>
 
-## Installation
+## Windows
+
+This repository is the Windows build of Paddock. Download from the [latest release](https://github.com/vurix-research/paddock-win/releases/latest):
+
+| File | What it is |
+|---|---|
+| `paddock-terminal-dashboard-setup-x64.exe` | Installer (per user, no admin rights; adds Start menu and desktop shortcuts) |
+| `paddock-terminal-dashboard-win-x64.zip` | Portable: unzip and run `Paddock-Terminal-Dashboard.exe` |
+
+The builds are not code-signed yet, so SmartScreen may warn the first time: **More info › Run anyway**.
+
+What works on Windows: the board, consoles for every agent (ConPTY; the Shell agent is PowerShell), live Claude Code status through its hooks (run in PowerShell), notes, Git panel, voice, the `paddock` command inside Paddock consoles, and opening an agent in Windows Terminal or cmd.
+Not on Windows yet: window control of outside terminals and the apps dock, Pause all, `paddock-run`, the Now playing card, the plan meter (statusLine), and the system / ports / performance meters (they read Linux `/proc`).
+
+## Installation (Linux)
 
 One line for any x86_64 distro. It picks the right package (.deb, .rpm, an Arch package built from the release PKGBUILD, or the AppImage):
 

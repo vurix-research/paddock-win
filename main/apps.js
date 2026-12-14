@@ -347,7 +347,9 @@ function marcarBloque(apps, id, on, auto = [], comando = comandoDeProceso) {
   return lista;
 }
 // The URL goes as ONE argument to xdg-open (never through a shell).
+// Windows / macOS: Electron's shell.openExternal (the system's default handler).
 function abrirUrlReal(url) {
+  if (process.platform !== 'linux') return require('electron').shell.openExternal(url);
   return new Promise((ok, mal) => execFile('xdg-open', [url], { timeout: 5000 }, (err) => (err ? mal(err) : ok())));
 }
 
