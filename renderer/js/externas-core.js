@@ -10,6 +10,7 @@ export function etiquetaEstado(x) {
   if (x.tipo === 'app') return x.ventana && x.ventana.oculta ? S.externas.estado.appOculta : S.externas.estado.app;
   if (x.tipo === 'pendiente') return x.confiar ? S.externas.estado.confiar : S.externas.estado.pendiente;
   if (x.estado === 'necesita') return S.externas.estado.necesita(x.necesita);
+  if (x.estado === 'trabajando' && x.fondo) return S.externas.estado.fondo;
   return S.externas.estado[x.estado] || S.externas.estado.listo;
 }
 

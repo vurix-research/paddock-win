@@ -130,18 +130,21 @@ html.claro body.moviendo-vista :is(.pildora, .riel, .dock-apps, .banner-retomar,
 /* Sub-agent squares: outside the session card, on its right, each joined to it by a thin line (externas.js pintarSubs). */
 .ext-subs { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
 .ext-subs-lineas { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; }
-.sub-linea { fill: none; stroke: #CFC8C2; stroke-width: 1.5px; stroke-linecap: round; marker-start: url(#puerto-hueso); marker-end: url(#puerto-hueso); }
-.sub-linea.fin { stroke-dasharray: 3 5; opacity: 0.55; }
-.ext-sub { position: absolute; left: 0; top: 0; width: 92px; height: 92px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; padding: 7px 8px;
-  border: 1px solid var(--borde-3, rgba(255, 255, 255, 0.16)); border-radius: 8px; background: var(--consola); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
-  font: 500 10.5px/13px var(--sans); color: var(--tx); pointer-events: auto; cursor: default; transition: opacity 0.3s var(--ease); }
+.sub-linea { fill: none; stroke: #CFC8C2; stroke-width: 2px; stroke-linecap: round; marker-start: url(#puerto-hueso); marker-end: url(#puerto-hueso); }
+.sub-linea.fin { stroke-dasharray: 4 7; opacity: 0.55; }
+/* 276 px squares (3x): a header with a big type label, up to 6 lines of what it is doing, model and running time at the foot. */
+.ext-sub { position: absolute; left: 0; top: 0; width: 276px; height: 276px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: 20px 22px 18px;
+  border: 1.5px solid rgba(255, 255, 255, 0.28); border-radius: 14px; background: var(--consola);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(0, 0, 0, 0.5), 0 18px 44px rgba(0, 0, 0, 0.55);
+  font: 500 19px/25px var(--sans); color: var(--tx); pointer-events: auto; cursor: default; transition: opacity 0.3s var(--ease); }
+.ext-sub:not(.fin) { border-color: rgba(255, 255, 255, 0.42); }
 .ext-sub.fin { opacity: 0.55; }
-.ext-sub .es-cab { display: flex; align-items: center; gap: 5px; min-width: 0; }
-.ext-sub .es-punto { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #E8C27A; animation: sub-late 1.6s ease-in-out infinite; }
-.ext-sub.fin .es-punto { width: auto; height: auto; background: none; border-radius: 0; color: var(--tx-3); font: 700 10px/10px var(--sans); animation: none; }
-.ext-sub .es-tipo { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 600 10px/12px var(--mono); color: var(--tx-3); }
-.ext-sub .es-desc { flex: 1; min-height: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
-.ext-sub .es-pie { display: flex; justify-content: space-between; gap: 4px; font: 500 9.5px/12px var(--mono); color: var(--tx-3); white-space: nowrap; overflow: hidden; }
+.ext-sub .es-cab { display: flex; align-items: center; gap: 10px; min-width: 0; padding-bottom: 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.10); }
+.ext-sub .es-punto { flex: none; width: 13px; height: 13px; border-radius: 50%; background: #E8C27A; box-shadow: 0 0 12px color-mix(in srgb, #E8C27A 60%, transparent); animation: sub-late 1.6s ease-in-out infinite; }
+.ext-sub.fin .es-punto { width: auto; height: auto; background: none; border-radius: 0; box-shadow: none; color: var(--tx-3); font: 700 18px/18px var(--sans); animation: none; }
+.ext-sub .es-tipo { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 600 17px/22px var(--mono); letter-spacing: 0.02em; color: var(--tx-2); }
+.ext-sub .es-desc { flex: 1; min-height: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow-wrap: anywhere; font-weight: 550; }
+.ext-sub .es-pie { display: flex; justify-content: space-between; gap: 8px; font: 500 15px/20px var(--mono); color: var(--tx-3); white-space: nowrap; overflow: hidden; }
 @keyframes sub-late { 50% { opacity: 0.35; } }
 body.modo-foco .ext-sub .es-punto { animation: none; }
 @media (prefers-reduced-motion: reduce) { .ext-sub .es-punto { animation: none; } }
@@ -153,4 +156,17 @@ body.modo-foco .ext-sub .es-punto { animation: none; }
 
 /* Background shell tasks: smaller squares with a dashed edge, after the sub-agent squares. */
 .ext-sub.ext-tarea { border-style: dashed; }
+.ext-sub.ext-tarea.mal { border-color: color-mix(in srgb, var(--rojo, #e5484d) 60%, transparent); }
 .sub-linea.tarea { stroke-dasharray: 2 4; }
+
+/* Background: the turn ended but something it launched still runs. Not Ready, not "needs you": a hollow, dashed chip. */
+.consola.en-fondo .chip { color: var(--tx-2); border-style: dashed; border-color: rgba(255, 255, 255, 0.30); background: transparent; }
+.consola.en-fondo .chip i { background: transparent; box-shadow: inset 0 0 0 1.5px var(--tx-2); animation: respira 2.6s ease-in-out infinite; }
+.mapa-fondo { flex: none; padding: 1px 6px; border-radius: 99px; font: 600 10px/1.4 var(--sans); color: var(--tx-2); border: 1px dashed rgba(255, 255, 255, 0.30); }
+
+/* Needs you: the whole card breathes amber so it cannot be missed among Ready ones. */
+.consola[data-estado=necesita]:not(.terminada) { animation: necesita-late 1.8s ease-in-out infinite; }
+@keyframes necesita-late { 50% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--ambar) 70%, transparent), 0 0 46px color-mix(in srgb, var(--ambar) 45%, transparent), var(--sombra); } }
+body.modo-foco .consola[data-estado=necesita] { animation: none; }
+@media (prefers-reduced-motion: reduce) { .consola[data-estado=necesita] { animation: none; } }
+.aviso-barra.necesita { color: var(--ambar); font-weight: 600; border-color: var(--ambar); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ambar) 40%, transparent), 0 0 24px color-mix(in srgb, var(--ambar) 30%, transparent), var(--sombra-chica); }

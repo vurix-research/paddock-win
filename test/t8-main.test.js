@@ -45,9 +45,10 @@ const CLIENTES = [
   { address: '0xccc3', pid: 300, class: 'paddock-terminal-dashboard', initialClass: 'paddock-terminal-dashboard', workspace: { id: 2, name: '2' }, fullscreen: 0 },
 ];
 
-test('estadoSesion: waiting = needs you (permission or question), busy = working, anything else = ready', () => {
-  assert.deepStrictEqual(X.estadoSesion({ status: 'busy', statusUpdatedAt: 5 }), { estado: 'trabajando', necesita: null, desde: 5 });
-  assert.deepStrictEqual(X.estadoSesion({ status: 'idle' }), { estado: 'listo', necesita: null, desde: null });
+test('estadoSesion: waiting = needs you (permission or question), busy = working, shell = working in the background, anything else = ready', () => {
+  assert.deepStrictEqual(X.estadoSesion({ status: 'busy', statusUpdatedAt: 5 }), { estado: 'trabajando', fondo: false, necesita: null, desde: 5 });
+  assert.deepStrictEqual(X.estadoSesion({ status: 'idle' }), { estado: 'listo', fondo: false, necesita: null, desde: null });
+  assert.deepStrictEqual(X.estadoSesion({ status: 'shell' }), { estado: 'trabajando', fondo: true, necesita: null, desde: null });   // turn ended, a background shell still runs: not Ready
   assert.strictEqual(X.estadoSesion({ status: 'waiting', waitingFor: 'approve Bash(npm test)' }).necesita, 'permiso');
   assert.strictEqual(X.estadoSesion({ status: 'waiting', waitingFor: 'a question' }).necesita, 'pregunta');
   assert.strictEqual(X.estadoSesion({ status: 'waiting', waitingFor: 'question: allow it?' }).necesita, 'permiso'); // both words → permission
@@ -61,10 +62,11 @@ test('leerStat: the command name may hold spaces and parentheses', () => {
   assert.strictEqual(X.leerStat(8, proc), null);
 });
 
-test('leerSesiones: only live interactive sessions (same pid AND same start time), broken files are skipped', () => {
+test('leerSesiones: only live interactive and background sessions (same pid AND same start time), broken files are skipped', () => {
   const proc = armarProc(PROCS), claude = tmp();
   escribirSesion(claude, sesion(111));
-  escribirSesion(claude, sesion(211, { kind: 'bg' }));                       // background session
+  escribirSesion(claude, sesion(211, { kind: 'bg' }));                       // background session (kept: it can ask for a permission)
+  escribirSesion(claude, sesion(212, { kind: 'daemon' }));                   // any other kind is skipped
   escribirSesion(claude, sesion(400, { kind: undefined }));                  // no kind = interactive
   escribirSesion(claude, sesion(500, { procStart: '999' }));                 // pid reused by another process
   escribirSesion(claude, sesion(999));                                       // no such process
@@ -73,14 +75,14 @@ test('leerSesiones: only live interactive sessions (same pid AND same start time
   fs.writeFileSync(path.join(claude, 'sessions', 'notes.txt'), 'x');
   const cache = new Map();
   const l = X.leerSesiones(path.join(claude, 'sessions'), { proc, cache });
-  assert.deepStrictEqual(l.map((s) => s.pid).sort(), [111, 400]);
+  assert.deepStrictEqual(l.map((s) => s.pid).sort(), [111, 211, 400]);
   assert.ok(cache.size >= 6, 'parsed files are cached');
   // a file that changes is read again; a deleted one leaves the cache
   escribirSesion(claude, sesion(111, { status: 'busy' }));
   const futuro = new Date(Date.now() + 5000); fs.utimesSync(path.join(claude, 'sessions', '111.json'), futuro, futuro);   // same-millisecond rewrite on fast disks
   fs.unlinkSync(path.join(claude, 'sessions', '400.json'));
   const l2 = X.leerSesiones(path.join(claude, 'sessions'), { proc, cache });
-  assert.deepStrictEqual(l2.map((s) => [s.pid, s.status]), [[111, 'busy']]);
+  assert.deepStrictEqual(l2.map((s) => [s.pid, s.status]), [[111, 'busy'], [211, 'idle']]);
   assert.strictEqual(X.leerSesiones(path.join(claude, 'nada'), { proc }).length, 0);
 });
 

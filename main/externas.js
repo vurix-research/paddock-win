@@ -31,9 +31,11 @@ function tipoPedido(waitingFor) {
 function estadoSesion(s) {
   s = s && typeof s === 'object' ? s : {};
   const espera = s.status === 'waiting';
-  const estado = espera ? 'necesita' : s.status === 'busy' ? 'trabajando' : 'listo';
+  // 'shell' = the turn ended but a background shell it launched is still running (a build, a render): not Ready yet.
+  const fondo = s.status === 'shell';
+  const estado = espera ? 'necesita' : s.status === 'busy' || fondo ? 'trabajando' : 'listo';
   const desde = Number.isFinite(s.statusUpdatedAt) && s.statusUpdatedAt > 0 ? s.statusUpdatedAt : null;
-  return { estado, necesita: espera ? tipoPedido(s.waitingFor) : null, desde };
+  return { estado, fondo, necesita: espera ? tipoPedido(s.waitingFor) : null, desde };
 }
 
 // /proc/<pid>/stat → { ppid, inicio } or null. The command name sits in parentheses and may hold spaces: cut after the last ")".
@@ -107,7 +109,7 @@ function leerSesiones(dir, { proc = '/proc', cache = new Map() } = {}) {
     }
     const s = c.s;
     if (!s || typeof s !== 'object' || !Number.isInteger(s.pid) || s.pid < 2 || typeof s.sessionId !== 'string' || !ID.test(s.sessionId)) continue;
-    if ((s.kind || 'interactive') !== 'interactive' || s.procStart === undefined || !procesoVivo(s, proc)) continue;
+    if (!['interactive', 'bg'].includes(s.kind || 'interactive') || s.procStart === undefined || !procesoVivo(s, proc)) continue;
     salida.push(s);
   }
   for (const f of cache.keys()) if (!vistos.has(f)) cache.delete(f);
@@ -146,7 +148,7 @@ function armarLista(sesiones, { propios = new Set(), clientes = null, proc = '/p
     if (descendeDe(s.pid, propios, proc)) continue;
     const e = estadoSesion(s), v = clientes ? infoVentana(ventanaDe(s.pid, clientes, proc)) : null;
     l.push({ id: s.sessionId, pid: s.pid, orden: Number(s.procStart) || 0, nombre: corto(s.name, 40) || base(s.cwd) || 'Claude', carpeta: rutaCruda(s.cwd),
-      estado: e.estado, necesita: e.necesita, desde: e.desde, espera: corto(s.waitingFor, 200), ventana: v,
+      estado: e.estado, fondo: e.fondo, necesita: e.necesita, desde: e.desde, espera: corto(s.waitingFor, 200), ventana: v,
       puedeOrdenes: !!LR.socketDe(s.pid, sockets, proc), nombreSesion: corto(s.name, 120), fuenteNombre: corto(s.nameSource, 20) });
   }
   l.sort((a, b) => a.orden - b.orden || a.pid - b.pid);
@@ -258,7 +260,7 @@ function crearExternas({ dirClaude = process.env.PADDOCK_CLAUDE_DIR || process.e
       for (const x of lista) {
         if (!esAgente(x)) continue;
         const w = tails.get(x.id), o = w && w.ruta ? AT.obsDeTail(w.t) : { tam: null, herramientaLarga: false };
-        if (vigia.evaluar(x.id, { trabajando: x.estado === 'trabajando', ...o, ahora: ahora() }, min).atascado) x.atascado = true;
+        if (vigia.evaluar(x.id, { trabajando: x.estado === 'trabajando' && !x.fondo, ...o, ahora: ahora() }, min).atascado) x.atascado = true;
       }
       const f = JSON.stringify(lista);
       if (f !== firma) { firma = f; try { alCambiar(lista); } catch {} }
@@ -284,6 +286,8 @@ function crearExternas({ dirClaude = process.env.PADDOCK_CLAUDE_DIR || process.e
         w.buscadoMs = ahora(); w.ruta = T.rutaTranscripto(dirClaude, x.id, x.carpeta, w.fallos >= 2); if (!w.ruta) w.fallos++;
       }
       if (w.ruta) { T.leerNuevo(w.t, w.ruta); if (!w.subCache) w.subCache = new Map(); x.subagentes = leerSubagentes(w.ruta.replace(/\.jsonl$/, '') + path.sep + 'subagents', { cache: w.subCache, ahora: ahora() }); x.tareas = T.tareasDe(w.t, Date.now()); }
+      // Idle, but a background sub-agent or shell task it launched is still running: it is not done, it is waiting on that.
+      if (x.estado === 'listo' && [...(x.subagentes || []), ...(x.tareas || [])].some((y) => !y.fin)) { x.estado = 'trabajando'; x.fondo = true; }
     }
   }
   function emitirVistas() {

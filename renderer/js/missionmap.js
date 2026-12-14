@@ -110,6 +110,7 @@ export function crearMapa({ consolas, espacios, equipos, home, alIr, loops = nul
       fichaAgente(i.c.agente, 20),
       h('span', { class: 'mapa-txt' },
         h('span', { class: 'mapa-l1' }, h('b', {}, i.nombre),
+          i.c && i.c.fondo && i.estado === 'trabajando' ? h('span', { class: 'mapa-fondo', title: S.mapa.fondoTitulo }, S.mapa.fondo) : '',
           i.sinVer ? h('span', { class: 'mapa-sinver', title: S.mapa.sinVerTitulo }, S.mapa.sinVer) : '',
           juntas > 1 ? h('span', { class: 'mapa-juntas', title: S.mapa.juntasTitulo(juntas) }, S.mapa.juntas(juntas)) : '',
           i.equipo ? h('span', { class: 'mapa-eq', style: { '--eq': COLORES_EQUIPO[i.equipoColor % COLORES_EQUIPO.length][0] } }, h('i'), i.equipo) : '',

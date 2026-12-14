@@ -274,6 +274,7 @@ export function crearExternasTarjetas({ mundo, cables, tablero, home, ajustes, a
   function pintarEstado(c) {
     const e = estadoTarjeta(c, c.fin);
     c.el.dataset.estado = e;
+    c.el.classList.toggle('en-fondo', e === 'trabajando' && c.fondo === true);
     c.el.classList.toggle('terminada', !!c.fin);
     const atascada = c.atascado === true && !c.fin && e === 'trabajando';   // stuck?: set by the main process (no transcript growth)
     c.atascoEl.hidden = !atascada; c.el.classList.toggle('atascada', atascada);
@@ -608,7 +609,11 @@ export function crearExternasTarjetas({ mundo, cables, tablero, home, ajustes, a
   // ---------- the list from the main process ----------
   function poner(lista) {
     if (previa) { const antes = new Map(previa.map((y) => [y.id, y.atascado === true])); for (const x of lista) if (x.atascado === true && antes.get(x.id) === false) notificar((porId(x.id) || x).nombre, S.atasco.aviso(ajustes().atasco ?? 10), x.id); }   // once per episode
-    for (const x of nuevasQueNecesitan(previa, lista)) notificar((porId(x.id) || x).nombre, S.externas.avisoNecesita(x.necesita), x.id);
+    for (const x of nuevasQueNecesitan(previa, lista)) {
+      const c = porId(x.id) || x;
+      notificar(c.nombre, S.externas.avisoNecesita(x.necesita), x.id);   // system notification (only when Paddock is not focused)
+      avisar(`${c.nombre} · ${S.externas.avisoNecesita(x.necesita)}`, 'necesita', 15000, { texto: S.externas.verAhora, fn: () => irA(porId(x.id)) });   // and inside Paddock, when you are looking at it
+    }
     previa = lista; items = lista;
     for (const { de, a } of renombrarPendientes(tarjetas, lista)) {   // the pending card is the session now: same place, same card
       const c = porId(de); if (!c) continue;
@@ -623,7 +628,7 @@ export function crearExternasTarjetas({ mundo, cables, tablero, home, ajustes, a
       const c = porId(x.id);
       if (!c) continue;
       if (c.fin) { c.fin = null; c.el.classList.remove('terminada'); }   // the same session came back
-      Object.assign(c, { n: x.n, subagentes: x.subagentes || [], tareas: x.tareas || [], titulo: x.titulo || '', proyecto: x.proyecto || x.carpeta || c.proyecto, tarea: x.tarea || '', puedeOrdenes: !!x.puedeOrdenes, carpeta: x.carpeta, estado: x.estado, atascado: x.atascado === true, necesita: x.necesita, desde: x.tipo ? x.desde : desdeEstado(c, x), ventana: x.ventana, espera: x.espera || '' });
+      Object.assign(c, { n: x.n, subagentes: x.subagentes || [], tareas: x.tareas || [], titulo: x.titulo || '', proyecto: x.proyecto || x.carpeta || c.proyecto, tarea: x.tarea || '', puedeOrdenes: !!x.puedeOrdenes, carpeta: x.carpeta, estado: x.estado, fondo: x.fondo === true, atascado: x.atascado === true, necesita: x.necesita, desde: x.tipo ? x.desde : desdeEstado(c, x), ventana: x.ventana, espera: x.espera || '' });
       if (x.tipo === 'pendiente') { if (!x.confiar) c.confiando = false; c.confiar = !!x.confiar && !c.confiando; }
       pintarEstado(c); pintarSubs(c); if (c.tipo) pintarShell(c); else if (c.vista) { c.vista.pedido = c.vista.pedido && x.estado === 'necesita' ? c.vista.pedido : null; pintarVista(c); }
       vaciarCola(c);
