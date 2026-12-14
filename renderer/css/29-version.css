@@ -9,10 +9,15 @@
 
 /* Light theme, clean board (it read grey and smudged):
    - the dark theme's black edge vignette greyed the whole light board: here a white pool and a barely-there edge;
-   - the cloud was inverted with CSS filters, so its white-hot core became a grey-black hole: now an SVG matrix maps
-     brightness to red ink (black canvas = white paper, neutral for multiply), core included;
+   - the cloud is light on black and cannot glow on white (inverted it read as a grey hole, as ink as a pink stain): in the light
+     theme it glows exactly as in the dark one, inside a dark island that follows it (nube.js sets --nx/--ny/--nr) and fades into the board;
    - far-zoomed terminal cards were solid black slabs on white: light cards with a dark name (the open terminal stays dark). */
 html.claro #tablero::before { background: radial-gradient(ellipse 70% 60% at 50% 45%, rgba(255, 255, 255, 0.6), transparent 70%), radial-gradient(ellipse 120% 90% at 50% 50%, transparent 60%, rgba(30, 30, 40, 0.05)); }
-html.claro #nube { mix-blend-mode: multiply; filter: url(#tinta-clara); opacity: 0.7; }
+html.claro #nube { mix-blend-mode: normal; filter: none; opacity: 1;
+  -webkit-mask-image: radial-gradient(circle var(--nr, 660px) at var(--nx, 50%) var(--ny, 50%), #000 0%, rgba(0, 0, 0, 0.96) 38%, rgba(0, 0, 0, 0.55) 62%, transparent 100%);
+  mask-image: radial-gradient(circle var(--nr, 660px) at var(--nx, 50%) var(--ny, 50%), #000 0%, rgba(0, 0, 0, 0.96) 38%, rgba(0, 0, 0, 0.55) 62%, transparent 100%); }
 html.claro #mundo.lejos .consola:not(:has(.cartel-retomar)) { --tx: #1C1C1E; --tx-2: #4F4F56; background: #FFFFFF; box-shadow: var(--elev-2); }
 html.claro #mundo.lejos .consola:not(:has(.cartel-retomar)) .cab { background: transparent; color: var(--tx); }
+/* light theme: an idle card fades its text, not the whole card (a half-transparent dark card on white turned into a grey slab) */
+html.claro .consola.calma:not(:hover):not(:focus-within):not(.foco) { opacity: 1; }
+html.claro .consola.calma:not(:hover):not(:focus-within):not(.foco) > :not(.cab) { opacity: 0.5; }
