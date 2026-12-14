@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // Regenera THIRD-PARTY-LICENSES.txt con todos los paquetes de npm que van dentro del instalador.
 // Uso: node prueba/licencias.js          (escribe el archivo)
+//      node prueba/licencias.js --extra <carpeta>   suma un paquete que solo se instala en otro sistema, ya extraído
+//        (Windows: `npm pack @img/sharp-win32-x64@<versión>` y `tar xzf`; la carpeta es la `package/` que sale)
 //      node prueba/licencias.js --lista  (solo imprime nombre@versión de lo que va)
 // Los textos completos de LGPL-3.0 y GPL-3.0 (libvips) salen de /usr/share/licenses/spdx.
 'use strict';
@@ -142,8 +144,37 @@ ${spdx('GPL-3.0-or-later')}`;
 
 const RAYA = '-'.repeat(72);
 
+// --extra <carpeta>: packages that npm installs only on another OS (the Windows build ships @img/sharp-win32-x64).
+function extras(argv = process.argv) {
+  const r = [];
+  for (let i = 0; i < argv.length; i++) if (argv[i] === '--extra' && argv[i + 1]) {
+    const dir = path.resolve(argv[++i]), pkg = leerPkg(dir);
+    r.push({ nombre: pkg.name, version: pkg.version, licencia: String(pkg.license || '').replace(/^\((.*)\)$/, '$1'), dir, pkg });
+  }
+  return r;
+}
+
+// Prebuilt sharp for Windows: its LICENSE is sharp's (Apache-2.0); the libvips DLLs next to the addon are LGPL.
+function notaSharpWindows(p) {
+  const readme = fs.readFileSync(path.join(p.dir, 'README.md'), 'utf8');
+  const tabla = (readme.match(/This software contains third-party libraries[\s\S]*?(?=\nPlease report|$)/) || [''])[0].trim();
+  const versiones = JSON.parse(fs.readFileSync(path.join(p.dir, 'versions.json'), 'utf8'));
+  return `The DLLs in resources/app.asar.unpacked/node_modules/${p.nombre}/lib are prebuilt libvips
+${versiones.vips} and the libraries below, under LGPL-3.0-or-later (full texts in the
+@img/sharp-libvips-linux-x64 entry of this file). They are dynamically linked: you can
+replace them with your own build. The complete corresponding source code, with the build
+scripts, is at https://github.com/lovell/sharp-libvips (the release that ships libvips ${versiones.vips}).
+
+${tabla}
+
+Bundled versions:
+${JSON.stringify(versiones, null, 2)}`;
+}
+
 function generar() {
-  const lista = paquetesDistribuidos();
+  const vistos = new Set();
+  const lista = [...paquetesDistribuidos(), ...extras()].filter((p) => !vistos.has(p.nombre + '@' + p.version) && vistos.add(p.nombre + '@' + p.version))
+    .sort((a, b) => a.nombre.replace(/^@/, '').localeCompare(b.nombre.replace(/^@/, '')) || a.version.localeCompare(b.version));
   const partes = [];
   partes.push(`Paddock-Terminal-Dashboard: third-party software notices
 =========================================================
@@ -159,6 +190,7 @@ ${lista.map((p) => `  ${p.nombre} ${p.version} (${p.licencia || 'see below'})`).
     const textos = archivosLicencia(p.dir);
     let cuerpo = textos.length ? textos.join('\n\n' + '. '.repeat(10).trim() + '\n\n') : textoFaltante(p);
     if (!cuerpo) throw new Error('Sin texto de licencia para ' + p.nombre + ': agregalo en textoFaltante()');
+    if (/^@img\/sharp-win32-/.test(p.nombre)) cuerpo += '\n\n' + notaSharpWindows(p);
     partes.push(`\n${RAYA}\n${p.nombre} ${p.version} (${p.licencia})\n${RAYA}\n\n${cuerpo}\n`);
   }
   return partes.join('');

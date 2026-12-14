@@ -126,7 +126,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force capturas | Out-Null
           $reloj = [Diagnostics.Stopwatch]::StartNew()
-          $p = Start-Process -FilePath $env:PADDOCK_EXE_INSTALADO -ArgumentList '--enable-logging' -PassThru -RedirectStandardOutput capturas\instalada.log -RedirectStandardError capturas\instalada-err.log
+          $p = Start-Process -FilePath $env:PADDOCK_EXE_INSTALADO -ArgumentList '--enable-logging=stderr' -PassThru -RedirectStandardOutput capturas\instalada.log -RedirectStandardError capturas\instalada-err.log
           $ok = $false
           for ($i = 0; $i -lt 180; $i++) { Start-Sleep -Milliseconds 250; if (Get-Process -Name 'Paddock-Terminal-Dashboard' -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 }) { $ok = $true; break } }
           if (-not $ok) { Write-Host 'No window after 45 s'; exit 1 }
@@ -137,8 +137,8 @@ jobs:
           $procs = Get-Process -Name 'Paddock-Terminal-Dashboard' -ErrorAction SilentlyContinue
           $mem = [math]::Round((($procs | Measure-Object WorkingSet64 -Sum).Sum) / 1MB)
           $cpu = [math]::Round((($procs | Measure-Object CPU -Sum).Sum), 1)
-          $errores = @(Get-Content capturas\instalada.log, capturas\instalada-err.log -ErrorAction SilentlyContinue | Select-String -Pattern 'Uncaught|ERROR:CONSOLE|Error:|Refused to|Content Security Policy' | ForEach-Object { $_.Line })
-          $informe = @("AUDIT window after {0:N1} s" -f $arranque, "AUDIT processes $($procs.Count), memory $mem MB, CPU $cpu s in the first seconds", "AUDIT console errors: $($errores.Count)") + ($errores | Select-Object -First 30)
+          $errores = @(Get-Content capturas\instalada.log, capturas\instalada-err.log -ErrorAction SilentlyContinue | Select-String -Pattern 'CONSOLE|Uncaught|Refused to|:ERROR:|:FATAL:' | ForEach-Object { $_.Line })
+          $informe = @(('AUDIT window after {0:N1} s' -f $arranque), "AUDIT processes $($procs.Count), memory $mem MB, CPU $cpu s in the first seconds", "AUDIT console/error lines: $($errores.Count)") + ($errores | Select-Object -First 40)
           $informe | Tee-Object -FilePath capturas\auditoria.txt | Write-Host
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
