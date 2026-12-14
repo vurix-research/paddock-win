@@ -115,6 +115,19 @@ function consola(archivo, args, escribir, marca, ms = 20000) {
   try { execFileSync('taskkill', ['/T', '/F', '/PID', String(raiz.pid)], { stdio: 'ignore' }); } catch {}
   ok('Pause all suspends and resumes a console tree', a > 0 && a === b && reanudo === 1 && c2 > b, `before ${a}, while paused ${b}, after resume ${c2}`);
 
+  // 8. Window control: Notepad shows up in the window list with its process name as class, and gets the focus.
+  try {
+    const E = require(path.join(app, 'main', 'escritorio.js'));
+    const esc = E.crearEscritorio();
+    const np = spawn('notepad.exe', [], { stdio: 'ignore' });
+    let v = null;
+    for (let i = 0; i < 40 && !v; i++) { await new Promise((r) => setTimeout(r, 500)); v = JSON.parse(await esc.run(['clients', '-j'])).find((c) => c.class === 'notepad'); }
+    let activa = '';
+    if (v) { await esc.run(['dispatch', `hl.dsp.focus({ window = "address:${v.address}" })`]); await new Promise((r) => setTimeout(r, 800)); activa = JSON.parse(await esc.run(['activewindow', '-j'])).address || ''; }
+    try { execFileSync('taskkill', ['/F', '/IM', 'notepad.exe'], { stdio: 'ignore' }); } catch {}
+    ok('window control (list + focus)', esc.nombre === 'windows' && !!v && activa === v.address, JSON.stringify({ nombre: esc.nombre, ventana: v && { address: v.address, class: v.class, title: v.title }, activa }));
+  } catch (e) { ok('window control (list + focus)', false, String(e && e.message)); }
+
   process.on('uncaughtException', (e) => console.error('(ignored after the checks)', e && e.message));
   const fallos = resultados.filter((x) => !x.bien).length;
   console.log(`\n${resultados.length - fallos}/${resultados.length} checks passed`);

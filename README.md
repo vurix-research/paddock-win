@@ -57,8 +57,8 @@ This repository is the Windows build of Paddock. Download from the [latest relea
 
 The builds are not code-signed yet, so SmartScreen may warn the first time: **More info › Run anyway**.
 
-What works on Windows: the board, consoles for every agent (ConPTY; the Shell agent is PowerShell), live Claude Code status through its hooks (run in PowerShell), notes, Git panel, voice, the `paddock` command inside Paddock consoles, opening an agent in Windows Terminal or cmd, Pause all (suspends each console's process tree), the System widget (CPU, memory, disk, uptime) and the servers each agent opened (ports).
-Not on Windows yet: window control of outside terminals and the apps dock, `paddock-run`, the Now playing card, the plan meter (statusLine), and network speed, battery and temperature in the System widget.
+What works on Windows: the board, consoles for every agent (ConPTY; the Shell agent is PowerShell), live Claude Code status through its hooks (run in PowerShell), notes, Git panel, voice, the `paddock` command inside Paddock consoles, opening an agent in Windows Terminal or cmd, Pause all (suspends each console's process tree), outside Claude Code sessions as cards and jumping to their window (Windows Terminal, cmd, PowerShell), the System widget (CPU, memory, disk, uptime) and the servers each agent opened (ports).
+Not on Windows yet: the apps dock, `paddock-run`, the Now playing card, the plan meter (statusLine), and network speed, battery and temperature in the System widget.
 
 ## Installation (Linux)
 

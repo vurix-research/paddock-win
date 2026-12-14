@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 
 // Hyprland/Sway app_id, KDE resourceClass or X11 WM_CLASS of the usual terminals (GNOME, KDE, Mint, Xfce, MATE...).
-const CLASES_TERMINAL = Object.freeze(['alacritty', 'kitty', 'foot', 'org.wezfurlong.wezterm', 'com.mitchellh.ghostty', 'konsole', 'org.kde.konsole', 'xterm',
+const CLASES_TERMINAL = Object.freeze(['windowsterminal', 'openconsole', 'conhost', 'cmd', 'powershell', 'pwsh', 'wezterm-gui', 'alacritty', 'kitty', 'foot', 'org.wezfurlong.wezterm', 'com.mitchellh.ghostty', 'konsole', 'org.kde.konsole', 'xterm',
   'org.gnome.terminal', 'gnome-terminal', 'gnome-terminal-server', 'org.gnome.ptyxis', 'org.gnome.console', 'kgx', 'xfce4-terminal', 'mate-terminal',
   'tilix', 'com.gexperts.tilix', 'terminator', 'lxterminal', 'qterminal', 'wezterm']);
 const MAX_CLASES = 24;
@@ -34,6 +34,10 @@ function esTerminal(c, clases = CLASES_TERMINAL) {
 // pid → [child pids] from /proc (one pass). Used to find the shell that runs inside a terminal window.
 function hijosPorPid(proc = '/proc') {
   const m = new Map();
+  if (process.platform === 'win32' && proc === '/proc') {   // Windows: from the background process snapshot
+    for (const [pid, x] of require('./windows-ayudante').procesos()) { if (!m.has(x.ppid)) m.set(x.ppid, []); m.get(x.ppid).push({ pid, inicio: Number(x.inicio) || 0 }); }
+    return m;
+  }
   let nombres; try { nombres = fs.readdirSync(proc); } catch { return m; }
   for (const n of nombres) {
     if (!/^\d+$/.test(n)) continue;

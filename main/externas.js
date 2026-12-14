@@ -38,6 +38,10 @@ function estadoSesion(s) {
 
 // /proc/<pid>/stat → { ppid, inicio } or null. The command name sits in parentheses and may hold spaces: cut after the last ")".
 function leerStat(pid, proc = '/proc') {
+  if (process.platform === 'win32' && proc === '/proc') {   // Windows: the background process snapshot of main/windows-ayudante.js
+    const x = require('./windows-ayudante').procesos().get(pid);
+    return x ? { ppid: x.ppid, inicio: x.inicio } : null;
+  }
   try {
     const t = fs.readFileSync(`${proc}/${pid}/stat`, 'utf8');
     const r = t.slice(t.lastIndexOf(')') + 1).trim().split(/\s+/);   // [state, ppid, ..., starttime (index 19)]
@@ -46,7 +50,8 @@ function leerStat(pid, proc = '/proc') {
   } catch { return null; }
 }
 // Same pid AND same start time (a reused pid is a different process).
-const procesoVivo = (s, proc) => { const st = leerStat(s.pid, proc); return !!st && st.inicio === String(s.procStart); };
+// Windows: Claude's procStart is not in the same unit as the snapshot's creation ticks, so a live pid is enough there.
+const procesoVivo = (s, proc) => { const st = leerStat(s.pid, proc); return !!st && (st.inicio === String(s.procStart) || (process.platform === 'win32' && proc === '/proc')); };
 
 // The pids from `pid` up to the root (pid first). Stops on loops and on very long chains.
 let memo = null;   // per-tick cache of chains (set by conMemo around one synchronous pass)

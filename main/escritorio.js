@@ -45,7 +45,8 @@ function buscarEnPath(cmd, env = process.env) {
 
 // Which desktop is this? Pure: reads only env and the `buscar` answers. → { nombre, exe?, motivo? }
 function detectar({ env = process.env, buscar = (c) => buscarEnPath(c, env), kdotoolPropio = null, plataforma = process.platform } = {}) {
-  if (plataforma !== 'linux') return { nombre: 'ninguno', motivo: 'Jumping to windows is only available on Linux.' };
+  if (plataforma === 'win32') return { nombre: 'windows' };
+  if (plataforma !== 'linux') return { nombre: 'ninguno', motivo: 'Jumping to windows is only available on Linux and Windows.' };
   if (env.HYPRLAND_INSTANCE_SIGNATURE) return { nombre: 'hyprland', exe: buscar('hyprctl') || 'hyprctl' };
   if (env.SWAYSOCK || env.I3SOCK) {
     const exe = buscar('swaymsg') || buscar('i3-msg');
@@ -71,7 +72,7 @@ const correrCon = (ejecutar) => (exe, args, opc = {}) => new Promise((ok, mal) =
   ejecutar(exe, args, { timeout: 4000, maxBuffer: 8 * 1024 * 1024, encoding: 'utf8', ...opc }, (err, so) => (err ? mal(err) : ok(String(so || '').trim())));
 });
 const lanzarLinea = (linea) => new Promise((ok) => {
-  let h; try { h = spawn('sh', ['-c', linea], { detached: true, stdio: 'ignore' }); } catch (e) { return ok(String((e && e.message) || e)); }
+  let h; try { h = process.platform === 'win32' ? spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', `"${linea}"`], { detached: true, stdio: 'ignore', windowsVerbatimArguments: true, windowsHide: true }) : spawn('sh', ['-c', linea], { detached: true, stdio: 'ignore' }); } catch (e) { return ok(String((e && e.message) || e)); }
   h.once('error', (e) => ok(String((e && e.message) || e)));
   h.once('spawn', () => { h.unref(); ok('ok'); });
 });
@@ -241,6 +242,32 @@ function backendX11({ exe, xprop, xdotool, correr }) {
   };
 }
 
+// ---------- Windows (user32 through main/windows-ayudante.js) ----------
+// One desktop ("1"). The class of a window is the name of its process (WindowsTerminal, cmd, pwsh...), lower case.
+function backendWindows({ ayudante = require('./windows-ayudante').ayudante(), procesos = () => require('./windows-ayudante').procesos() } = {}) {
+  const h = (dir) => String(dir).replace(/^0x/, '');
+  const orden = (o) => ayudante.pedir(o).then((r) => (/^True$/i.test(String(r).trim()) ? 'ok' : String(r).trim() || 'failed'), (e) => String((e && e.message) || e));
+  return {
+    maximizadoReal: true,
+    async clientes() {
+      const ps = procesos();
+      return require('./windows-ayudante').leerVentanas(await ayudante.pedir('L')).map((v) => {
+        const clase = ((ps.get(v.pid) || {}).nombre || '').toLowerCase();
+        return { address: v.address, pid: v.pid, class: clase, initialClass: clase, title: v.title, workspace: { id: 1, name: '1' }, fullscreen: v.maximizada ? 1 : 0 };
+      });
+    },
+    espacioActivo: async () => ({ id: 1, name: '1' }),
+    async ventanaActiva() { try { const r = String(await ayudante.pedir('A')).trim(); return /^[0-9a-f]+$/.test(r) && r !== '0' ? '0x' + r : ''; } catch { return ''; } },
+    foco: (dir) => orden(`F ${h(dir)}`),
+    espacio: async () => 'ok',
+    maximizar: (dir, poner) => orden(`X ${h(dir)} ${poner ? 1 : 0}`),
+    minimizar: (dir) => orden(`N ${h(dir)}`),
+    restaurar: (dir) => orden(`F ${h(dir)}`),
+    mover: async () => 'ok',
+    cerrar: (dir) => orden(`C ${h(dir)}`),
+  };
+}
+
 // ---------- KDE Plasma 6 on Wayland (kdotool) ----------
 // One kdotool call lists every window: ids, then pids, then classes, then titles (each action prints one line per window of the stack).
 function backendKde({ exe, correr }) {
@@ -288,6 +315,7 @@ function crearEscritorio({ env = process.env, ejecutar = execFile, buscar, kdoto
   else if (d.nombre === 'sway') impl = emular(backendSway({ exe: d.exe, correr }));
   else if (d.nombre === 'x11') impl = emular(backendX11({ exe: d.exe, xprop: d.xprop, xdotool: d.xdotool, correr }));
   else if (d.nombre === 'kde') impl = emular(backendKde({ exe: d.exe, correr }));
+  else if (d.nombre === 'windows') impl = emular(backendWindows());
   return {
     disponible: !!impl,
     nombre: d.nombre,
@@ -299,4 +327,4 @@ function crearEscritorio({ env = process.env, ejecutar = execFile, buscar, kdoto
 // Error text for "this needs window control" (what the page shows).
 const sinEscritorio = (hypr, accion = 'Jumping') => `${accion} needs window control: ${(hypr && hypr.motivo) || 'supported on Hyprland, Sway, KDE Plasma 6 and X11 sessions.'}`;
 
-module.exports = { crearEscritorio, detectar, leerLua, leerWmctrl, hojasSway, crearHyprland, emular, backendSway, backendX11, backendKde, sinEscritorio, MINIMIZADO };
+module.exports = { crearEscritorio, detectar, leerLua, leerWmctrl, hojasSway, crearHyprland, emular, backendSway, backendX11, backendKde, backendWindows, sinEscritorio, MINIMIZADO };
