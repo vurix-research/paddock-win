@@ -111,7 +111,7 @@ function crearGestor({ enviar, nombreApp, senalar = congelar.senalar }) {
   }
   // All: SIGHUP, and after 1.5 s SIGKILL for the ones still alive (they stay in `vivas` until they exit: onExit removes them).
   // Pause all (emergency brake): SIGSTOP to every process group of the console (the program and its children), SIGCONT to resume.
-  // Not on Windows. → true when the state changed.
+  // On Windows: NtSuspendProcess on the console's process tree (congelar.js). → true when the state changed.
   function congelarConsola(id) {
     const t = vivas.get(id); if (!t || t.congelada || !congelar.soportado()) return false;
     if (!senalar(t.proc.pid, 'SIGSTOP')) return false;

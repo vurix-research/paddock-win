@@ -496,7 +496,7 @@ loops = crearLoops({ consolas, avisar: avisoT4, notificar: (t, x) => window.padd
 // Agents in outside terminals are never signalled. Not on Windows (no POSIX signals): the control stays, disabled, with the reason.
 filas = crearFilasUi({ consolas, externas: () => externasUi, loopDe: (c) => loops.loopDe(c), avisar: avisoT4, notificar: (t, x) => window.paddock.avisar(t, x), alCambiar: () => { guardarLuego(); } });
 freno = crearFreno(loops.motor);
-const sinFreno = info.plataforma === 'win32';
+const sinFreno = false;   // paddock-win: Pause all works on Windows too (NtSuspendProcess, main/congelar.js)
 let frenando = false;
 function pintarFreno() {
   const b = $('#b-pausa'); if (!b || !freno) return;

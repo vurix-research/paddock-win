@@ -15,16 +15,28 @@ const estado = (pid) => { try { const t = fs.readFileSync(`/proc/${pid}/stat`, '
 const hijos = (pid) => fs.readdirSync('/proc').filter((n) => /^\d+$/.test(n)).filter((n) => { try { const t = fs.readFileSync(`/proc/${n}/stat`, 'utf8'); return Number(t.slice(t.lastIndexOf(')') + 1).trim().split(/\s+/)[1]) === pid; } catch { return false; } }).map(Number);
 async function hasta(fn, ms = 3000) { for (let t = 0; t < ms; t += 20) { if (fn()) return true; await esperar(20); } return fn(); }
 
-test('supported only on Linux and macOS', () => {
+test('supported on Linux, macOS and Windows', () => {
   assert.strictEqual(soportado('linux'), true);
   assert.strictEqual(soportado('darwin'), true);
-  assert.strictEqual(soportado('win32'), false);
+  assert.strictEqual(soportado('win32'), true);
+  assert.strictEqual(soportado('freebsd'), false);
 });
 
-test('Windows, bad pids and other signals are refused without signalling anything', () => {
+test('Windows: one PowerShell call suspends the console tree (in the background) and resumes it (waiting), children first on resume', () => {
+  const { scriptWindows } = require('../main/congelar');
+  const llamadas = [];
+  assert.strictEqual(senalar(1234, 'SIGSTOP', { plataforma: 'win32', ejecutar: (a, cb) => { llamadas.push(a); cb(); } }), 1);
+  assert.strictEqual(senalar(1234, 'SIGCONT', { plataforma: 'win32', ejecutar: (a) => { llamadas.push(a); return 'n=3'; } }), 1);
+  assert.strictEqual(senalar(1234, 'SIGCONT', { plataforma: 'win32', ejecutar: () => 'n=0' }), 0);
+  assert.match(llamadas[0][3], /NtSuspendProcess\(\$p\.Handle\)/); assert.match(llamadas[0][3], /\$ids\.Add\(1234\)/); assert.doesNotMatch(llamadas[0][3], /Reverse/);
+  assert.match(llamadas[1][3], /\$ids\.Reverse\(\); .*NtResumeProcess\(\$p\.Handle\)/);
+  assert.strictEqual(senalar(1, 'SIGSTOP', { plataforma: 'win32', ejecutar: () => { throw new Error('no'); } }), 0);
+  assert.ok(scriptWindows(7, 'SIGSTOP').includes('Win32_Process'));
+});
+
+test('bad pids and other signals are refused without signalling anything', () => {
   const llamadas = [];
   const matar = (p, s) => llamadas.push([p, s]);
-  assert.strictEqual(senalar(1234, 'SIGSTOP', { plataforma: 'win32', matar }), 0);
   assert.strictEqual(senalar(1, 'SIGSTOP', { plataforma: 'linux', matar }), 0);
   assert.strictEqual(senalar(0, 'SIGSTOP', { plataforma: 'linux', matar }), 0);
   assert.strictEqual(senalar('12', 'SIGSTOP', { plataforma: 'linux', matar }), 0);

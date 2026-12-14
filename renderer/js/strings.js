@@ -707,7 +707,7 @@ export const S = {
     pausar: 'Pause all', reanudar: 'Resume all',
     pausarTitulo: 'Pause all (Ctrl Shift P): freeze every console in Paddock (the program and its child processes) and pause running laps. Agents in outside terminals are not paused.',
     reanudarTitulo: 'Resume all (Ctrl Shift P): continue every paused console and the laps Pause all paused. Laps you had paused yourself stay paused.',
-    noWindows: 'Pause all is not available on Windows: it needs POSIX signals (SIGSTOP / SIGCONT).',
+    noWindows: 'Pause all is not available here.',
     pausadas: (n, l) => `Paused ${n} ${plural(n, 'console', 'consoles')}${l ? ` and ${l} ${plural(l, 'lap run', 'lap runs')}` : ''}. Outside terminals keep running.`,
     reanudadas: (n, l) => `Resumed ${n} ${plural(n, 'console', 'consoles')}${l ? ` and ${l} ${plural(l, 'lap run', 'lap runs')}` : ''}`,
     nada: 'Nothing to pause: no console is running in Paddock. Outside terminals are never paused.',

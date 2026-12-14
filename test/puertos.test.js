@@ -108,3 +108,11 @@ test('crearPuertos: no agents or a slow window → no scan; changes are sent onc
     p.consola(5, 321); p.consola('x', 'y'); assert.deepStrictEqual(p.consolasRegistradas(), [{ id: '5', pid: 321 }]);
   } finally { fs.rmSync(proc, { recursive: true, force: true }); }
 });
+
+test('Windows: one PowerShell snapshot gives the listening ports of the processes under an agent (loopback / any address only)', () => {
+  const P = require('../main/puertos');
+  const f = P.parsearFotoWindows('P\t100\t4\tpaddock.exe\r\nP\t200\t100\tnode.exe\r\nP\t300\t200\tpython.exe\r\nP\t400\t4\totro.exe\r\nL\t127.0.0.1\t5173\t200\r\nL\t::\t8000\t300\r\nL\t10.0.0.5\t9000\t300\r\nL\t0.0.0.0\t7000\t400\r\n');
+  assert.deepStrictEqual(P.escanearFoto([{ id: 1, pid: 100 }], f), { 1: [{ puerto: 5173, pid: 200, comando: 'node' }, { puerto: 8000, pid: 300, comando: 'python' }] });
+  assert.deepStrictEqual(P.escanearFoto([{ id: 2, pid: 400 }], f), {}, 'the agent itself is never its own server');
+  assert.deepStrictEqual(P.escanearFoto([{ id: 1, pid: 100 }], null), {});
+});

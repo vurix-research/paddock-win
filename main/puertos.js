@@ -1,5 +1,5 @@
 // "Servers per agent": which TCP ports in LISTEN were opened by the processes that descend from an agent (a console of Paddock or an
-// outside Claude session). Linux only, no external tools: /proc/net/tcp{,6} (state 0A, inode) + /proc/<pid>/fd ("socket:[inode]").
+// outside Claude session). Linux: no external tools, /proc/net/tcp{,6} (state 0A, inode) + /proc/<pid>/fd ("socket:[inode]").
 // The pure parts (parsearTcp, descendientes, unir, comandoCorto) are tested with fixtures; the rest reads /proc (the folder can be faked).
 const fs = require('fs');
 const path = require('path');
@@ -93,8 +93,47 @@ function inodesDe(pids, proc = '/proc') {
 const leer = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch { return ''; } };
 const nombreDe = (pid, proc) => comandoCorto(leer(`${proc}/${pid}/cmdline`), leer(`${proc}/${pid}/comm`));
 
+// ---------- Windows: no /proc. One PowerShell call (processes + listening TCP sockets) taken in the background, kept as a snapshot. ----------
+const PS_FOTO = "$ErrorActionPreference='SilentlyContinue'; Get-CimInstance Win32_Process | ForEach-Object { \"P`t$($_.ProcessId)`t$($_.ParentProcessId)`t$($_.Name)\" }; Get-NetTCPConnection -State Listen | ForEach-Object { \"L`t$($_.LocalAddress)`t$($_.LocalPort)`t$($_.OwningProcess)\" }";
+// Text of PS_FOTO → { listen: [{ puerto, inode: pid, ip }], hijos: Map ppid → [{ pid }], nombres: Map pid → name }. On Windows the
+// "inode" of a socket is its owning pid, so unir() works unchanged with duenos = Map pid → pid.
+function parsearFotoWindows(texto) {
+  const listen = [], hijos = new Map(), nombres = new Map();
+  for (const l of String(texto || '').split(/\r?\n/)) {
+    const c = l.split('\t');
+    if (c[0] === 'P' && c.length >= 4) {
+      const pid = Number(c[1]), ppid = Number(c[2]); if (!Number.isInteger(pid) || !Number.isInteger(ppid)) continue;
+      if (!hijos.has(ppid)) hijos.set(ppid, []); hijos.get(ppid).push({ pid });
+      nombres.set(pid, String(c[3]).replace(/\.exe$/i, '').slice(0, 40));
+    } else if (c[0] === 'L' && c.length >= 4) {
+      const ip = c[1], puerto = Number(c[2]), pid = Number(c[3]);
+      if (LOCAL.has(ip) && Number.isInteger(puerto) && puerto > 0 && Number.isInteger(pid) && pid > 4) listen.push({ puerto, inode: pid, ip });
+    }
+  }
+  return { listen, hijos, nombres };
+}
+let fotoWindows = null, pidiendoFoto = false;
+function pedirFotoWindows(ejecutar = require('child_process').execFile) {
+  if (pidiendoFoto) return; pidiendoFoto = true;
+  ejecutar('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', PS_FOTO], { timeout: 15000, maxBuffer: 8 * 1024 * 1024, windowsHide: true }, (err, so) => {
+    pidiendoFoto = false; if (!err || so) fotoWindows = parsearFotoWindows(so);
+  });
+}
+function escanearFoto(raices, foto) {
+  const salida = {};
+  if (!foto || !Array.isArray(raices)) return salida;
+  for (const r of raices) {
+    if (!r || !Number.isInteger(r.pid) || r.pid < 2) continue;
+    const desc = descendientes(r.pid, foto.hijos), duenos = new Map([...desc].map((p) => [p, p]));
+    const l = unir(foto.listen, duenos, (p) => foto.nombres.get(p) || '');
+    if (l.length) salida[String(r.id)] = l;
+  }
+  return salida;
+}
+
 // raices = [{ id, pid }] → { [id]: [{ puerto, pid, comando }] } (only agents with at least one server). One pass over /proc for every agent.
 function escanear(raices, proc = '/proc') {
+  if (process.platform === 'win32' && proc === '/proc') { pedirFotoWindows(); return escanearFoto(raices, fotoWindows); }
   const salida = {};
   if (!Array.isArray(raices) || !raices.length) return salida;
   const listen = [...parsearTcp(leer(`${proc}/net/tcp`)), ...parsearTcp(leer(`${proc}/net/tcp6`))];
@@ -112,6 +151,10 @@ function escanear(raices, proc = '/proc') {
 // must listen on `puerto` right now. Re-reads /proc: the page's view may be a few seconds old.
 function puedeParar(raiz, pid, puerto, { proc = '/proc', propio = process.pid } = {}) {
   if (![raiz, pid, puerto].every(Number.isInteger) || raiz < 2 || pid < 2 || pid === raiz || pid === propio) return false;
+  if (process.platform === 'win32' && proc === '/proc') {
+    const f = fotoWindows; if (!f) return false;
+    return descendientes(raiz, f.hijos).has(pid) && f.listen.some((l) => l.puerto === puerto && l.inode === pid);
+  }
   const desc = descendientes(raiz, hijosPorPid(proc));
   if (!desc.has(pid)) return false;
   const listen = [...parsearTcp(leer(`${proc}/net/tcp`)), ...parsearTcp(leer(`${proc}/net/tcp6`))].filter((l) => l.puerto === puerto);
@@ -121,7 +164,7 @@ function puedeParar(raiz, pid, puerto, { proc = '/proc', propio = process.pid } 
 
 // The refresher. raices() → [{ id, pid }] (read fresh each time); enviar(mapa) is called when something changed. Every 5 s, but only
 // when there are agents and the window is in sight (ventanaLenta() false). `matar` and `lenta` can be faked in tests.
-function crearPuertos({ raices, enviar = () => {}, lenta = () => ventanaLenta(), proc = '/proc', intervalo = INTERVALO_MS, matar = (pid) => process.kill(pid, 'SIGTERM'), setIntervalo = setInterval } = {}) {
+function crearPuertos({ raices, enviar = () => {}, lenta = () => ventanaLenta(), proc = '/proc', intervalo = process.platform === 'win32' ? 10000 : INTERVALO_MS, matar = (pid) => process.kill(pid, 'SIGTERM'), setIntervalo = setInterval } = {}) {
   let mapa = {}, firma = '{}', reloj = null;
   const consolas = new Map();   // card id of a console → pid of its pty (registered by ipc/pty.js)
   function refrescar({ forzar = false } = {}) {
@@ -151,4 +194,4 @@ function crearPuertos({ raices, enviar = () => {}, lenta = () => ventanaLenta(),
   };
 }
 
-module.exports = { direccion, parsearTcp, descendientes, unir, comandoCorto, inodesDe, escanear, puedeParar, crearPuertos, INTERVALO_MS };
+module.exports = { parsearFotoWindows, escanearFoto, PS_FOTO, direccion, parsearTcp, descendientes, unir, comandoCorto, inodesDe, escanear, puedeParar, crearPuertos, INTERVALO_MS };

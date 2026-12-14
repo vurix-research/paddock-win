@@ -63,7 +63,31 @@ function procesos(proc) {
   return m;
 }
 
-function crearSistema({ proc = '/proc', sys = '/sys', raiz = '/', ahora = Date.now } = {}) {
+// CPU ticks summed over every core from os.cpus() (Windows and macOS, where there is no /proc).
+function cpuTicksOs(cpus) {
+  if (!Array.isArray(cpus) || !cpus.length) return null;
+  let ocupado = 0, total = 0;
+  for (const c of cpus) { const t = c.times || {}; const suma = (t.user || 0) + (t.nice || 0) + (t.sys || 0) + (t.irq || 0) + (t.idle || 0); total += suma; ocupado += suma - (t.idle || 0); }
+  return total > 0 ? { ocupado, total } : null;
+}
+// Windows / macOS: CPU %, memory, system disk and uptime from Node's os module. Network, battery, temperature and the
+// heaviest program stay null there (the widget hides what it does not get).
+function crearSistemaOs({ os = require('os'), raiz = process.platform === 'win32' ? (process.env.SystemDrive || 'C:') + '\\' : '/', statfs = fs.statfsSync } = {}) {
+  let ant = null;
+  return function medir() {
+    const cpu = cpuTicksOs(os.cpus());
+    let cpuPct = null;
+    if (ant && cpu && cpu.total > ant.total) cpuPct = Math.round(Math.max(0, Math.min(100, (100 * (cpu.ocupado - ant.ocupado)) / (cpu.total - ant.total))));
+    ant = cpu;
+    const total = os.totalmem(), libre = os.freemem();
+    let disco = null;
+    try { const s = statfs(raiz); const t = s.blocks * s.bsize; disco = t > 0 ? { usado: t - s.bavail * s.bsize, total: t } : null; } catch {}
+    return { cpu: cpuPct, memoria: total ? { usada: Math.max(0, total - libre), total } : null, disco, bajada: null, subida: null, bateria: null, encendido: Math.round(os.uptime()), temperatura: null, pesado: null };
+  };
+}
+
+function crearSistema({ proc = '/proc', sys = '/sys', raiz = '/', ahora = Date.now, plataforma = process.platform } = {}) {
+  if (plataforma !== 'linux') return crearSistemaOs();
   let ant = null;   // { t, cpu, red, procs }
   return function medir() {
     const t = ahora();
@@ -87,4 +111,4 @@ function crearSistema({ proc = '/proc', sys = '/sys', raiz = '/', ahora = Date.n
   };
 }
 
-module.exports = { temperatura, ticksProceso, cpuTicks, memoria, redBytes, bateria, crearSistema };
+module.exports = { cpuTicksOs, crearSistemaOs, temperatura, ticksProceso, cpuTicks, memoria, redBytes, bateria, crearSistema };

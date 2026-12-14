@@ -82,6 +82,35 @@ function consola(archivo, args, escribir, marca, ms = 20000) {
   s.cerrar();
   ok('paddock.cmd reaches the app pipe', llego, JSON.stringify(s.todo.texto.slice(0, 200)));
 
+  // 5. System meters (os module) give CPU %, memory and disk.
+  const S = require(path.join(app, 'main', 'sistema.js'));
+  const medir = S.crearSistema(); medir(); await new Promise((r) => setTimeout(r, 1000));
+  const m = medir();
+  ok('system meters', Number.isInteger(m.cpu) && m.memoria && m.memoria.total > 0 && m.disco && m.disco.total > 0 && m.encendido > 0, JSON.stringify({ cpu: m.cpu, mem: m.memoria, disco: m.disco }));
+
+  // 6. Ports: a server started under this process shows up in the PowerShell snapshot.
+  const PU = require(path.join(app, 'main', 'puertos.js'));
+  const hijo = spawn(process.execPath, ['-e', "require('net').createServer().listen(45123, '127.0.0.1'); setTimeout(() => {}, 60000)"], { env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' }, stdio: 'ignore', windowsHide: true });
+  await new Promise((r) => setTimeout(r, 2500));
+  const foto = await new Promise((r) => require('child_process').execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', PU.PS_FOTO], { maxBuffer: 8 * 1024 * 1024, windowsHide: true }, (_e, so) => r(PU.parsearFotoWindows(so))));
+  const vistos = PU.escanearFoto([{ id: 'x', pid: process.pid }], foto).x || [];
+  try { hijo.kill(); } catch {}
+  ok('ports of an agent\'s servers', vistos.some((v) => v.puerto === 45123 && v.pid === hijo.pid), JSON.stringify(vistos));
+
+  // 7. Pause all: a counter under cmd.exe stops while suspended and runs again after resume.
+  const C = require(path.join(app, 'main', 'congelar.js'));
+  const cuenta = path.join(d, 'cuenta.txt');
+  const raiz = spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/c', `"${process.execPath}" -e "let n=0; setInterval(() => require('fs').writeFileSync(process.argv[1], String(++n)), 100)" "${cuenta}"`], { env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' }, stdio: 'ignore', windowsHide: true, windowsVerbatimArguments: true });
+  const valor = () => { try { return Number(fs.readFileSync(cuenta, 'utf8')) || 0; } catch { return 0; } };
+  await esperar(() => valor() > 3, 10000);
+  C.senalar(raiz.pid, 'SIGSTOP');
+  await new Promise((r) => setTimeout(r, 6000));
+  const a = valor(); await new Promise((r) => setTimeout(r, 1500)); const b = valor();
+  const reanudo = C.senalar(raiz.pid, 'SIGCONT');
+  await new Promise((r) => setTimeout(r, 1500)); const c2 = valor();
+  try { execFileSync('taskkill', ['/T', '/F', '/PID', String(raiz.pid)], { stdio: 'ignore' }); } catch {}
+  ok('Pause all suspends and resumes a console tree', a > 0 && a === b && reanudo === 1 && c2 > b, `before ${a}, while paused ${b}, after resume ${c2}`);
+
   process.on('uncaughtException', (e) => console.error('(ignored after the checks)', e && e.message));
   const fallos = resultados.filter((x) => !x.bien).length;
   console.log(`\n${resultados.length - fallos}/${resultados.length} checks passed`);
