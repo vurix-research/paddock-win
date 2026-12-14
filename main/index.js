@@ -170,7 +170,7 @@ function crearVentana() {
   if (!Number.isFinite(e.x) || !Number.isFinite(e.y) || !posicionVisible(e)) { delete e.x; delete e.y; } // saved on a monitor that is gone
   ventana = new BrowserWindow({
     x: e.x, y: e.y, width: e.width, height: e.height, minWidth: 880, minHeight: 560,
-    title: NOMBRE_VISIBLE, backgroundColor: (() => { try { return A.leerAjustes(datos()).tema === 'claro' ? '#F2F2F4' : '#0C0C0D'; } catch { return '#0C0C0D'; } })(), show: false,
+    title: NOMBRE_VISIBLE, backgroundColor: (() => { try { return A.leerAjustes(datos()).tema === 'claro' ? '#EAEAED' : '#0C0C0D'; } catch { return '#0C0C0D'; } })(), show: false,
     frame: mac, titleBarStyle: mac ? 'hiddenInset' : undefined, trafficLightPosition: mac ? { x: 16, y: 18 } : undefined,
     icon: path.join(RAIZ, 'build', 'icon.png'),
     webPreferences: {
