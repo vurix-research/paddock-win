@@ -52,7 +52,7 @@ This repository is the Windows build of Paddock. Download from the [latest relea
 
 | File | What it is |
 |---|---|
-| `paddock-terminal-dashboard-setup-x64.exe` | Installer (per user, no admin rights; adds Start menu and desktop shortcuts) |
+| `paddock-terminal-dashboard-setup-x64.exe` | One-click installer: double-click and Paddock installs and opens (per user, no admin rights; adds Start menu and desktop shortcuts) |
 | `paddock-terminal-dashboard-win-x64.zip` | Portable: unzip and run `Paddock-Terminal-Dashboard.exe` |
 
 The builds are not code-signed yet, so SmartScreen may warn the first time: **More info › Run anyway**.
