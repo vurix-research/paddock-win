@@ -113,6 +113,14 @@ export function cableEntre(p, q) {
 // Sub-agent squares around a session card (card-local coordinates): columns to the right of the card, as many rows as fit
 // its height, centered on it; each with the curve from the card's right edge to the square's left side.
 export const SUB = { lado: 276, hueco: 18, sep: 72 };   // 3x the first version: what a sub-agent is doing has to read at a glance
+// The space a card really takes on the board: the card plus its sub-agent / task squares on the right (cajasSubs), so no other
+// card ends up under them. Board coordinates; n = how many squares. → { x, y, w, h }
+export function cajaConSubs(caja, n) {
+  if (!caja || !(n > 0)) return caja;
+  const k = cajasSubs(caja.w, caja.h, n);
+  const der = Math.max(...k.map((b) => b.x + SUB.lado)), arr = Math.min(0, ...k.map((b) => b.y)), aba = Math.max(caja.h, ...k.map((b) => b.y + SUB.lado));
+  return { x: caja.x, y: caja.y + arr, w: der, h: aba - arr };
+}
 export function cajasSubs(w, h, n) {
   const paso = SUB.lado + SUB.hueco, filas = Math.max(1, Math.min(n, Math.floor((h + SUB.hueco) / paso)));
   const alto = filas * paso - SUB.hueco, y0 = Math.round((h - alto) / 2);
