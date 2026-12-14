@@ -63,7 +63,7 @@
 .hilo-choque-chispa.vuelta { animation-direction: reverse; }
 /* The label in the middle of a red line: which file both sessions are editing. */
 .hilo-rotulo-fondo { fill: var(--fondo); stroke: #FF4B3E; stroke-width: 1; pointer-events: none; }
-.hilo-rotulo { fill: #FF6B60; font: 600 11px/1 var(--sans); letter-spacing: 0.06em; pointer-events: none; }
+.hilo-rotulo { fill: #FF6B60; font: 600 var(--fs-11)/1 var(--sans); letter-spacing: 0.06em; pointer-events: none; }
 #puerto-cian .puerto-punto { fill: #4CC3D0; } #puerto-cian .puerto-halo { fill: rgba(76, 195, 208, 0.25); } #puerto-cian .puerto-brillo { fill: #E6FDFF; }
 @keyframes chispa-par { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
 @keyframes guiones-par { to { stroke-dashoffset: calc(-24px / var(--z, 1)); } }
@@ -97,7 +97,7 @@ html.claro body.moviendo-vista :is(.pildora, .riel, .dock-apps, .banner-retomar,
 .ext-linea { position: absolute; left: 8px; right: 8px; bottom: 6px; z-index: 2; display: flex; align-items: flex-end; gap: 6px; }
 .ext-linea[hidden] { display: none; }
 .ext-escribir { flex: 1; min-width: 0; height: 28px; max-height: 120px; box-sizing: border-box; padding: 6px 10px; border-radius: 8px; resize: none; overflow-y: auto; display: block;
-  font: 500 12.5px/1.25 var(--mono); color: var(--tx-vivo); background: var(--hover); border: 1px solid var(--borde-2); outline: none; }
+  font: 500 var(--fs-13)/1.25 var(--mono); color: var(--tx-vivo); background: var(--hover); border: 1px solid var(--borde-2); outline: none; }
 .ext-escribir::placeholder { color: var(--tx-3); }
 .ext-escribir:focus { border-color: var(--acento); }
 .ext-escribir:disabled { opacity: 0.6; }
@@ -107,19 +107,19 @@ html.claro body.moviendo-vista :is(.pildora, .riel, .dock-apps, .banner-retomar,
 .ext-mic.transcribiendo { color: var(--acento); border-color: var(--acento); }
 /* Answer buttons inside a permission / question box */
 .ext-vivo .v-resps { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.ext-vivo .v-resp { padding: 4px 10px; border-radius: 6px; font: 600 12px/1.2 var(--sans); color: var(--tx); background: var(--hover); border: 1px solid var(--borde-2); cursor: pointer; }
+.ext-vivo .v-resp { padding: 4px 10px; border-radius: 6px; font: 600 var(--fs-12)/1.2 var(--sans); color: var(--tx); background: var(--hover); border: 1px solid var(--borde-2); cursor: pointer; }
 .ext-vivo .v-resp:hover { border-color: var(--tx-3); }
 .ext-vivo .v-resp.si { background: color-mix(in srgb, var(--acento) 22%, transparent); border-color: var(--acento); }
 .ext-vivo .v-resp.no { color: var(--tx-2); }
 /* Asked / Now under the header of a big outside card (like the Pit wall) */
-.ext-resumen { display: none; position: absolute; left: 0; right: 0; top: 0; height: 40px; box-sizing: border-box; padding: 4px 11px; z-index: 2;
-  background: var(--consola); border-bottom: 1px solid var(--borde-2); font: 500 11.5px/16px var(--sans); color: var(--tx-2); }
+.ext-resumen { display: none; position: absolute; left: 0; right: 0; top: 0; height: 40px; box-sizing: border-box; padding: 4px 12px; z-index: 2;
+  background: var(--consola); border-bottom: 1px solid var(--borde-2); font: 500 var(--fs-12)/16px var(--sans); color: var(--tx-2); }
 .consola.externa.grande.con-resumen .ext-resumen { display: block; }
 .consola.externa.grande.con-resumen .ext-vivo { top: 40px; }
 .ext-resumen .r-linea { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ext-resumen .r-linea[hidden] { display: none; }
-.ext-resumen b { font-weight: 650; color: var(--tx-3); }
-.ext-ctx { font: 600 11px/1 var(--mono); color: var(--tx-3); padding: 2px 6px; border-radius: 6px; border: 1px solid var(--borde-2); white-space: nowrap; }
+.ext-resumen b { font-weight: 600; color: var(--tx-3); }
+.ext-ctx { font: 600 var(--fs-11)/1 var(--mono); color: var(--tx-3); padding: 2px 6px; border-radius: 6px; border: 1px solid var(--borde-2); white-space: nowrap; }
 .ext-ctx[hidden] { display: none; }
 .ext-costo { color: var(--tx-2); }
 .ext-ctx.lleno { color: var(--ambar); border-color: color-mix(in srgb, var(--ambar) 60%, transparent); }
@@ -136,21 +136,21 @@ html.claro body.moviendo-vista :is(.pildora, .riel, .dock-apps, .banner-retomar,
 .ext-sub { position: absolute; left: 0; top: 0; width: 276px; height: 276px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: 20px 22px 18px;
   border: 1.5px solid rgba(255, 255, 255, 0.28); border-radius: 14px; background: var(--consola);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(0, 0, 0, 0.5), 0 18px 44px rgba(0, 0, 0, 0.55);
-  font: 500 19px/25px var(--sans); color: var(--tx); pointer-events: auto; cursor: default; transition: opacity 0.3s var(--ease); }
+  font: 500 var(--fs-22)/25px var(--sans); color: var(--tx); pointer-events: auto; cursor: default; transition: opacity 0.3s var(--ease); }
 .ext-sub:not(.fin) { border-color: rgba(255, 255, 255, 0.42); }
 .ext-sub.fin { opacity: 0.55; }
 .ext-sub .es-cab { display: flex; align-items: center; gap: 10px; min-width: 0; padding-bottom: 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.10); }
 .ext-sub .es-punto { flex: none; width: 13px; height: 13px; border-radius: 50%; background: #E8C27A; box-shadow: 0 0 12px color-mix(in srgb, #E8C27A 60%, transparent); animation: sub-late 1.6s ease-in-out infinite; }
-.ext-sub.fin .es-punto { width: auto; height: auto; background: none; border-radius: 0; box-shadow: none; color: var(--tx-3); font: 700 18px/18px var(--sans); animation: none; }
-.ext-sub .es-tipo { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 600 17px/22px var(--mono); letter-spacing: 0.02em; color: var(--tx-2); }
-.ext-sub .es-desc { flex: 1; min-height: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow-wrap: anywhere; font-weight: 550; }
-.ext-sub .es-pie { display: flex; justify-content: space-between; gap: 8px; font: 500 15px/20px var(--mono); color: var(--tx-3); white-space: nowrap; overflow: hidden; }
+.ext-sub.fin .es-punto { width: auto; height: auto; background: none; border-radius: 0; box-shadow: none; color: var(--tx-3); font: 600 var(--fs-16)/18px var(--sans); animation: none; }
+.ext-sub .es-tipo { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 600 var(--fs-16)/22px var(--mono); letter-spacing: 0.02em; color: var(--tx-2); }
+.ext-sub .es-desc { flex: 1; min-height: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow-wrap: anywhere; font-weight: 500; }
+.ext-sub .es-pie { display: flex; justify-content: space-between; gap: 8px; font: 500 var(--fs-16)/20px var(--mono); color: var(--tx-3); white-space: nowrap; overflow: hidden; }
 @keyframes sub-late { 50% { opacity: 0.35; } }
 body.modo-foco .ext-sub .es-punto { animation: none; }
 @media (prefers-reduced-motion: reduce) { .ext-sub .es-punto { animation: none; } }
 
 /* Stuck agent alert: amber "stuck?" badge in the header of a working console / outside card whose transcript has not grown */
-.insignia-atasco { flex: none; display: inline-flex; align-items: center; height: 18px; padding: 0 7px; border-radius: 8px; font: 600 11px/1 var(--sans); letter-spacing: 0.03em; white-space: nowrap;
+.insignia-atasco { flex: none; display: inline-flex; align-items: center; height: 18px; padding: 0 8px; border-radius: 8px; font: 600 var(--fs-11)/1 var(--sans); letter-spacing: 0.03em; white-space: nowrap;
   color: var(--ambar); border: 1px solid var(--ambar); background: color-mix(in srgb, var(--ambar) 10%, transparent); }
 .insignia-atasco[hidden] { display: none; }
 
@@ -162,7 +162,7 @@ body.modo-foco .ext-sub .es-punto { animation: none; }
 /* Background: the turn ended but something it launched still runs. Not Ready, not "needs you": a hollow, dashed chip. */
 .consola.en-fondo .chip { color: var(--tx-2); border-style: dashed; border-color: rgba(255, 255, 255, 0.30); background: transparent; }
 .consola.en-fondo .chip i { background: transparent; box-shadow: inset 0 0 0 1.5px var(--tx-2); animation: respira 2.6s ease-in-out infinite; }
-.mapa-fondo { flex: none; padding: 1px 6px; border-radius: 99px; font: 600 10px/1.4 var(--sans); color: var(--tx-2); border: 1px dashed rgba(255, 255, 255, 0.30); }
+.mapa-fondo { flex: none; padding: 1px 6px; border-radius: 99px; font: 600 var(--fs-11)/1.4 var(--sans); color: var(--tx-2); border: 1px dashed rgba(255, 255, 255, 0.30); }
 
 /* Needs you: the whole card breathes amber so it cannot be missed among Ready ones. */
 .consola[data-estado=necesita]:not(.terminada) { animation: necesita-late 1.8s ease-in-out infinite; }

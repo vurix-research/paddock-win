@@ -3,25 +3,25 @@
    Glass only on the floating chrome that sits over the board; panels and menus are near-solid so text keeps ≥ 4.5:1.
    The accent marks what is active or primary (focus, working, primary button, switches); selection elsewhere is a neutral lift.
    ===================================================================================================================== */
-.rotulo-nube { font: 500 12px/1 var(--sans); letter-spacing: -0.005em; color: var(--tx-3); }
+.rotulo-nube { font: 500 var(--fs-12)/1 var(--sans); letter-spacing: -0.005em; color: var(--tx-3); }
 .rotulo-nube .marca { color: var(--tx-2); font-weight: 600; }
 
 /* consoles and cards */
 .consola { background: var(--consola); border-color: var(--borde-2); }
 .cab { height: 34px; background: var(--cabeza); box-shadow: inset 0 0.5px 0 var(--luz); padding: 0 6px 0 10px; gap: 8px; }
-.cab .nombre { font-size: 13px; font-weight: 600; letter-spacing: -0.01em; }
-.cab .sub, .cab .ext-tarea { font-size: 12px; color: var(--tx-2); }
-.chip { height: 20px; padding: 0 8px; border-radius: 8px; font: 550 11px/1 var(--sans); gap: 6px; border-color: var(--borde-2); }
+.cab .nombre { font-size: var(--fs-13); font-weight: 600; letter-spacing: -0.01em; }
+.cab .sub, .cab .ext-tarea { font-size: var(--fs-12); color: var(--tx-2); }
+.chip { height: 20px; padding: 0 8px; border-radius: 8px; font: 500 var(--fs-11)/1 var(--sans); gap: 6px; border-color: var(--borde-2); }
 .chip i { width: 6px; height: 6px; }
 .b-cab, .b-cab2 { width: 24px; height: 24px; border-radius: 6px; }
 .b-cab:hover, .b-cab2:hover { background: var(--hover-2); }
-.cab .num-cab { border-radius: 6px; font: 600 11px/13px var(--mono); }
+.cab .num-cab { border-radius: 6px; font: 600 var(--fs-11)/13px var(--mono); }
 .cab .ext-insignia, .cab .ext-ws { border-radius: 6px; }
 .ext-vivo { font-family: var(--mono); line-height: 1.45; padding: 10px 12px 12px; }
 .ext-vivo .v-u { border-radius: 6px; padding: 4px 8px; background: rgba(255, 255, 255, 0.055); }
 .ext-vivo .v-pedido { border-radius: 8px; border-color: color-mix(in srgb, var(--ambar) 70%, transparent); }
-.ext-ro { border-radius: 8px; font: 550 11px/1.2 var(--sans); background: var(--vidrio); backdrop-filter: var(--desenfoque); }
-.sh-titulo { font: 600 15px/1.3 var(--sans); letter-spacing: -0.012em; }
+.ext-ro { border-radius: 8px; font: 500 var(--fs-11)/1.2 var(--sans); background: var(--vidrio); backdrop-filter: var(--desenfoque); }
+.sh-titulo { font: 600 var(--fs-16)/1.3 var(--sans); letter-spacing: -0.012em; }
 
 /* floating chrome: one layer of frosted glass with a hairline of light on top */
 .pildora, .riel, .zoom, .dock-apps, .banner-retomar, .sel-barra, .aviso-foco, .orden-pildora, .barra-lapiz {
@@ -31,10 +31,10 @@
 .marca-app { width: 32px; height: 32px; color: var(--tx); }
 .marca-app svg { display: block; }   /* the Paddock mark keeps its own red, EE2B32 */
 .espacios { padding: 0 3px; }
-.pestana, .pestana:hover { height: 26px; border-radius: 13px; padding: 0 11px; }
+.pestana, .pestana:hover { height: 26px; border-radius: 13px; padding: 0 12px; }
 .pestana:hover { background: var(--hover); }
 .pestana.activa { color: var(--tx); font-weight: 600; background: rgba(255, 255, 255, 0.11); box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.1); }
-.contador { color: var(--tx-2); background: var(--hover-2); font: 600 11px/1 var(--sans); font-variant-numeric: tabular-nums; }
+.contador { color: var(--tx-2); background: var(--hover-2); font: 600 var(--fs-11)/1 var(--sans); font-variant-numeric: tabular-nums; }
 #activas .punto { width: 7px; height: 7px; }
 .controles button { width: 30px; height: 30px; border-radius: 8px; }
 .controles button:hover { background: var(--hover-2); }
@@ -51,45 +51,45 @@ body.uso-abierto #b-uso, body.memoria-abierta #b-memoria { color: var(--tx); bac
 .riel hr { width: 18px; border-top-color: var(--borde-2); margin: 4px 0; }
 .insignia { top: 6px; right: 6px; box-shadow: 0 0 0 2px var(--panel); }
 
-.zoom { height: 36px; border-radius: 16px; padding: 0 5px; }
+.zoom { height: 36px; border-radius: 16px; padding: 0 4px; }
 .zoom button { height: 28px; min-width: 28px; border-radius: 12px; }
 .zoom button:hover { background: var(--hover-2); }
-#z-pct { min-width: 50px; font: 600 12px/1 var(--sans); }
-.pista { font-size: 12px; color: var(--tx-3); }
+#z-pct { min-width: 50px; font: 600 var(--fs-12)/1 var(--sans); }
+.pista { font-size: var(--fs-12); color: var(--tx-3); }
 
 /* menus and popovers: near-solid glass, 12px corners, rows inset by the padding (inner radius = outer − padding) */
 .flotante, .menciones, .plan-pop, .uso-tip, #nota-tip { background: var(--vidrio-fuerte); backdrop-filter: var(--desenfoque); border: 1px solid var(--borde-2); box-shadow: inset 0 0.5px 0 var(--luz), var(--sombra); }
 .flotante { border-radius: 12px; padding: 6px; }
-.fila, .mencion { border-radius: 8px; padding: 7px 9px; }
+.fila, .mencion { border-radius: 8px; padding: 8px 8px; }
 .fila:hover, .fila.sel, .mencion.sel, .mencion:hover { background: var(--hover-2); }
-.fila .txt b { font-size: 13px; }
-.fila .txt small, .mencion small { font-size: 12px; }
-.titulo-sec { font: 600 12px/1 var(--sans); letter-spacing: -0.005em; color: var(--tx-3); padding: 10px 9px 7px; }
-kbd { font: 500 11px/17px var(--mono); min-width: 18px; padding: 0 5px; border-radius: 6px; color: var(--tx-2); background: rgba(255, 255, 255, 0.05); border: 1px solid var(--borde-2); border-bottom-width: 1.5px; }
+.fila .txt b { font-size: var(--fs-13); }
+.fila .txt small, .mencion small { font-size: var(--fs-12); }
+.titulo-sec { font: 600 var(--fs-12)/1 var(--sans); letter-spacing: -0.005em; color: var(--tx-3); padding: 10px 8px 8px; }
+kbd { font: 500 var(--fs-11)/17px var(--mono); min-width: 18px; padding: 0 4px; border-radius: 6px; color: var(--tx-2); background: rgba(255, 255, 255, 0.05); border: 1px solid var(--borde-2); border-bottom-width: 1.5px; }
 
 /* buttons */
-.boton { height: 30px; padding: 0 13px; border-radius: var(--radio-chico); font-weight: 500; background: var(--elevado); border: 1px solid var(--borde-2); box-shadow: inset 0 0.5px 0 var(--luz);
+.boton { height: 30px; padding: 0 12px; border-radius: var(--radio-chico); font-weight: 500; background: var(--elevado); border: 1px solid var(--borde-2); box-shadow: inset 0 0.5px 0 var(--luz);
   transition: background 0.15s var(--ease), border-color 0.15s var(--ease), transform 0.12s var(--ease); }
 .boton:hover { background: var(--elevado-2); border-color: var(--borde-3); }
 .boton.prim, .boton.peligro { font-weight: 600; box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.22), 0 1px 2px rgba(0, 0, 0, 0.3); }
 .boton.fantasma { box-shadow: none; }
 .boton.fantasma:hover { background: var(--hover); }
-.boton.chico { height: 26px; padding: 0 10px; border-radius: 6px; font-size: 12px; }
+.boton.chico { height: 26px; padding: 0 10px; border-radius: 6px; font-size: var(--fs-12); }
 
 /* dialogs and side panels */
 .velo-dialogo { background: rgba(0, 0, 0, 0.48); backdrop-filter: blur(3px); }
 .dialogo { border-radius: 16px; padding: 20px 20px 16px; background: var(--panel); box-shadow: inset 0 0.5px 0 var(--luz), var(--sombra); }
-.dialogo b { font-size: 14px; letter-spacing: -0.012em; }
-.dialogo p { font-size: 13px; line-height: 1.55; }
+.dialogo b { font-size: var(--fs-13); letter-spacing: -0.012em; }
+.dialogo p { font-size: var(--fs-13); line-height: 1.55; }
 .panel, .mapa { border-radius: 16px; background: var(--vidrio-fuerte); backdrop-filter: var(--desenfoque); box-shadow: inset 0 0.5px 0 var(--luz), var(--sombra); }
 .panel > header, .mapa > header { height: 52px; }
-.panel > header b, .mapa > header b { font-size: 14px; letter-spacing: -0.012em; }
+.panel > header b, .mapa > header b { font-size: var(--fs-13); letter-spacing: -0.012em; }
 .panel section { padding: 10px 0 16px; }
 .aj-fila { min-height: 34px; }
-.aj-et small { font-size: 12px; line-height: 1.4; }
-.dialogo.bienvenida h2 { font-size: 20px; font-weight: 600; letter-spacing: -0.022em; line-height: 1.2; margin: 0 0 8px; text-wrap: balance; }
-.dialogo.bienvenida p { font-size: 13px; line-height: 1.55; color: var(--tx-2); }
-.vacio-boveda b, .mem-vacio b { font-size: 16px; letter-spacing: -0.015em; }
+.aj-et small { font-size: var(--fs-12); line-height: 1.4; }
+.dialogo.bienvenida h2 { font-size: var(--fs-22); font-weight: 600; letter-spacing: -0.022em; line-height: 1.2; margin: 0 0 8px; text-wrap: balance; }
+.dialogo.bienvenida p { font-size: var(--fs-13); line-height: 1.55; color: var(--tx-2); }
+.vacio-boveda b, .mem-vacio b { font-size: var(--fs-16); letter-spacing: -0.015em; }
 
 /* inputs: one look everywhere */
 .form-agente input:not([type=color]), .form-agente select, .campo-t4, .mapa-filtro, .preset-nombre, .git-msj, .mem-campo, .mem-sub, .ruta, .bv-ruta, .n-pie {
@@ -113,20 +113,20 @@ kbd { font: 500 11px/17px var(--mono); min-width: 18px; padding: 0 5px; border-r
 /* order bar */
 .orden-pildora { height: 48px; border-radius: 24px; padding: 0 20px; }
 .orden-pildora:focus-within { border-color: color-mix(in srgb, var(--acento) 60%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 14%, transparent), var(--sombra); }
-.orden-campo { font-size: 14px; letter-spacing: -0.008em; }
+.orden-campo { font-size: var(--fs-13); letter-spacing: -0.008em; }
 .aviso-barra, .pista-respuesta { border-radius: 12px; backdrop-filter: var(--desenfoque); }
 
 /* dock */
-.dock-apps { border-radius: 16px; padding: 9px 8px 6px; }
+.dock-apps { border-radius: 16px; padding: 8px 8px 6px; }
 .dock-ico { border-radius: 12px; }
 .dock-ico:hover { background: var(--hover-2); }
-.dock-nom { font: 500 11px/1.2 var(--sans); }
+.dock-nom { font: 500 var(--fs-11)/1.2 var(--sans); }
 .dock-mono { border-radius: 12px; }
 
 /* usage and map numbers */
-.uso-mes-n b { font: 650 30px/1 var(--sans); letter-spacing: -0.03em; }
-.mapa-grupo-t { font: 600 12px/1 var(--sans); }
-.mapa-l1 b { font-size: 13px; }
+.uso-mes-n b { font: 600 30px/1 var(--sans); letter-spacing: -0.03em; }
+.mapa-grupo-t { font: 600 var(--fs-12)/1 var(--sans); }
+.mapa-l1 b { font-size: var(--fs-13); }
 
 /* the system asks for less: honor it */
 @media (prefers-reduced-transparency: reduce) {
@@ -155,19 +155,19 @@ kbd { font: 500 11px/17px var(--mono); min-width: 18px; padding: 0 5px; border-r
 .consola[data-estado=necesita].foco { box-shadow: 0 0 0 1px var(--ambar), 0 0 0 4px color-mix(in srgb, var(--ambar) 22%, transparent), 0 14px 34px rgba(0, 0, 0, 0.5); }
 /* 2. Dock badges: the workspace number is information, not an alarm: neutral like the window count; "hidden" reads as a quiet tag. */
 .dock-ins, .dock-n { height: 15px; min-width: 15px; padding: 0 4px; border-radius: 8px; background: var(--elevado-2); color: var(--tx); border: 1px solid var(--borde-3);
-  font: 650 9.5px/13px var(--mono); font-variant-numeric: tabular-nums; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45); }
+  font: 600 var(--fs-11)/13px var(--mono); font-variant-numeric: tabular-nums; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45); }
 .dock-ins { right: -5px; top: -4px; }
 .dock-n { left: -5px; top: -4px; color: var(--tx-2); }
-.dock-ins.oculta { top: auto; bottom: -3px; right: 50%; transform: translateX(50%); height: 13px; padding: 0 5px; background: var(--panel); color: var(--tx-3); border-color: var(--borde-2);
-  font: 600 8.5px/11px var(--sans); letter-spacing: 0; box-shadow: none; }
+.dock-ins.oculta { top: auto; bottom: -3px; right: 50%; transform: translateX(50%); height: 13px; padding: 0 4px; background: var(--panel); color: var(--tx-3); border-color: var(--borde-2);
+  font: 600 var(--fs-11)/11px var(--sans); letter-spacing: 0; box-shadow: none; }
 /* 3. The vault label keeps a readable size when the board is zoomed out (--z is the board zoom). */
-.rotulo-nube { font-size: max(12px, calc(12px / var(--z, 1))); gap: max(7px, calc(7px / var(--z, 1))); }
+.rotulo-nube { font-size: max(12px, calc(12px / var(--z, 1))); gap: max(8px, calc(8px / var(--z, 1))); }
 /* 4. Settings: the two-way choice is a segmented control (active by inversion, not two red buttons), on its own line under the label. */
 .aj-fila.apilada { flex-direction: column; align-items: stretch; gap: 8px; }
 .aj-fila.apilada .segmentado { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
 .segmentado button { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* 5. Settings text fields: same field style as the rest of the app (they were bare inputs). */
-.aj-campo { height: 30px; padding: 0 10px; font-size: 12px; color: var(--tx); background: rgba(0, 0, 0, 0.28); border: 1px solid var(--borde-2); border-radius: var(--radio-chico); outline: none; user-select: text;
+.aj-campo { height: 30px; padding: 0 10px; font-size: var(--fs-12); color: var(--tx); background: rgba(0, 0, 0, 0.28); border: 1px solid var(--borde-2); border-radius: var(--radio-chico); outline: none; user-select: text;
   transition: border-color 0.15s, box-shadow 0.15s; }
 .aj-campo::placeholder { color: var(--tx-4); }
 .aj-campo:focus { border-color: color-mix(in srgb, var(--acento) 70%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 16%, transparent); }

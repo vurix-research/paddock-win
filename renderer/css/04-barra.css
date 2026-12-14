@@ -5,15 +5,15 @@ body[data-plataforma=darwin] .barra { padding-left: 84px; }
 .barra .izq, .barra .der { display: flex; align-items: center; gap: 8px; }
 .barra button, .barra .pildora { -webkit-app-region: no-drag; }
 .marca-app { width: 30px; height: 30px; display: grid; place-items: center; color: var(--acento-icono); margin-right: 2px; }
-.pildora { height: 30px; display: flex; align-items: center; gap: 7px; padding: 0 11px; border-radius: 15px; background: color-mix(in srgb, var(--panel) 88%, transparent); border: 1px solid var(--borde-2);
+.pildora { height: 30px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 15px; background: color-mix(in srgb, var(--panel) 88%, transparent); border: 1px solid var(--borde-2);
   box-shadow: var(--sombra-chica); backdrop-filter: blur(12px); font-weight: 500; color: var(--tx); white-space: nowrap; }
 .pildora > svg { color: var(--tx-2); }
 #proyecto { max-width: 240px; }
 #proyecto-nombre { overflow: hidden; text-overflow: ellipsis; }
 .espacios { padding: 0 3px; gap: 2px; }
-.pestana { height: 24px; display: flex; align-items: center; gap: 6px; padding: 0 9px; border-radius: 12px; font-weight: 600; }
+.pestana { height: 24px; display: flex; align-items: center; gap: 6px; padding: 0 8px; border-radius: 12px; font-weight: 600; }
 .pestana.activa { color: var(--tx); background: color-mix(in srgb, var(--acento) 13%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acento) 55%, transparent); }
-.contador { min-width: 16px; height: 15px; padding: 0 4px; border-radius: 8px; display: inline-grid; place-items: center; font: 600 9.5px/1 var(--sans); color: var(--acento-texto); background: color-mix(in srgb, var(--acento) 18%, transparent); }
+.contador { min-width: 16px; height: 15px; padding: 0 4px; border-radius: 8px; display: inline-grid; place-items: center; font: 600 var(--fs-11)/1 var(--sans); color: var(--acento-texto); background: color-mix(in srgb, var(--acento) 18%, transparent); }
 .b-icono { width: 24px; height: 24px; display: inline-grid; place-items: center; border-radius: 12px; color: var(--tx-2); transition: color 0.15s, background 0.15s; }
 .b-icono:hover { color: var(--tx); background: var(--hover); }
 .b-icono.activo { color: var(--acento-icono); background: var(--acento-suave); }
@@ -27,7 +27,7 @@ body[data-plataforma=darwin] .barra { padding-left: 84px; }
 .controles .cerrar:hover { color: var(--sobre-acento); background: var(--acento-solido); }
 
 /* ---------- tool rail ---------- */
-.riel { position: fixed; left: 14px; top: 50%; transform: translateY(-50%); z-index: 30; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 5px;
+.riel { position: fixed; left: 14px; top: 50%; transform: translateY(-50%); z-index: 30; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px;
   border-radius: 20px; background: color-mix(in srgb, var(--panel) 90%, transparent); border: 1px solid var(--borde-2); box-shadow: var(--sombra-chica); backdrop-filter: blur(12px); }
 .riel button { width: 32px; height: 32px; border-radius: 16px; display: grid; place-items: center; color: var(--tx-2); transition: color 0.15s, background 0.15s; }
 .riel button:hover { color: var(--tx); background: var(--hover); }
@@ -40,11 +40,11 @@ body[data-plataforma=darwin] .barra { padding-left: 84px; }
   background: color-mix(in srgb, var(--panel) 90%, transparent); border: 1px solid var(--borde-2); box-shadow: var(--sombra-chica); backdrop-filter: blur(12px); }
 .zoom button { height: 24px; min-width: 24px; display: grid; place-items: center; border-radius: 12px; color: var(--tx-2); transition: color 0.15s, background 0.15s; }
 .zoom button:hover { color: var(--tx); background: var(--hover); }
-#z-pct { min-width: 46px; font-weight: 600; font-size: 12px; color: var(--tx); font-variant-numeric: tabular-nums; }
+#z-pct { min-width: 46px; font-weight: 600; font-size: var(--fs-12); color: var(--tx); font-variant-numeric: tabular-nums; }
 
 /* hint on the empty board (not a button: text only) */
-.pista { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 20; display: flex; align-items: center; gap: 5px; color: var(--tx-3); font-size: 12px; pointer-events: none; transition: opacity 0.2s var(--ease); white-space: nowrap; }
-.pista .sep { color: var(--tx-3); margin: 0 5px; }
+.pista { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 20; display: flex; align-items: center; gap: 4px; color: var(--tx-3); font-size: var(--fs-12); pointer-events: none; transition: opacity 0.2s var(--ease); white-space: nowrap; }
+.pista .sep { color: var(--tx-3); margin: 0 4px; }
 .pista kbd + kbd { margin-left: -2px; }
 body.con-consolas .pista { opacity: 0; }
 

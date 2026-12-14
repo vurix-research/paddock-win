@@ -1,0 +1,21 @@
+/* Type, numbers and the 8 px grid, applied on top of every earlier layer (tokens in 00-tokens.css).
+   The loose sizes of the older sheets were moved to the five --fs-* steps; this sheet settles the roles. */
+body { font: var(--t-13); letter-spacing: -0.003em; }
+/* panel and dialog titles: 16/24, tight */
+.panel > header b, .mapa > header b, .dialogo > b, .dialogo b:first-child, .sh-titulo, .vacio-boveda b, .mem-vacio b { font-size: var(--fs-16); line-height: var(--lh-16); font-weight: 600; letter-spacing: var(--tr-16); }
+.dialogo.bienvenida h2 { font: var(--t-22); letter-spacing: var(--tr-22); }
+/* secondary text */
+small, .fila .txt small, .mencion small, .aj-et small { font-size: var(--fs-12); }
+/* labels and keys: mono 11 */
+.titulo-sec { font: 600 var(--fs-11)/var(--alto-rotulo) var(--sans); letter-spacing: 0; color: var(--tx-2); padding: 0 var(--e-3); }
+kbd { font: var(--t-11); line-height: 16px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 5px; letter-spacing: 0; text-align: center; white-space: nowrap; }
+/* figures: one face, tabular, wherever a value can change */
+.num, #z-pct, .paso .valor, .eq-n, .mapa-l1 time, .pildora.plan, .plan-pop-fila b, .uso-usd, .uso-mes-n b, .uso-eje, .uso-carpeta b, .uso-tip-t b, .uso-tip-fila b, .n-cuenta, .contador,
+.dock-ins, .dock-n, .sn-t, .an-n, .wg-val, .wg-vel, .wg-hora, .wg-seg, .wg-timer, .wg-d, .wg-dato-v, #activas b, #necesitan-n, .selector .fila-cantidad .cant-n, .rend-maq b,
+.wg-cuenta .wg-cuenta-n, .wg-stat b, .wg-cambios .mas, .wg-cambios .menos, .tour-paso, .riel .riel-badge, .ce-chip time, .diff-nums, .rendimiento .rend-sistema, .rendimiento .rend-cpu,
+.rendimiento .rend-ram, .ext-ctx, .num-cab, .cola-ord { font-family: var(--num); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+/* heights on the grid: side-panel headers 48, list rows 32, section labels 24 */
+.panel > header, .mapa > header { height: 48px; padding-left: var(--e-5); padding-right: var(--e-3); }
+.fila, .mencion { min-height: var(--alto-fila); padding: var(--e-1) var(--e-3); border-radius: var(--radio-fila); }
+.panel section { padding: var(--e-2) 0 var(--e-4); }
+.dialogo { padding: var(--e-5) var(--e-5) var(--e-4); }

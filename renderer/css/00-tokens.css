@@ -1,0 +1,23 @@
+/* Design tokens (loaded first): one type scale, one number face, one spacing grid. Every other sheet reads these.
+   Type: 5 sizes (22 / 16 / 13 / 12 / 11) and 3 weights (400 / 500 / 600); nothing under 11 px, tracking tightens as size grows.
+   Numbers: mono + tabular, so a value changes without moving its column.
+   Space: multiples of 8 with a 4 px half step. Row heights sit on the same grid. */
+:root {
+  --fs-22: 22px; --fs-16: 16px; --fs-13: 13px; --fs-12: 12px; --fs-11: 11px;
+  --lh-22: 28px; --lh-16: 24px; --lh-13: 20px; --lh-12: 16px; --lh-11: 16px;
+  --peso-1: 400; --peso-2: 500; --peso-3: 600;
+  --tr-22: -0.018em; --tr-16: -0.012em;
+  /* full `font` shorthands (size/line/face); the mono one is for labels, keys and figures */
+  --t-22: 600 var(--fs-22)/var(--lh-22) "Paddock Sans", system-ui, sans-serif;
+  --t-16: 600 var(--fs-16)/var(--lh-16) "Paddock Sans", system-ui, sans-serif;
+  --t-13: 400 var(--fs-13)/var(--lh-13) "Paddock Sans", system-ui, sans-serif;
+  --t-12: 400 var(--fs-12)/var(--lh-12) "Paddock Sans", system-ui, sans-serif;
+  --t-11: 500 var(--fs-11)/var(--lh-11) "Paddock Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --num: "Paddock Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --e-1: 4px; --e-2: 8px; --e-3: 12px; --e-4: 16px; --e-5: 20px; --e-6: 24px; --e-8: 32px; --e-10: 40px;
+  --alto-rotulo: 24px; --alto-fila: 32px; --alto-cabecera: 40px; --alto-barra: 44px;
+  --radio-tarjeta: 8px; --radio-fila: 12px; --radio-vidrio: 22px;
+  /* spring used by the glass surfaces when they open (stiffness 380, damping 30 ≈ 260 ms) and the plain close */
+  --resorte: linear(0, 0.127 4.6%, 0.411 10.3%, 0.906 22.1%, 1.03 27.9%, 1.079 34.4%, 1.071 42.2%, 1.014 58.3%, 0.998 70.1%, 1);
+  --t-abrir: 260ms; --t-cerrar: 120ms;
+}

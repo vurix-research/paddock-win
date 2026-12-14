@@ -1,7 +1,7 @@
 /* Servers per agent: ":5173" chips in a card header and their small menu (menu-cab styles are reused). */
 .puertos-chips { flex: none; display: inline-flex; align-items: center; gap: 4px; }
 .puertos-chips[hidden] { display: none; }
-.puerto-chip { flex: none; height: 18px; padding: 0 6px; border-radius: 8px; border: 1px solid var(--borde-2); background: transparent; color: var(--tx-2); font: 600 11px/1 var(--mono); cursor: pointer; transition: border-color 0.15s, color 0.15s; }
+.puerto-chip { flex: none; height: 18px; padding: 0 6px; border-radius: 8px; border: 1px solid var(--borde-2); background: transparent; color: var(--tx-2); font: 600 var(--fs-11)/1 var(--mono); cursor: pointer; transition: border-color 0.15s, color 0.15s; }
 .puerto-chip:hover, .puerto-chip:focus-visible { color: var(--tx); border-color: var(--borde-3); }
 .puerto-chip.mas { color: var(--tx-3, var(--tx-2)); }
 .puertos-menu .pm-cmd { margin-left: 6px; font-weight: 400; opacity: 0.7; }

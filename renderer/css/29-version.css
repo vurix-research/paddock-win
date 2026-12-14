@@ -1,7 +1,7 @@
 /* New version pill in the top bar (renderer/js/version.js). */
-.pildora.nueva-version { display: inline-flex; align-items: center; gap: 2px; padding: 0 4px 0 10px; font: 550 12px/1 var(--sans); color: var(--tx); }
+.pildora.nueva-version { display: inline-flex; align-items: center; gap: 2px; padding: 0 4px 0 10px; font: 500 var(--fs-12)/1 var(--sans); color: var(--tx); }
 .pildora.nueva-version[hidden] { display: none; }
-.nueva-version .nv-ir { display: inline-flex; align-items: center; gap: 7px; height: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.nueva-version .nv-ir { display: inline-flex; align-items: center; gap: 8px; height: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .nueva-version .nv-ir:hover { color: #fff; }
 .nueva-version .punto { width: 7px; height: 7px; border-radius: 50%; background: var(--acento); }
 .nueva-version .nv-x { display: inline-grid; place-items: center; width: 22px; height: 22px; border: 0; border-radius: 50%; background: none; color: var(--tx-3); cursor: pointer; }

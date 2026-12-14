@@ -25,8 +25,8 @@
 
 /* Type rhythm: 11 / 12 / 13 / 14 px, weights 400 · 500 · 600 only, labels never wider than their box, numbers tabular. */
 body { font-kerning: normal; }
-.riel-nom { font: 500 10.5px/1.1 var(--sans); letter-spacing: 0.005em; }
-.riel button { gap: 5px; }
+.riel-nom { font: 500 var(--fs-11)/1.1 var(--sans); letter-spacing: 0.005em; }
+.riel button { gap: 4px; }
 .pildora, .boton, .segmentado button { font-weight: 500; letter-spacing: -0.003em; }
 .panel > header b, .mapa > header b, .dialogo b, .mapa-grupo-t span { font-weight: 600; letter-spacing: -0.01em; }
 small, .ayuda, .sh-ayuda, .mapa-l2, .mapa-l3 { line-height: 1.45; }
@@ -37,7 +37,7 @@ small, .ayuda, .sh-ayuda, .mapa-l2, .mapa-l3 { line-height: 1.45; }
 
 /* App icons: crisp, same optical size, a soft contact shadow instead of halos. */
 .dock-img, .app-ico-grande, .aa-fila img, .menu-ico-app img { image-rendering: auto; object-fit: contain; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.35)); }
-.dock-mono { background: linear-gradient(180deg, #2E2E32, #222225); border: 1px solid var(--filo); box-shadow: var(--brillo); font: 600 13px/1 var(--sans); letter-spacing: 0.01em; }
+.dock-mono { background: linear-gradient(180deg, #2E2E32, #222225); border: 1px solid var(--filo); box-shadow: var(--brillo); font: 600 var(--fs-13)/1 var(--sans); letter-spacing: 0.01em; }
 .menu-ico-app { width: 16px; height: 16px; flex: none; display: inline-grid; place-items: center; }
 .menu-ico-app img { width: 16px; height: 16px; }
 
@@ -49,13 +49,13 @@ small, .ayuda, .sh-ayuda, .mapa-l2, .mapa-l3 { line-height: 1.45; }
 .dock-ico:hover .dock-quitar, .dock-ico:focus-visible .dock-quitar { opacity: 1; transform: none; pointer-events: auto; }
 .dock-quitar:hover { background: var(--acento-solido); border-color: transparent; color: var(--sobre-acento); }
 .dock-apps { padding-top: 8px; }
-.aviso-accion { margin-left: 10px; padding: 2px 8px; border-radius: 6px; font: 600 12px/1.4 var(--sans); color: var(--tx); background: var(--hover-2); }
+.aviso-accion { margin-left: 10px; padding: 2px 8px; border-radius: 6px; font: 600 var(--fs-12)/1.4 var(--sans); color: var(--tx); background: var(--hover-2); }
 .aviso-accion:hover { background: var(--acento-solido); color: var(--sobre-acento); }
 
 /* System widget: the two extra facts under the meters. */
 .wg-datos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--borde); }
 .wg-dato { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.wg-dato-v { font: 500 12px/1.2 var(--sans); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wg-dato-v { font: 500 var(--fs-12)/1.2 var(--sans); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wg-medidor.caliente .wg-val { color: var(--ambar); }
 
 /* Sticky notes like Windows: a colored top bar (+ · … ×), the text right under it, a format bar while typing. */
@@ -68,9 +68,9 @@ small, .ayuda, .sh-ayuda, .mapa-l2, .mapa-l3 { line-height: 1.45; }
 .nodo.nota .n-colores[hidden] { display: none; }
 .nodo.nota .n-colores .n-punto { width: 22px; height: 22px; border-radius: 50%; background: var(--c); border: 0; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25); }
 .nodo.nota .n-colores .n-punto.on { box-shadow: 0 0 0 2px #1C1C1E, 0 0 0 3.5px var(--tx); }
-.nodo.nota .n-cuerpo { flex: 1; padding: 12px 16px 14px; font: 400 14px/1.55 var(--sans); color: var(--tx); cursor: text; }
+.nodo.nota .n-cuerpo { flex: 1; padding: 12px 16px 14px; font: 400 var(--fs-13)/1.55 var(--sans); color: var(--tx); cursor: text; }
 .nodo.nota .n-vacia { color: var(--tx-3); }
-.nodo.nota .n-edit { flex: 1; width: 100%; min-height: 0; margin: 0; padding: 12px 16px 14px; border: 0; border-radius: 0; background: transparent; color: var(--tx); font: 400 14px/1.55 var(--sans); resize: none; outline: none; box-shadow: none; }
+.nodo.nota .n-edit { flex: 1; width: 100%; min-height: 0; margin: 0; padding: 12px 16px 14px; border: 0; border-radius: 0; background: transparent; color: var(--tx); font: 400 var(--fs-13)/1.55 var(--sans); resize: none; outline: none; box-shadow: none; }
 .nodo.nota .n-formato { flex: none; display: flex; gap: 2px; padding: 4px 6px; border-top: 1px solid var(--borde); background: rgba(0, 0, 0, 0.18); }
 .nodo.nota .n-formato[hidden] { display: none; }
 .nodo.nota .n-formato .n-btn { opacity: 1; color: var(--tx-2); }

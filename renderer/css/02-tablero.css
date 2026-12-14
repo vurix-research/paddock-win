@@ -15,15 +15,15 @@
 @keyframes pulso-cable { to { stroke-dashoffset: -14; } }
 
 /* label and empty state of the cloud (in world coordinates) */
-.rotulo-nube { position: absolute; left: 0; top: 0; display: flex; gap: 7px; white-space: nowrap; font: 500 11px/1 var(--sans); color: var(--tx-3); pointer-events: none; }
+.rotulo-nube { position: absolute; left: 0; top: 0; display: flex; gap: 8px; white-space: nowrap; font: 500 var(--fs-11)/1 var(--sans); color: var(--tx-3); pointer-events: none; }
 .rotulo-nube .marca { color: var(--tx-2); }
 .rotulo-nube .sep { color: var(--tx-4); }
 .vacio-boveda { position: absolute; left: 0; top: 0; width: 320px; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; }
 .vacio-boveda .ilustra { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; color: var(--tx-2); border: 1px solid var(--borde-2); background: var(--panel); box-shadow: var(--sombra-chica); margin-bottom: 8px; }
-.vacio-boveda b { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
-.vacio-boveda p { color: var(--tx-3); font-size: 13px; line-height: 1.5; max-width: 280px; margin-bottom: 8px; }
-#nota-tip { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; display: flex; gap: 8px; align-items: baseline; padding: 5px 9px; border-radius: 6px; background: var(--elevado); border: 1px solid var(--borde-2); box-shadow: var(--sombra-chica); font-size: 12px; white-space: nowrap; }
-#nota-tip span { color: var(--tx-3); font-size: 11px; }
+.vacio-boveda b { font-size: var(--fs-16); font-weight: 600; letter-spacing: -0.01em; }
+.vacio-boveda p { color: var(--tx-3); font-size: var(--fs-13); line-height: 1.5; max-width: 280px; margin-bottom: 8px; }
+#nota-tip { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; display: flex; gap: 8px; align-items: baseline; padding: 4px 8px; border-radius: 6px; background: var(--elevado); border: 1px solid var(--borde-2); box-shadow: var(--sombra-chica); font-size: var(--fs-12); white-space: nowrap; }
+#nota-tip span { color: var(--tx-3); font-size: var(--fs-11); }
 
 /* Touchscreen: drag handles keep the finger (otherwise the browser takes it for scrolling and cancels the drag). */
 .nodo .n-cab, .nodo [data-arrastre], .nodo .borde, .nodo .asa, .nodo[data-tipo="texto"], .nodo[data-tipo="imagen"], .nodo[data-tipo="diagrama"], .nodo[data-tipo="sonando"], .nodo[data-tipo="widget"] { touch-action: none; }
@@ -31,4 +31,4 @@
 /* !important: tablero.js sets the dot grid size and offset inline on every pan / zoom; the picture stays still and covers the window. */
 #tablero.con-fondo { background-image: var(--fondo-img); background-size: cover !important; background-position: center !important; background-repeat: no-repeat; }
 .fila-fondo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-.fila-fondo .fondo-error { flex-basis: 100%; text-align: right; color: var(--rojo, #E5484D); font-size: 12px; }
+.fila-fondo .fondo-error { flex-basis: 100%; text-align: right; color: var(--rojo, #E5484D); font-size: var(--fs-12); }
