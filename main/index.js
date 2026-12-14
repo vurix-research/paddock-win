@@ -156,6 +156,15 @@ function guardarEstadoVentana() {
   try { A.escribirJson(path.join(datos(), 'ventana.json'), { ...ventana.getNormalBounds(), maximizada: ventana.isMaximized() }); } catch {}
 }
 
+// Light theme: Hyprland setups with active_opacity < 1 let a dark wallpaper through and turn the white board grey, so the
+// window is made opaque while the theme is light; the dark theme keeps the user's transparency. Silently does nothing elsewhere.
+async function opacidadSegunTema(tema = A.leerAjustes(datos()).tema) {
+  if (!hyprDirecto.disponible || hyprDirecto.nombre !== 'hyprland') return;
+  try {
+    const w = JSON.parse((await hyprDirecto.run(['clients', '-j'])) || '[]').find((c) => String(c.class || '').toLowerCase() === NOMBRE_APP.toLowerCase());
+    if (w && /^0x[0-9a-f]+$/.test(String(w.address))) await hyprDirecto.run(['dispatch', `hl.dsp.window.set_prop({ prop = "opaque", value = "${tema === 'claro' ? 1 : 0}", window = "address:${w.address}" })`]);
+  } catch {}
+}
 function crearVentana() {
   const e = { ...leerEstadoVentana() }, mac = process.platform === 'darwin';
   if (!Number.isFinite(e.x) || !Number.isFinite(e.y) || !posicionVisible(e)) { delete e.x; delete e.y; } // saved on a monitor that is gone
@@ -174,7 +183,7 @@ function crearVentana() {
   ventana.webContents.on('will-attach-webview', (ev, prefs, params) => { if (!VISTA.blindarWebview(prefs, params, vistaPermitida)) ev.preventDefault(); });
   if (e.maximizada) ventana.maximize();
   ventana.loadFile(PAGINA, { search: PADDOCK_PRUEBA ? 'prueba=1' : '' });
-  ventana.once('ready-to-show', () => ventana.show());
+  ventana.once('ready-to-show', () => { ventana.show(); setTimeout(() => opacidadSegunTema(), 800); });
   // If the page reloads, its terminals are orphaned: they are closed.
   // Only a load of the page itself counts: a preview card (<webview>) attaching also fires this event on the window.
   ventana.webContents.on('did-start-loading', () => { if (!ventana.webContents.isLoadingMainFrame()) return; gestor.cerrarTodas(); puente.cancelarTodo('The Paddock window was reloaded.'); });
@@ -311,6 +320,7 @@ function registrarIpc() {
     get ventana() { return ventana; }, get pathTexto() { return pathTexto; }, get vigiaCoord() { return vigiaCoord; }, get servidorHooks() { return servidorHooks; },
     get archivoHooks() { return archivoHooks; }, get notionEstado() { return notionEstado; }, get musica() { return musica; },
     invalidarClases: () => { clasesCache = { t: 0, v: null }; }, invalidarApps: () => { appsCache = { t: 0, v: null }; },
+    opacidadSegunTema,
   };
   // Same order as the handlers had when they lived here.
   for (const modulo of IPC) modulo.registrar(ctx);

@@ -6,7 +6,7 @@ const NT = require('../notion');
 const fs = require('fs');
 
 function registrar(ctx) {
-  const { manejar, datos, enviar, carpetaValida, bovedaActual, mirar, PADDOCK_PRUEBA, externas, appsMain, voz } = ctx;
+  const { manejar, datos, enviar, carpetaValida, bovedaActual, mirar, PADDOCK_PRUEBA, externas, appsMain, voz, opacidadSegunTema } = ctx;
   manejar('ajustes:guardar', async (cambios) => {
     if (!cambios || typeof cambios !== 'object') throw new Error('invalid settings');
     const antes = A.leerAjustes(datos());
@@ -62,6 +62,7 @@ function registrar(ctx) {
     }
     const a = A.guardarAjustes(datos(), permitidos);
     if ('terminalesClases' in permitidos) ctx.invalidarClases();
+    if ('tema' in permitidos && opacidadSegunTema) opacidadSegunTema(a.tema);
     if ('apps' in permitidos) { ctx.invalidarApps(); appsMain.tick().catch(() => {}); externas.tick({ forzar: true }).catch(() => {}); }
     if (a.boveda !== antes.boveda) { mirar(); bovedaActual().then((b) => enviar('boveda:cambio', b)).catch(() => {}); }
     return a;

@@ -6,3 +6,13 @@
 .nueva-version .punto { width: 7px; height: 7px; border-radius: 50%; background: var(--acento); }
 .nueva-version .nv-x { display: inline-grid; place-items: center; width: 22px; height: 22px; border: 0; border-radius: 50%; background: none; color: var(--tx-3); cursor: pointer; }
 .nueva-version .nv-x:hover { color: var(--tx); background: rgba(255, 255, 255, 0.08); }
+
+/* Light theme, clean board (it read grey and smudged):
+   - the dark theme's black edge vignette greyed the whole light board: here a white pool and a barely-there edge;
+   - the cloud was inverted with CSS filters, so its white-hot core became a grey-black hole: now an SVG matrix maps
+     brightness to red ink (black canvas = white paper, neutral for multiply), core included;
+   - far-zoomed terminal cards were solid black slabs on white: light cards with a dark name (the open terminal stays dark). */
+html.claro #tablero::before { background: radial-gradient(ellipse 70% 60% at 50% 45%, rgba(255, 255, 255, 0.6), transparent 70%), radial-gradient(ellipse 120% 90% at 50% 50%, transparent 60%, rgba(30, 30, 40, 0.05)); }
+html.claro #nube { mix-blend-mode: multiply; filter: url(#tinta-clara); opacity: 0.9; }
+html.claro #mundo.lejos .consola:not(:has(.cartel-retomar)) { --tx: #1C1C1E; --tx-2: #4F4F56; background: #FFFFFF; box-shadow: var(--elev-2); }
+html.claro #mundo.lejos .consola:not(:has(.cartel-retomar)) .cab { background: transparent; color: var(--tx); }
