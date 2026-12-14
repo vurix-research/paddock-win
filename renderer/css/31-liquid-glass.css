@@ -1,102 +1,34 @@
-/* Liquid Glass: the material of the floating chrome (order bar, palette, rails, dock, title-bar pills, menus, tooltips, side panels).
-   Layers, back to front: 1 a lens on the rim (SVG feDisplacementMap built per pane size by js/vidrio.js and handed in as --lente),
-   2 a small blur + saturate so what is behind still reads, 3 a specular edge in two insets (strong top left, faint bottom right),
-   4 a light tint, 5 one long soft shadow. No grain, no grey border. Terminal cards stay SOLID.
-   Two tints: "cromo" (almost clear: bars, rails, dock) and "panel" (denser, for surfaces full of text).
-   Switches: html.sin-vidrio (Settings › Look › Glass effect, the low-power mode) and "reduce transparency" = solid, no blur, no lens.
-   While the board pans (body.moviendo-vista) the panes go near-opaque with no backdrop work, as before. */
+/* Liquid Glass removed (2026-12-14): the chrome is back to the glass of 20-capa-v6.css (cromo · menu · panel).
+   What is left here only maps the --lg-* names that later layers use (order bar, Radio, Fuel) onto that older material,
+   gives the new panels (.vidrio, .vidrio-panel) the same look, and keeps the opening spring of the palette. No lens. */
 :root {
-  --lg-tinte: linear-gradient(135deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.02) 45%, rgba(255, 255, 255, 0.05)), rgba(16, 16, 18, 0.3);
-  --lg-tinte-panel: linear-gradient(135deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.01) 45%, rgba(255, 255, 255, 0.03)), rgba(13, 13, 15, 0.62);
-  --lg-filo: inset 1px 1px 0 rgba(255, 255, 255, 0.42), inset -1px -1px 0 rgba(255, 255, 255, 0.12), inset 0 0 14px rgba(255, 255, 255, 0.05);
-  --lg-filo-foco: inset 1px 1px 0 rgba(255, 255, 255, 0.6), inset -1px -1px 0 rgba(255, 255, 255, 0.2), inset 0 0 14px rgba(255, 255, 255, 0.07);
-  --lg-filo-panel: inset 1px 1px 0 rgba(255, 255, 255, 0.34), inset -1px -1px 0 rgba(255, 255, 255, 0.1), inset 0 0 14px rgba(255, 255, 255, 0.04);
-  --lg-sombra: 0 14px 36px -10px rgba(0, 0, 0, 0.5);
-  --lg-sombra-panel: 0 20px 48px -16px rgba(0, 0, 0, 0.6);
-  --lg-fondo: blur(3px) saturate(1.7);
-  --lg-fondo-panel: blur(14px) saturate(1.7);
-  --lg-quieto: rgba(20, 20, 23, 0.95);            /* while the board moves */
-  --lg-solido: var(--mat-solido);                  /* glass off */
+  --lg-tinte: var(--mat-cromo);
+  --lg-tinte-panel: var(--mat-panel);
+  --lg-filo: var(--brillo);
+  --lg-filo-foco: var(--brillo);
+  --lg-filo-panel: var(--brillo);
+  --lg-sombra: var(--elev-2);
+  --lg-sombra-panel: var(--elev-3);
+  --lg-fondo: var(--blur-cromo);
+  --lg-fondo-panel: var(--blur-menu);
+  --lg-quieto: var(--mat-solido);
+  --lg-solido: var(--mat-solido);
 }
-html.claro {
-  --lg-tinte: linear-gradient(135deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.34) 45%, rgba(255, 255, 255, 0.5)), rgba(250, 250, 252, 0.4);
-  --lg-tinte-panel: linear-gradient(135deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.5) 45%, rgba(255, 255, 255, 0.6)), rgba(252, 252, 253, 0.74);
-  --lg-filo: inset 1px 1px 0 rgba(255, 255, 255, 0.95), inset -1px -1px 0 rgba(255, 255, 255, 0.5), 0 0 0 0.5px rgba(0, 0, 0, 0.1);
-  --lg-filo-foco: inset 1px 1px 0 #fff, inset -1px -1px 0 rgba(255, 255, 255, 0.7), 0 0 0 0.5px rgba(0, 0, 0, 0.16);
-  --lg-filo-panel: inset 1px 1px 0 rgba(255, 255, 255, 0.95), inset -1px -1px 0 rgba(255, 255, 255, 0.5), 0 0 0 0.5px rgba(0, 0, 0, 0.1);
-  --lg-sombra: 0 14px 36px -12px rgba(0, 0, 0, 0.22);
-  --lg-sombra-panel: 0 20px 48px -16px rgba(0, 0, 0, 0.26);
-  --lg-quieto: rgba(255, 255, 255, 0.96);
+.vidrio {
+  border: 1px solid transparent;
+  background: linear-gradient(var(--mat-cromo), var(--mat-cromo)) padding-box, var(--canto) border-box;
+  -webkit-backdrop-filter: var(--blur-cromo); backdrop-filter: var(--blur-cromo);
+  box-shadow: var(--brillo), var(--elev-2);
 }
-
-/* ---- cromo: almost clear ---- */
-.riel, .dock-apps, .orden-pildora, .pildora, .banner-retomar, .sel-barra, .barra-lapiz, .aviso-foco, .aviso-nuevas, .vidrio {
-  border: 1px solid transparent; background: var(--lg-tinte);
-  -webkit-backdrop-filter: var(--lg-fondo); backdrop-filter: var(--lg-fondo);
-  box-shadow: var(--lg-filo), var(--lg-sombra);
+.vidrio-panel {
+  border: 1px solid transparent;
+  background: linear-gradient(var(--mat-panel), var(--mat-panel)) padding-box, var(--canto) border-box;
+  -webkit-backdrop-filter: var(--blur-menu); backdrop-filter: var(--blur-menu);
+  box-shadow: var(--brillo), var(--elev-3);
 }
-.riel[style*="--lente"], .dock-apps[style*="--lente"], .orden-pildora[style*="--lente"], .pildora[style*="--lente"], .banner-retomar[style*="--lente"], .sel-barra[style*="--lente"],
-.barra-lapiz[style*="--lente"], .aviso-foco[style*="--lente"], .aviso-nuevas[style*="--lente"], .vidrio[style*="--lente"] {
-  -webkit-backdrop-filter: var(--lente) var(--lg-fondo); backdrop-filter: var(--lente) var(--lg-fondo);
-}
-/* ---- panel: denser, for text ---- */
-.flotante, .menciones, .menu-app, .agregar-app, .plan-pop, .uso-tip, #nota-tip, .cajon, .edit-cab, .edit-bandeja, .tour-tarjeta, .aviso-barra, .panel, .mapa, .vidrio-panel {
-  border: 1px solid transparent; background: var(--lg-tinte-panel);
-  -webkit-backdrop-filter: var(--lg-fondo-panel); backdrop-filter: var(--lg-fondo-panel);
-  box-shadow: var(--lg-filo-panel), var(--lg-sombra-panel);
-}
-.flotante[style*="--lente"], .menciones[style*="--lente"], .menu-app[style*="--lente"], .agregar-app[style*="--lente"], .plan-pop[style*="--lente"], .uso-tip[style*="--lente"],
-#nota-tip[style*="--lente"], .cajon[style*="--lente"], .tour-tarjeta[style*="--lente"], .aviso-barra[style*="--lente"], .panel[style*="--lente"], .mapa[style*="--lente"], .vidrio-panel[style*="--lente"] {
-  -webkit-backdrop-filter: var(--lente) var(--lg-fondo-panel); backdrop-filter: var(--lente) var(--lg-fondo-panel);
-}
-/* states that tint a pane keep their own color over the same glass */
-.pildora.necesitan { background: linear-gradient(color-mix(in srgb, var(--acento) 22%, transparent), color-mix(in srgb, var(--acento) 22%, transparent)), var(--lg-tinte); }
-.aviso-barra.mal { box-shadow: var(--lg-filo-panel), 0 0 0 1px color-mix(in srgb, var(--ambar) 45%, transparent), var(--lg-sombra-panel); }
-.aviso-barra.necesita { box-shadow: var(--lg-filo-panel), 0 0 0 1px var(--ambar), var(--lg-sombra-panel); }
-
-/* ---- shapes: continuous corners, the row radius is the pane radius minus its padding ---- */
-.riel, .dock-apps { border-radius: var(--radio-vidrio); }
-.riel button, .dock-ico { border-radius: 16px; }
-.flotante { border-radius: 18px; padding: 6px; }
-.flotante .fila { border-radius: var(--radio-fila); }
-.panel, .mapa { border-radius: 20px; }
-.plan-pop, .uso-tip, .aviso-barra, .tour-tarjeta { border-radius: 14px; }
-#nota-tip { border-radius: 12px; }
-.riel-nom { color: var(--tx-2); }
-.dock-apps::before { background: linear-gradient(to right, rgba(16, 16, 18, 0.7), transparent); }
-.dock-apps::after { background: linear-gradient(to left, rgba(16, 16, 18, 0.7), transparent); }
-html.claro .dock-apps::before { background: linear-gradient(to right, rgba(255, 255, 255, 0.8), transparent); }
-html.claro .dock-apps::after { background: linear-gradient(to left, rgba(255, 255, 255, 0.8), transparent); }
-/* the command palette joins the system: a glass panel, rows with the row radius */
-.flotante.paleta { border-radius: var(--radio-vidrio); }
-.paleta .pal-fila { border-radius: var(--radio-fila); border-left: 0; }
-.paleta kbd { border-radius: 5px; }
-.paleta .pal-cab { border-bottom-color: var(--borde); }
-.paleta .pal-cab:focus-within { border-bottom-color: var(--borde-3); }
+html.sin-vidrio .vidrio, html.sin-vidrio .vidrio-panel { background: var(--mat-solido); -webkit-backdrop-filter: none; backdrop-filter: none; }
 /* opening: a short spring (scale .96 → 1 + opacity); closing stays quick and plain */
 @keyframes vidrio-abrir { from { opacity: 0; transform: scale(0.96); } }
-.flotante, .menciones:not([hidden]), .plan-pop, .uso-tip { animation: vidrio-abrir var(--t-abrir) var(--resorte); transform-origin: 50% 0; }
+.menciones:not([hidden]) { animation: vidrio-abrir var(--t-abrir) var(--resorte); transform-origin: 50% 0; }
 .flotante.paleta { animation: vidrio-abrir var(--t-abrir) var(--resorte); }
-@media (prefers-reduced-motion: reduce) { .flotante, .menciones:not([hidden]), .plan-pop, .uso-tip, .flotante.paleta { animation: none; } }
-
-/* ---- glass off: low-power mode, or the system asks for less transparency ---- */
-html.sin-vidrio .riel, html.sin-vidrio .dock-apps, html.sin-vidrio .orden-pildora, html.sin-vidrio .pildora, html.sin-vidrio .banner-retomar, html.sin-vidrio .sel-barra, html.sin-vidrio .barra-lapiz,
-html.sin-vidrio .aviso-foco, html.sin-vidrio .aviso-nuevas, html.sin-vidrio .vidrio, html.sin-vidrio .flotante, html.sin-vidrio .menciones, html.sin-vidrio .menu-app, html.sin-vidrio .agregar-app,
-html.sin-vidrio .plan-pop, html.sin-vidrio .uso-tip, html.sin-vidrio #nota-tip, html.sin-vidrio .cajon, html.sin-vidrio .edit-cab, html.sin-vidrio .edit-bandeja, html.sin-vidrio .tour-tarjeta,
-html.sin-vidrio .aviso-barra, html.sin-vidrio .panel, html.sin-vidrio .mapa, html.sin-vidrio .vidrio-panel {
-  background: var(--lg-solido); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 0 0 1px var(--borde-2), var(--lg-sombra);
-}
-@media (prefers-reduced-transparency: reduce) {
-  .riel, .dock-apps, .orden-pildora, .pildora, .banner-retomar, .sel-barra, .barra-lapiz, .aviso-foco, .aviso-nuevas, .vidrio, .flotante, .menciones, .menu-app, .agregar-app, .plan-pop, .uso-tip, #nota-tip,
-  .cajon, .edit-cab, .edit-bandeja, .tour-tarjeta, .aviso-barra, .panel, .mapa, .vidrio-panel {
-    background: var(--lg-solido) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: inset 0 0 0 1px var(--borde-2), var(--lg-sombra);
-  }
-}
-/* ---- the board is moving: no backdrop work at all on what floats over it; the order bar keeps its blur but drops the lens ---- */
-body.moviendo-vista .riel, body.moviendo-vista .dock-apps, body.moviendo-vista .pildora, body.moviendo-vista .banner-retomar, body.moviendo-vista .sel-barra, body.moviendo-vista .barra-lapiz,
-body.moviendo-vista .aviso-foco, body.moviendo-vista .aviso-nuevas, body.moviendo-vista .vidrio, body.moviendo-vista .flotante, body.moviendo-vista .menciones, body.moviendo-vista .menu-app,
-body.moviendo-vista .agregar-app, body.moviendo-vista .plan-pop, body.moviendo-vista .uso-tip, body.moviendo-vista #nota-tip, body.moviendo-vista .cajon, body.moviendo-vista .tour-tarjeta,
-body.moviendo-vista .aviso-barra, body.moviendo-vista .panel, body.moviendo-vista .mapa, body.moviendo-vista .vidrio-panel {
-  background: var(--lg-quieto); -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
-}
-body.moviendo-vista .orden-pildora { -webkit-backdrop-filter: var(--lg-fondo); backdrop-filter: var(--lg-fondo); }
+@media (prefers-reduced-motion: reduce) { .menciones:not([hidden]), .flotante.paleta { animation: none; } }

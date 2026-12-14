@@ -41,14 +41,13 @@ test('filters nobody uses are dropped first once there are too many', () => {
   assert.deepEqual(sobrantes(new Map([['a', 1], ['b', 1]]), 1), []);
 });
 
-test('stylesheet: lens + blur 3 + saturate 1.7, solid in low-power mode, no backdrop work while the board moves; cards stay solid', () => {
+test('stylesheet: Liquid Glass removed: no lens, the chrome uses the older cromo/menu/panel glass; cards stay solid', () => {
   const css = fs.readFileSync(new URL('../renderer/css/31-liquid-glass.css', import.meta.url), 'utf8');
-  assert.match(css, /--lg-fondo: blur\(3px\) saturate\(1\.7\);/);
-  assert.match(css, /backdrop-filter: var\(--lente\) var\(--lg-fondo\);/);
-  assert.match(css, /html\.sin-vidrio \.riel,[^{]*\{[^}]*backdrop-filter: none;/);
-  assert.match(css, /prefers-reduced-transparency: reduce/);
-  assert.match(css, /body\.moviendo-vista \.riel,[^{]*\{[^}]*backdrop-filter: none !important;/);
-  assert.ok(!/(^|[\s,])\.consola[\s,{]/m.test(css.replace(/\/\*[\s\S]*?\*\//g, '')), 'no rule of the glass sheet touches the terminal cards');
-  const html = fs.readFileSync(new URL('../renderer/index.html', import.meta.url), 'utf8');
-  assert.match(html, /31-liquid-glass\.css/);
+  const reglas = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.ok(!/--lente/.test(reglas), 'no lens filter');
+  assert.match(css, /--lg-fondo: var\(--blur-cromo\);/);
+  assert.match(css, /--lg-tinte-panel: var\(--mat-panel\);/);
+  assert.ok(!/(^|[\s,])\.(riel|dock-apps|consola)[\s,{]/m.test(reglas), 'rails, dock and cards keep their older styles');
+  const app = fs.readFileSync(new URL('../renderer/js/app.js', import.meta.url), 'utf8');
+  assert.match(app, /crearVidrio\(\{ activo: \(\) => false \}\)/);
 });

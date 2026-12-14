@@ -113,7 +113,7 @@ ponerFondo(estado.ajustes.fondo);
 let vidrio = null;
 const ponerVidrio = (v) => { document.documentElement.classList.toggle('sin-vidrio', v === false); if (vidrio) vidrio.refrescar(); };
 ponerVidrio(estado.ajustes.vidrio);
-vidrio = crearVidrio({ activo: () => !document.documentElement.classList.contains('sin-vidrio') });
+vidrio = crearVidrio({ activo: () => false });   // Liquid Glass removed (2026-12-14): no lens filters
 const ponerPizarra = (v) => document.body.classList.toggle('con-pizarra', !!v);   // Whiteboard tools in the left toolbar
 ponerPizarra(estado.ajustes.pizarra);
 
