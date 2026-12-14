@@ -12,7 +12,7 @@ export async function restaurarTablero({ guardado, consolas, agentes, filas, par
     if (g.sessionId && ag.estado === 'hooks-claude' && !(await window.paddock.sesionResumible(g.sessionId, g.cwd).catch(() => true))) g.sessionId = null;
     const retomable = !!(ag.resume && ag.resume.length && (!ag.resume.some((x) => x.includes('{id}')) || g.sessionId));
     // one bad saved console must not stop the start-up (and with it every later save)
-    try { consolas.crear(ag, g.cwd, null, { id: g.id, caja: g.caja, nombre: g.nombre, sessionId: g.sessionId, retomable, espacio: g.espacio, equipo: g.equipo, rol: g.rol, orq: g.orq, conectadas: g.conectadas, perfil: g.perfil }); }
+    try { consolas.crear(ag, g.cwd, null, { id: g.id, caja: g.caja, nombre: g.nombre, color: g.color, sessionId: g.sessionId, retomable, espacio: g.espacio, equipo: g.equipo, rol: g.rol, orq: g.orq, conectadas: g.conectadas, perfil: g.perfil }); }
     catch (err) { console.error('restore console', g.id, err); }
   }
   try { if (t.filas && t.filas.length) { const n = filas.restaurar(t.filas); if (n) setTimeout(() => avisoT4(S.filas.restauradas(n)), 900); } } catch (err) { console.error('restore queues', err); }

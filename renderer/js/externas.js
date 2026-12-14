@@ -13,6 +13,7 @@ import { confirmar } from './dialogo.js';
 import { pedidoDe } from './missionmap.js';
 import { desdeEstado } from './prioridad-core.js';
 import { cableNube, nombreLibre, MIN, cajasSubs, curva, SUB } from './geometria.js';
+import { darColor, soltarColor, colorCable, bolaAgente } from './color-agente.js';
 import { puedeRetomar, recordarRetomada, heredar } from './retomar-core.js';
 import { etiquetaEstado, nuevasQueNecesitan, reconciliar, cajaParaTarjeta, estadoTarjeta, numeroTarjeta, elegirAlias, puedeRecibir, puedeEscribir, listaParaCola, esClic, saltaAlSoltar, idEfimero, renombrarPendientes, esAgente, GRACIA_MS } from './externas-core.js';
 
@@ -40,6 +41,7 @@ export function crearExternasTarjetas({ mundo, cables, tablero, home, ajustes, a
     c.pulso.setAttribute('d', c.cable.getAttribute('d')); // energy pulse running from the core to the card
     c.pulso.setAttribute('class', 'cable-pulso' + (visible(c) ? '' : ' oculta'));
     c.cable.setAttribute('class', `cable ${estadoTarjeta(c, c.fin)}` + (c === enfocada ? ' foco' : '') + (visible(c) ? '' : ' oculta'));
+    colorCable(c);
   }
   function colocar(c) {
     c.el.classList.toggle('grande', c.caja.w >= 380 && c.caja.h >= 260);   // room for the Asked / Now lines
@@ -542,7 +544,7 @@ export function crearExternasTarjetas({ mundo, cables, tablero, home, ajustes, a
     } } }, icono('minimizar', 14)) : '';
     c.filaBtn = h('button', { class: 'b-cab b-fila', hidden: true, title: S.filas.menu, 'aria-label': S.filas.menu, on: { click: (e) => { e.stopPropagation(); alFila(c); } } }, icono('lista', 14));
     c.fuera = h('span', { class: 'ext-insignia', title: tipo === 'app' ? S.externas.fueraApp : S.externas.fuera }, icono('externa', 11));
-    c.cab = h('header', { class: 'cab' }, fichaAgente(ag, 18), c.numEl, c.nombreEl, c.tareaEl, c.fuera, c.ordEl, c.wsEl, c.sub, h('span', { class: 'hueco' }), c.atascoEl, c.costoEl, c.ctxEl, c.tiempoEl, c.puertosEl, c.chip, h('span', { class: 'botones' }, c.retomarEl, c.filaBtn, c.minEl, c.irEl, c.cerrarEl));
+    c.cab = h('header', { class: 'cab' }, fichaAgente(ag, 18), tipo === 'app' ? '' : bolaAgente(), c.numEl, c.nombreEl, c.tareaEl, c.fuera, c.ordEl, c.wsEl, c.sub, h('span', { class: 'hueco' }), c.atascoEl, c.costoEl, c.ctxEl, c.tiempoEl, c.puertosEl, c.chip, h('span', { class: 'botones' }, c.retomarEl, c.filaBtn, c.minEl, c.irEl, c.cerrarEl));
     c.vivo = h('div', { class: 'ext-vivo', role: 'log', 'aria-live': 'off', 'aria-label': S.externas.aria });
     // Big cards: what you asked and what it does now (same as the Pit wall), right under the header.
     c.resPedEl = h('div', { class: 'r-linea' }); c.resAhoraEl = h('div', { class: 'r-linea' });
@@ -550,6 +552,7 @@ export function crearExternasTarjetas({ mundo, cables, tablero, home, ajustes, a
     c.vivo.style.fontSize = `${ajustes().letra}px`;
     c.asa = h('div', { class: 'asa', title: S.consola.redimensionar });
     c.el = h('article', { class: 'consola externa entrando', tabindex: '0', 'data-estado': x.estado, 'data-id': 'ext:' + x.id, 'data-externa': x.id }, c.cab, h('div', { class: 'cuerpo' }, c.resEl, c.vivo, c.roEl, c.lineaEl), c.asa);
+    if (tipo !== 'app') darColor(c, 'x' + x.id);   // its own color: ball, edge and thread
     c.el.style.zIndex = String(z());
     mundo.append(c.el);
     tarjetas.push(c);
@@ -580,6 +583,7 @@ export function crearExternasTarjetas({ mundo, cables, tablero, home, ajustes, a
     tarjetas.splice(tarjetas.indexOf(c), 1);
     if (c.colaReloj) { clearTimeout(c.colaReloj); c.colaReloj = null; }
     if (c.rafVista) { cancelAnimationFrame(c.rafVista); c.rafVista = 0; }
+    soltarColor(c);
     c.el.remove(); if (c.cable) c.cable.remove(); if (c.pulso) c.pulso.remove();
     if (c.tipo || !c.fijada || c.fin) memoria.delete(c.id);
     alQuitada(c);

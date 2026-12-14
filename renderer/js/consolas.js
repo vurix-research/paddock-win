@@ -11,6 +11,7 @@ import { ESTADOS, SILENCIO_MS, estadoPorSalida, estadoAlSalir, estadoPorHook, pr
 import { crearCola, decidirEntrega, respuestaPara, textoCola, prepararOrden, entregables } from './cola.js';
 import { ultimasLineas } from './paddock-api.js';
 import { detectarLimite, sinAnsi, horaCorta } from './plan-core.js';
+import { darColor, soltarColor, colorCable, bolaAgente } from './color-agente.js';
 
 const FOCO_ARRIBA = 50; // focus mode: the console starts under the top bar
 const ZONA = { izq: 92, arriba: 58, der: 16, abajo: 84 }; // space taken by the rail, the top bar and the order bar
@@ -113,6 +114,7 @@ export function crearConsolas({ mundo, cables, tablero, ajustes, agentes, home, 
     c.pulso.setAttribute('d', c.cable.getAttribute('d')); // energy pulse running from the core to the card
     c.pulso.setAttribute('class', 'cable-pulso' + (visible(c) ? '' : ' oculta'));
     c.cable.setAttribute('class', `cable ${c.estado}` + (c === enfocada ? ' foco' : '') + (visible(c) ? '' : ' oculta'));
+    colorCable(c);
   }
   const visible = (c) => c.espacio === espacioActivo();
   // Hidden workspaces: invisible but still laid out, so xterm keeps its size and the PTY keeps running.
@@ -385,6 +387,7 @@ export function crearConsolas({ mundo, cables, tablero, ajustes, agentes, home, 
     clearTimeout(c.reloj);
     if (c.antes && c.total) restaurarGrande(c, false);
     alCerrada(c);                       // before it leaves the lookup: its loops are announced by console name
+    soltarColor(c);
     porId.delete(c.id);
     if (c.ro) c.ro.disconnect();
     if (c.el.classList.contains('moviendo')) document.body.classList.remove('arrastrando');   // removed mid-drag: its pointerup never comes
@@ -514,7 +517,7 @@ export function crearConsolas({ mundo, cables, tablero, ajustes, agentes, home, 
     const botonT4 = (ic, titulo, fn) => h('button', { class: 'b-cab2', title: titulo, 'aria-label': titulo, on: { click: (e) => { e.stopPropagation(); fn(e.currentTarget); } } }, icono(ic, 14));
     // Connect and ⋯ menu buttons live in their own group so the original four keep their positions in .botones
     c.numEl = h('span', { class: 'num-cab', hidden: true });
-    c.cab = h('header', { class: 'cab' }, fichaAgente(agente, 18), c.numEl, c.nombreEl, c.orqEl, c.rolEl, c.perfilEl, c.sub, h('span', { class: 'hueco' }), c.colaEl, c.insignias, c.puertosEl, c.atascoEl, c.repoEl, c.gitEl, c.chip,
+    c.cab = h('header', { class: 'cab' }, fichaAgente(agente, 18), bolaAgente(), c.numEl, c.nombreEl, c.orqEl, c.rolEl, c.perfilEl, c.sub, h('span', { class: 'hueco' }), c.colaEl, c.insignias, c.puertosEl, c.atascoEl, c.repoEl, c.gitEl, c.chip,
       h('span', { class: 'botones botones-t4' }, c.orq ? botonT4('conectar', S.orq.conectarTitulo, () => alConectar(c)) : '', botonT4('menu', S.menuCab.boton, (el) => alMenu(c, el))),
       h('span', { class: 'botones' }, boton('etiqueta', S.consola.rol, () => editarRol(c)), boton('reiniciar', S.consola.reiniciar, () => reiniciar(c)), boton('duplicar', S.consola.duplicar, () => duplicar(c)), boton('cerrar', S.consola.cerrar, () => cerrar(c))));
     c.cab.append(c.ctxEl);
@@ -523,6 +526,7 @@ export function crearConsolas({ mundo, cables, tablero, ajustes, agentes, home, 
     c.asa = h('div', { class: 'asa', title: S.consola.redimensionar });
     c.el = h('article', { class: 'consola entrando' + (c.orq ? ' orquestador' : ''), tabindex: '-1', 'data-estado': 'listo', 'data-id': String(id) }, c.cab, c.franja, h('div', { class: 'cuerpo' }, c.xt), c.asa);
     c.el.style.setProperty('--tipo', (c.agente && c.agente.color) || '#A69C92'); // border color = terminal type (Claude, Codex, Gemini, shell…)
+    darColor(c, 'c' + id, op.color);   // its own color: ball, edge and thread (css/32-color-agente.css)
     c.el.style.zIndex = String(++zSig);
     mundo.append(c.el);
     lista.push(c);
@@ -590,7 +594,7 @@ export function crearConsolas({ mundo, cables, tablero, ajustes, agentes, home, 
     // view to save with the workspace: the one before focus mode when it is on
     vistaReal: () => { const f = enFoco(); return f ? f.vistaAntes : tablero.vista; },
     pendientesRetomar: () => conCartel().length,
-    serializar: () => [...lista].sort((a, b) => a.id - b.id).map((c) => ({ id: c.id, agente: c.agente.id, cwd: c.cwd, nombre: c.nombre, caja: { ...(c.antes || c.caja) }, sessionId: c.sessionId || null, ...(c.perfil ? { perfil: c.perfil } : {}), espacio: c.espacio, equipo: c.equipo || null, rol: c.rol || '', orq: c.orq || undefined, conectadas: c.orq ? [...c.conectadas] : undefined })),
+    serializar: () => [...lista].sort((a, b) => a.id - b.id).map((c) => ({ id: c.id, agente: c.agente.id, cwd: c.cwd, nombre: c.nombre, caja: { ...(c.antes || c.caja) }, sessionId: c.sessionId || null, ...(c.perfil ? { perfil: c.perfil } : {}), ...(c.color ? { color: c.color } : {}), espacio: c.espacio, equipo: c.equipo || null, rol: c.rol || '', orq: c.orq || undefined, conectadas: c.orq ? [...c.conectadas] : undefined })),
     siguienteId: () => siguienteId,
     fijarSiguienteId: (n) => { siguienteId = Math.max(siguienteId, n); },
     // Is the mouse wheel for the focused console (scrollback) and not for the zoom?

@@ -40,4 +40,12 @@ module.exports = async function pasos({ win, js, ok, foto, espera }) {
   await foto(win, 'sonda-2-sin-vidrio.png');
   await js('__paddock.ponerVidrio(true)'); await espera(400);
   ok((await js('__paddock.vidrio()')).conLente >= 4, 'glass back on: the lens returns');
+
+  console.log('Color per agent:');
+  const col = await js(`[...document.querySelectorAll('.consola')].map((e) => { const id = e.dataset.id, ag = e.style.getPropertyValue('--ag'), b = e.querySelector('.bola-ag'); return { ag, bola: b ? getComputedStyle(b).backgroundColor : '', borde: getComputedStyle(e).borderTopColor }; })`);
+  const hilos = await js(`[...document.querySelectorAll('#cables path.cable')].map((p) => ({ ag: p.style.getPropertyValue('--ag'), trazo: getComputedStyle(p).stroke }))`);
+  ok(col.length === 4 && new Set(col.map((c) => c.ag)).size === 4 && col.every((c) => /^#[0-9A-F]{6}$/.test(c.ag)), `each card has its own color: ${col.map((c) => c.ag).join(' ')}`);
+  ok(col.every((c) => c.bola && c.bola !== 'rgba(0, 0, 0, 0)') && new Set(col.map((c) => c.bola)).size === 4, 'the ball in the header is painted with it');
+  ok(new Set(col.map((c) => c.borde)).size === 4, 'the edge of the card carries it');
+  ok(hilos.length >= 4 && hilos.every((h) => h.ag) && new Set(hilos.map((h) => h.trazo)).size >= 4, `the thread of each card carries it (${hilos.length} threads)`);
 };

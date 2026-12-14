@@ -163,6 +163,7 @@ function limpiarTablero(o) {
       sessionId: typeof c.sessionId === 'string' && ID_SESION.test(c.sessionId) ? c.sessionId : null,
       espacio, equipo: eq, rol: texto(c.rol, MAX_ROL),
       ...(typeof c.perfil === 'string' && /^[a-z0-9][a-z0-9-]{0,31}$/.test(c.perfil) ? { perfil: c.perfil } : {}),
+      ...(typeof c.color === 'string' && /^#[0-9A-Fa-f]{6}$/.test(c.color) ? { color: c.color.toUpperCase() } : {}),   // its color on the board (renderer/js/color-agente-core.js)
       ...(c.orq === true ? { orq: true, conectadas: Array.isArray(c.conectadas) ? c.conectadas : [] } : {}),
     });
   }

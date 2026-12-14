@@ -1,0 +1,19 @@
+/* Color per agent: --ag is set on each card and on its thread by js/color-agente.js (palette in color-agente-core.js, never a red).
+   The ball next to the name, the edge of the card and the thread to the core carry it. What a state says stays as it was:
+   the dash pattern of the thread, amber for "needs you", red for an error and for the focused card. */
+.bola-ag { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--ag, var(--tx-3)); }
+.consola[style*="--ag"] { border-color: color-mix(in srgb, var(--ag) 62%, var(--borde-2)); }
+.consola[style*="--ag"] > .cab { box-shadow: inset 0 2px 0 var(--ag); }
+.consola[data-estado=trabajando] .bola-ag { animation: latido-bola 1.6s ease-in-out infinite; }
+.consola[data-estado=detenida] .bola-ag, .consola[data-estado=error] .bola-ag { background: color-mix(in srgb, var(--ag) 45%, var(--tx-4)); }
+@keyframes latido-bola { 50% { opacity: 0.35; } }
+/* the zoomed-out view keeps the ball: it is how you tell cards apart from far away */
+#mundo.lejos .consola:not(:has(.cartel-retomar)) .cab > .bola-ag { display: block; width: calc(12px / var(--z, 1)); height: calc(12px / var(--z, 1)); }
+/* threads */
+.cable[style*="--ag"]:not(.necesita, .error) { stroke: color-mix(in srgb, var(--ag) 78%, #fff 22%); }
+.cable.trabajando[style*="--ag"] { stroke: color-mix(in srgb, var(--ag) 58%, #fff 42%); }
+.cable.detenida[style*="--ag"], .cable.pausada[style*="--ag"] { stroke: color-mix(in srgb, var(--ag) 38%, #26262a); }
+.cable-pulso[style*="--ag"] { stroke: color-mix(in srgb, var(--ag) 30%, #fff 70%); }
+html.claro .cable[style*="--ag"]:not(.necesita, .error) { stroke: color-mix(in srgb, var(--ag) 80%, #000 20%); }
+html.claro .cable.trabajando[style*="--ag"] { stroke: color-mix(in srgb, var(--ag) 88%, #000 12%); }
+@media (prefers-reduced-motion: reduce) { .consola[data-estado=trabajando] .bola-ag { animation: none; } }
