@@ -125,6 +125,8 @@ body.memoria-abierta #b-memoria { color: var(--tx); }
 .nodo.sonando .sn-app { font-size: clamp(11px, 10cqh, 24px); }
 .nodo.sonando .sn-btn { width: clamp(30px, 22cqh, 64px); height: clamp(30px, 22cqh, 64px); }
 .nodo.sonando .sn-btn.sn-play { width: clamp(34px, 26cqh, 72px); height: clamp(34px, 26cqh, 72px); }
+.nodo.sonando .sn-btn svg { width: 50%; height: 50%; }   /* the icons grow with their button (they were fixed at 16-18 px) */
+.nodo.sonando .sn-btn.sn-play svg { width: 44%; height: 44%; }
 
 /* ---- Widgets drawer ---- */
 .cajon-tab { position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 31; width: 22px; height: 64px; display: grid; place-items: center; border-radius: 12px 0 0 12px; background: color-mix(in srgb, var(--panel) 92%, transparent); border: 1px solid var(--borde-2); border-right: 0; color: var(--tx-2); cursor: pointer; }

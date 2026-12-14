@@ -76,6 +76,8 @@ button.pildora { cursor: default; }
 .mapa.abierto { opacity: 1; transform: none; }
 .mapa > header { flex: none; height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 10px 0 16px; border-bottom: 1px solid var(--borde); }
 .mapa > header b { font-size: 13px; font-weight: 600; }
+.mapa > header .boton { flex: none; white-space: nowrap; }   /* "By project" stays on one line: the counter gives way instead */
+.mapa > header .mapa-total { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mapa .hueco { flex: 1; }
 .mapa-total { opacity: 1; }
 .mapa-buscar { flex: none; padding: 10px 12px 4px; }
