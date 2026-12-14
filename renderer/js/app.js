@@ -627,7 +627,6 @@ nodos = crearNodos({
     ...(externasUi ? externasUi.paraMapa() : []).filter((i) => todos || i.espacioId === esp).map((i) => ({ id: i.id, nombre: i.nombre, estado: i.estado, cwd: i.carpeta, ir: () => saltarAExterna(i.c) }))],
   carpetaEspacio: (id) => (espacios.lista.find((e) => e.id === id) || espacios.actual()).cwd || estado.ajustes.carpeta || home, avisar: avisoT4, acento: () => estado.ajustes.acento, elegirConsola: (ancla, titulo) => destino.elegir(ancla, titulo),
 });
-document.querySelector('.barra .der').prepend(nodos.sonando.montarMini({ abrir: () => nodos.musica() }));   // Now playing, small, at the right of the top bar
 // Kanban "Auto-assign": snapshot of the agents (consoles of Paddock + outside sessions that take orders) and delivery through the
 // same paths as the order bar (consolas.enviar / externasUi.enviar). Runs on every console state change and on a timer.
 const arranqueReparto = Date.now();   // short grace after start so agents can come back before a held card is judged gone

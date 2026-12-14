@@ -84,3 +84,6 @@ html.claro .mem-ruta { color: var(--tx-3); }
 /* Bottom-right corner: zoom, without a capsule */
 .zoom { background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 
+
+/* Closed apps in the dock: on white, half opacity + grey reads as washed out; a lighter touch keeps them clearly "off" but crisp. */
+html.claro .dock-ico.off .dock-cara { opacity: 0.62; filter: grayscale(0.4); }

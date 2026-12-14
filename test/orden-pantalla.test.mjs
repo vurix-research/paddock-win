@@ -51,11 +51,11 @@ test('music in the top bar: asks every second while something shows, slowly whil
   assert.strictEqual(intervaloSonando({ mini: true, falta: true }), 0, 'no playerctl: the top bar stops asking');
   assert.strictEqual(intervaloSonando({}), 0);
   const app = leer('renderer/js/app.js'), html = leer('renderer/index.html');
-  assert.ok(app.includes("document.querySelector('.barra .der').prepend(nodos.sonando.montarMini(") && !app.includes('dock.ponerInicio(nodos.sonando'), 'the small player sits in the top bar, not in the dock');
+  assert.ok(!app.includes('montarMini(') && !app.includes('dock.ponerInicio(nodos.sonando'), 'no small player: not in the top bar (it covered the spaces), not in the dock');
   assert.ok(!html.includes('b-musica') && !/S\.riel\.musica/.test(app), 'no Music button on the rail nor in the right-click menu');
   assert.ok(leer('renderer/js/cajon.js').includes("['musica', 'musica', () => agregar('musica')]"), 'the big card stays in the Widgets drawer and can be pinned to the left toolbar');
   assert.ok(leer('main/ajustes.js').includes("WIDGETS_RIEL = Object.freeze(['musica',"), 'a pinned Now playing survives a restart');
-  assert.ok(leer('renderer/js/interfaz.js').includes("{ id: 'reproductor', grupo: 'arriba', sel: '.barra-musica' }"), 'the top bar player is a Customize block');
+  assert.ok(!leer('renderer/js/interfaz.js').includes("sel: '.barra-musica'"), 'the top bar player is gone from Customize too');
 });
 
 test('empty board guide: the spot that covers least, middle first', () => {

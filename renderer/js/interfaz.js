@@ -13,7 +13,7 @@ export const BLOQUES = [
   { id: 'nota', grupo: 'izq', sel: '#b-nota' }, { id: 'vista', grupo: 'izq', sel: '#b-vista' }, { id: 'lapiz', grupo: 'izq', sel: '#b-lapiz' },
   { id: 'presets', grupo: 'izq', sel: '#b-presets' }, { id: 'atajos', grupo: 'izq', sel: '#b-ayuda' },
   { id: 'carpeta', grupo: 'arriba', sel: '#proyecto' }, { id: 'memoria', grupo: 'arriba', sel: '#b-memoria' }, { id: 'espacios', grupo: 'arriba', sel: '#espacios' },
-  { id: 'widgets', grupo: 'arriba', sel: '#b-widgets' }, { id: 'sistema', grupo: 'arriba', sel: '#b-rendimiento' }, { id: 'uso', grupo: 'arriba', sel: '#b-uso' }, { id: 'activas', grupo: 'arriba', sel: '#activas' }, { id: 'reproductor', grupo: 'arriba', sel: '.barra-musica' }, { id: 'pausa', grupo: 'arriba', sel: '#b-pausa' },
+  { id: 'widgets', grupo: 'arriba', sel: '#b-widgets' }, { id: 'sistema', grupo: 'arriba', sel: '#b-rendimiento' }, { id: 'uso', grupo: 'arriba', sel: '#b-uso' }, { id: 'activas', grupo: 'arriba', sel: '#activas' }, { id: 'pausa', grupo: 'arriba', sel: '#b-pausa' },
   { id: 'dock', grupo: 'abajo', sel: '.dock-apps' }, { id: 'orden', grupo: 'abajo', sel: '.barra-orden' }, { id: 'zoom', grupo: 'abajo', sel: '.zoom' },
 ];
 export const IDS = BLOQUES.map((b) => b.id);
@@ -25,7 +25,7 @@ export const limpiarOcultos = (l) => (Array.isArray(l) ? [...new Set(l.filter((x
 // Screen layout version. 2 = the rail in three groups, music in the dock, Shortcuts as the "?" of the rail.
 export const VERSION_INTERFAZ = 2;
 // Blocks that left the rail in version 2 (Select, Music, Checklist, Image, Delete): their saved ids are simply dropped.
-export const RETIRADOS = ['seleccionar', 'musica', 'lista', 'imagen', 'borrar'];
+export const RETIRADOS = ['seleccionar', 'musica', 'lista', 'imagen', 'borrar', 'reproductor'];   // reproductor: the top bar player, removed (it covered the spaces; the Now playing card is enough)
 const esDelRiel = (id) => RETIRADOS.includes(id) || id.startsWith('w-') || BLOQUES.some((b) => b.grupo === 'izq' && b.id === id);
 // Saved Customize values of an older layout → version 2. The rail order is forgotten (its tools changed groups), ids of removed
 // blocks are dropped, and on the current screen Note and Draw come back (they now make the middle group). Profiles keep what they hid.
