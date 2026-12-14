@@ -47,7 +47,7 @@ function consola(archivo, args, escribir, marca, ms = 20000) {
   return new Promise((r) => {
     const t = pty.spawn(archivo, args, { cols: 120, rows: 30, cwd: os.homedir(), env: { ...process.env, ELECTRON_RUN_AS_NODE: '' } });
     let out = '';
-    t.onData((d) => { out += d; if (out.includes(marca)) { clearTimeout(reloj); try { t.kill(); } catch {} r({ bien: true, out }); } });
+    t.onData((d) => { out += d; if (out.includes(marca)) { clearTimeout(reloj); r({ bien: true, out }); } });   // no kill(): the program exits by itself (node-pty's kill agent needs a console of its own)
     const reloj = setTimeout(() => { try { t.kill(); } catch {} r({ bien: false, out }); }, ms);
     if (escribir) setTimeout(() => t.write(escribir), 1500);
   });
@@ -60,7 +60,7 @@ function consola(archivo, args, escribir, marca, ms = 20000) {
   if (pwsh) await hookEn(pwsh); else console.log('(pwsh not installed: PowerShell 7 hook skipped)');
 
   // 2. Shell agent = PowerShell in ConPTY
-  const ps = await consola('powershell.exe', ['-NoLogo'], 'Write-Output ("pad" + "dock-ps-ok")\r', 'paddock-ps-ok');
+  const ps = await consola('powershell.exe', ['-NoLogo'], 'Write-Output ("pad" + "dock-ps-ok"); exit\r', 'paddock-ps-ok');
   ok('Shell agent (PowerShell in ConPTY)', ps.bien, ps.bien ? '' : JSON.stringify(ps.out.slice(-300)));
 
   // 3. npm-style .cmd agent with tricky arguments
@@ -82,6 +82,7 @@ function consola(archivo, args, escribir, marca, ms = 20000) {
   s.cerrar();
   ok('paddock.cmd reaches the app pipe', llego, JSON.stringify(s.todo.texto.slice(0, 200)));
 
+  process.on('uncaughtException', (e) => console.error('(ignored after the checks)', e && e.message));
   const fallos = resultados.filter((x) => !x.bien).length;
   console.log(`\n${resultados.length - fallos}/${resultados.length} checks passed`);
   process.exit(fallos ? 1 : 0);
