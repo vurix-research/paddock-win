@@ -13,6 +13,7 @@ const DEFECTO = Object.freeze({
   acento: ACENTO_DEFECTO,
   tema: 'oscuro',      // 'oscuro' (default, the author's) or 'claro' (light mode for whoever likes it); the terminals stay dark
   vidrio: true,        // frosted glass (blur) behind bars, menus and panels; false = solid surfaces, for a slow or integrated GPU
+  fondo: '',          // wallpaper of the board: an image saved in <userData>/imagenes (img-<hash>.<ext>), '' = none
   atenuar: true,       // calm cards: consoles and outside cards done or idle for 2 minutes are drawn slightly dimmed (never needs you / error)
   atasco: 10,          // minutes a working agent may go without transcript growth before it is flagged "stuck?" (0 = off, 5, 10, 20)
   notificaciones: true, // system notice when a console switches to "Te necesita" (needs you) and the window has no focus
@@ -98,6 +99,7 @@ function limpiar(o) {
   if (o.tema === 'oscuro' || o.tema === 'claro') a.tema = o.tema;
   if (typeof o.vidrio === 'boolean') a.vidrio = o.vidrio;
   if (typeof o.atenuar === 'boolean') a.atenuar = o.atenuar;
+  if (o.fondo === '' || (typeof o.fondo === 'string' && require('./imagenes').NOMBRE.test(o.fondo))) a.fondo = o.fondo;
   if (typeof o.notificaciones === 'boolean') a.notificaciones = o.notificaciones;
   if ('atasco' in o) a.atasco = require('./atasco-core').limpiarMinutos(o.atasco);
   if (typeof o.guiaVacia === 'boolean') a.guiaVacia = o.guiaVacia;

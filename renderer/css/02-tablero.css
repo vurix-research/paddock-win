@@ -27,3 +27,8 @@
 
 /* Touchscreen: drag handles keep the finger (otherwise the browser takes it for scrolling and cancels the drag). */
 .nodo .n-cab, .nodo [data-arrastre], .nodo .borde, .nodo .asa, .nodo[data-tipo="texto"], .nodo[data-tipo="imagen"], .nodo[data-tipo="diagrama"], .nodo[data-tipo="sonando"], .nodo[data-tipo="widget"] { touch-action: none; }
+/* Wallpaper (Settings → Look): fixed behind the board like a desktop picture; the dot grid steps aside, the edge vignette stays. */
+/* !important: tablero.js sets the dot grid size and offset inline on every pan / zoom; the picture stays still and covers the window. */
+#tablero.con-fondo { background-image: var(--fondo-img); background-size: cover !important; background-position: center !important; background-repeat: no-repeat; }
+.fila-fondo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.fila-fondo .fondo-error { flex-basis: 100%; text-align: right; color: var(--rojo, #E5484D); font-size: 12px; }

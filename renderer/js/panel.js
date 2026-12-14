@@ -59,6 +59,23 @@ export function crearPanel({ estado, home, alGuardarAjustes, alGuardarAgentes, a
 
   const interruptor = (on, fn, etiqueta) => h('button', { class: 'interruptor' + (on ? ' on' : ''), role: 'switch', 'aria-checked': String(!!on), 'aria-label': etiqueta, on: { click: () => fn(!on) } }, h('i'));
 
+  // Wallpaper: pick any image (read here, saved by main like a board image) or remove it.
+  function filaFondo(a) {
+    const nota = h('small', { class: 'fondo-error', hidden: true });
+    const entrada = h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/gif', hidden: true });
+    entrada.addEventListener('change', () => {
+      const f = entrada.files && entrada.files[0]; entrada.value = ''; if (!f) return;
+      const lector = new FileReader();
+      lector.onload = async () => {
+        try { const { archivo } = await window.paddock.imagenes.guardar(String(lector.result)); await guardar({ fondo: archivo }); }
+        catch (e) { nota.textContent = S.ajustes.fondoMal(String(e && e.message || e).replace(/^Error invoking remote method '[^']+': (Error: )?/, '')); nota.hidden = false; }
+      };
+      lector.readAsDataURL(f);
+    });
+    return h('div', { class: 'fila-fondo' }, entrada,
+      h('button', { class: 'boton chico', type: 'button', on: { click: () => entrada.click() } }, S.ajustes.fondoElegir),
+      a.fondo ? h('button', { class: 'boton chico', type: 'button', on: { click: () => guardar({ fondo: '' }) } }, S.ajustes.fondoQuitar) : '', nota);
+  }
   function formAgente(ag) {
     const nuevo = !ag;
     const v = ag ? { ...ag, args: ag.args.join(' ') } : { nombre: '', comando: '', args: '', icono: 'prompt', color: '#A69C92' };
@@ -421,6 +438,7 @@ export function crearPanel({ estado, home, alGuardarAjustes, alGuardarAgentes, a
         fila(S.ajustes.tema, S.ajustes.temaAyuda, h('div', { class: 'segmentado', role: 'group', 'aria-label': S.ajustes.tema },
           [['oscuro', S.ajustes.oscuro], ['claro', S.ajustes.claro]].map(([v, t]) => h('button', { class: (a.tema || 'oscuro') === v ? 'on' : '', 'data-tema': v, 'aria-pressed': String((a.tema || 'oscuro') === v), on: { click: () => guardar({ tema: v }) } }, t)))),
         fila(S.ajustes.vidrio, S.ajustes.vidrioAyuda, interruptor(a.vidrio !== false, (v) => guardar({ vidrio: v }), S.ajustes.vidrio)),
+        fila(S.ajustes.fondo, S.ajustes.fondoAyuda, filaFondo(a)),
         fila(S.ajustes.atenuar, S.ajustes.atenuarAyuda, interruptor(a.atenuar !== false, (v) => guardar({ atenuar: v }), S.ajustes.atenuar)),
         fila(S.ajustes.acento, null,
           h('div', { class: 'muestras' }, ACENTOS.map(([c, nom]) => h('button', {

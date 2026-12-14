@@ -95,8 +95,17 @@ function ponerAcento(c) {
 }
 ponerAcento(estado.ajustes.acento);
 // Light mode (Settings › Appearance): only the chrome and board change; the terminals keep their dark theme.
+// Wallpaper of the board (Settings → Look): the saved image goes in as a CSS variable; '' takes it away.
+let fondoPuesto = '';
+async function ponerFondo(archivo) {
+  const t = document.getElementById('tablero'); fondoPuesto = archivo || '';
+  if (!archivo) { t.classList.remove('con-fondo'); t.style.removeProperty('--fondo-img'); return; }
+  try { const url = await window.paddock.imagenes.leer(archivo); if (fondoPuesto !== archivo) return; t.style.setProperty('--fondo-img', `url("${url}")`); t.classList.add('con-fondo'); }
+  catch (e) { console.warn('Wallpaper:', e); t.classList.remove('con-fondo'); }
+}
 const ponerTema = (t) => { document.documentElement.classList.toggle('claro', t === 'claro'); document.documentElement.style.colorScheme = t === 'claro' ? 'light' : 'dark'; };
 ponerTema(estado.ajustes.tema);
+ponerFondo(estado.ajustes.fondo);
 const ponerVidrio = (v) => document.documentElement.classList.toggle('sin-vidrio', v === false);   // rendimiento.css turns the blur off
 ponerVidrio(estado.ajustes.vidrio);
 const ponerPizarra = (v) => document.body.classList.toggle('con-pizarra', !!v);   // Whiteboard tools in the left toolbar
@@ -224,6 +233,7 @@ const panel = crearPanel({
     if (estado.ajustes.tema !== antes.tema) { ponerTema(estado.ajustes.tema); ponerAcento(estado.ajustes.acento); }
     if (estado.ajustes.acento !== antes.acento) { ponerAcento(estado.ajustes.acento); consolas.acento(estado.ajustes.acento); }
     if (estado.ajustes.vidrio !== antes.vidrio) ponerVidrio(estado.ajustes.vidrio);
+    if (estado.ajustes.fondo !== antes.fondo) ponerFondo(estado.ajustes.fondo);
     if (estado.ajustes.pizarra !== antes.pizarra) ponerPizarra(estado.ajustes.pizarra);
     if (estado.ajustes.letra !== antes.letra) consolas.letra(estado.ajustes.letra);
     barra();

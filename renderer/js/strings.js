@@ -590,6 +590,7 @@ export const S = {
     pegado: 'Warn before pasting several lines', pegadoAyuda: 'Asks for confirmation before pasting more than one line.',
     acento: 'Accent color', otroColor: 'Another color', tema: 'Theme', temaAyuda: 'Dark is easier on the eyes at night. Terminals stay dark.', oscuro: 'Dark', claro: 'Light',
     vidrio: 'Glass effect', vidrioAyuda: 'Blur behind bars, menus and panels. Turn it off if the board feels slow (integrated graphics).',
+    fondo: 'Wallpaper', fondoAyuda: 'Any image behind the board (PNG, JPEG, WebP or GIF, up to 12 MB). Cards and terminals stay as they are.', fondoElegir: 'Choose image…', fondoQuitar: 'Remove', fondoMal: (e) => `Could not use that image: ${e}`,
     atenuar: 'Dim idle cards', atenuarAyuda: 'Cards that have been done or idle for 2 minutes fade a little, so the ones that need you stand out. Hover or focus one to see it at full strength.',
     acentos: ['Red', 'Raspberry', 'Orange', 'Amber', 'Green', 'Blue', 'Violet'],
     instalado: 'installed', editar: 'Edit', borrar: 'Delete', borrarTitulo: (n) => `Delete ${n}?`, borrarTexto: 'Consoles already using it stay open.',
