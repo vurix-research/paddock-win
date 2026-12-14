@@ -1,6 +1,6 @@
 // Windows smoke test (run by .github/workflows/windows.yml on the unpacked build, with ELECTRON_RUN_AS_NODE=1):
 // node-pty loads from the packaged app and runs a real ConPTY console; the paddock CLI launcher and the hook command exist.
-// Usage: Paddock-Terminal-Dashboard.exe prueba/smoke-win.js <win-unpacked folder>
+// Usage: Paddock-Terminal-Dashboard.exe prueba/windows/smoke-win.js <win-unpacked folder>
 const path = require('path');
 const fs = require('fs');
 const dir = process.argv[2];

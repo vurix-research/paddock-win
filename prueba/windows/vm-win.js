@@ -1,5 +1,5 @@
 // Checks on a real Windows machine, against the INSTALLED app (run by .github/workflows/windows.yml after the silent install):
-//   node prueba/vm-win.js <installation folder>    with ELECTRON_RUN_AS_NODE=1 and the installed exe as node.
+//   node prueba/windows/vm-win.js <installation folder>    with ELECTRON_RUN_AS_NODE=1 and the installed exe as node.
 // 1. Claude Code hook: the exact command Paddock writes runs in PowerShell (5.1 and 7), gets the JSON on stdin and reaches the pipe.
 // 2. Shell agent: PowerShell in a ConPTY console answers.
 // 3. An npm .cmd agent with an argument that has spaces and quotes starts through cmd.exe and gets its arguments intact.

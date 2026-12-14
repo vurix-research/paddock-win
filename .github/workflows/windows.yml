@@ -40,7 +40,7 @@ jobs:
         shell: pwsh
         run: |
           $env:ELECTRON_RUN_AS_NODE = '1'
-          $o = & "dist\win-unpacked\Paddock-Terminal-Dashboard.exe" prueba\smoke-win.js "$PWD\dist\win-unpacked" 2>&1 | Out-String
+          $o = & "dist\win-unpacked\Paddock-Terminal-Dashboard.exe" prueba\windows\smoke-win.js "$PWD\dist\win-unpacked" 2>&1 | Out-String
           Write-Host $o
           # ConPTY's helper can leave a non-zero code at exit: the script's own verdict is the line it prints.
           if ($o -notmatch 'node-pty \(ConPTY\) OK') { exit 1 }
@@ -89,7 +89,7 @@ jobs:
             capturas/
           if-no-files-found: ignore
 
-  # The real installer on a clean Windows machine: silent install, then the checks of prueba/vm-win.js against the installed
+  # The real installer on a clean Windows machine: silent install, then the checks of prueba/windows/vm-win.js against the installed
   # app (Claude hooks in PowerShell 5.1 and 7, the Shell agent, a .cmd agent, the paddock command), the app window, uninstall.
   instalado:
     needs: build
@@ -117,19 +117,29 @@ jobs:
         shell: pwsh
         run: |
           $env:ELECTRON_RUN_AS_NODE = '1'
-          $o = & $env:PADDOCK_EXE_INSTALADO prueba\vm-win.js $env:PADDOCK_DIR_INSTALADO 2>&1 | Out-String
+          $o = & $env:PADDOCK_EXE_INSTALADO prueba\windows\vm-win.js $env:PADDOCK_DIR_INSTALADO 2>&1 | Out-String
           Write-Host $o
           if ($o -notmatch '(\d+)/\1 checks passed') { exit 1 }
           exit 0
       - name: The installed app opens its window
         shell: pwsh
         run: |
-          $p = Start-Process -FilePath $env:PADDOCK_EXE_INSTALADO -PassThru
+          New-Item -ItemType Directory -Force capturas | Out-Null
+          $reloj = [Diagnostics.Stopwatch]::StartNew()
+          $p = Start-Process -FilePath $env:PADDOCK_EXE_INSTALADO -ArgumentList '--enable-logging' -PassThru -RedirectStandardOutput capturas\instalada.log -RedirectStandardError capturas\instalada-err.log
           $ok = $false
-          for ($i = 0; $i -lt 45; $i++) { Start-Sleep 1; if (Get-Process -Name 'Paddock-Terminal-Dashboard' -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 }) { $ok = $true; break } }
+          for ($i = 0; $i -lt 180; $i++) { Start-Sleep -Milliseconds 250; if (Get-Process -Name 'Paddock-Terminal-Dashboard' -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 }) { $ok = $true; break } }
           if (-not $ok) { Write-Host 'No window after 45 s'; exit 1 }
+          $arranque = $reloj.Elapsed.TotalSeconds
           Start-Sleep 10
           if ($p.HasExited) { Write-Host 'The app quit after opening'; exit 1 }
+          # Audit (report only): time to window, memory and CPU of all its processes, console errors of the page.
+          $procs = Get-Process -Name 'Paddock-Terminal-Dashboard' -ErrorAction SilentlyContinue
+          $mem = [math]::Round((($procs | Measure-Object WorkingSet64 -Sum).Sum) / 1MB)
+          $cpu = [math]::Round((($procs | Measure-Object CPU -Sum).Sum), 1)
+          $errores = @(Get-Content capturas\instalada.log, capturas\instalada-err.log -ErrorAction SilentlyContinue | Select-String -Pattern 'Uncaught|ERROR:CONSOLE|Error:|Refused to|Content Security Policy' | ForEach-Object { $_.Line })
+          $informe = @("AUDIT window after {0:N1} s" -f $arranque, "AUDIT processes $($procs.Count), memory $mem MB, CPU $cpu s in the first seconds", "AUDIT console errors: $($errores.Count)") + ($errores | Select-Object -First 30)
+          $informe | Tee-Object -FilePath capturas\auditoria.txt | Write-Host
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
           $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
