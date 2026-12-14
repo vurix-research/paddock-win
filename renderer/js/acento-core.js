@@ -26,7 +26,7 @@ export function colorSobreAcento(acento, { minimo = 4.5, maxOscurecer = 0.25 } =
 
 // The accent as TEXT on the board's own surfaces. Dark theme: a little lighter than the accent (as before), lighter still if
 // needed; light theme: darker until it reads on light gray. Measured against the hardest surface of each theme.
-export const FONDO_TEXTO = { oscuro: [42, 42, 45], claro: [242, 242, 244] };
+export const FONDO_TEXTO = { oscuro: [42, 42, 45], claro: [234, 234, 237] };   // claro = the light board (--fondo #EAEAED in html.claro)
 export function colorTextoAcento(acento, tema = 'oscuro', { minimo = 4.5 } = {}) {
   const rgb = hexARgb(acento);
   if (!rgb) return null;
