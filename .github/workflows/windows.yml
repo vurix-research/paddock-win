@@ -89,8 +89,72 @@ jobs:
             capturas/
           if-no-files-found: ignore
 
-  publish:
+  # The real installer on a clean Windows machine: silent install, then the checks of prueba/vm-win.js against the installed
+  # app (Claude hooks in PowerShell 5.1 and 7, the Shell agent, a .cmd agent, the paddock command), the app window, uninstall.
+  instalado:
     needs: build
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: paddock-windows
+          path: paquetes
+      - name: Silent install (per user, no admin)
+        shell: pwsh
+        run: |
+          Start-Process -FilePath "paquetes\paddock-terminal-dashboard-setup-x64.exe" -ArgumentList '/S' -Wait
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'Paddock-Terminal-Dashboard.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $exe) { Write-Host 'Installed exe not found'; Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Depth 2 | Select-Object FullName; exit 1 }
+          Write-Host "Installed: $($exe.FullName)"
+          "PADDOCK_EXE_INSTALADO=$($exe.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "PADDOCK_DIR_INSTALADO=$($exe.DirectoryName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          $lnk = Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter 'Paddock*.lnk' | Select-Object -First 1
+          if (-not $lnk) { Write-Host 'No Start menu shortcut'; exit 1 }
+          Write-Host "Start menu: $($lnk.FullName)"
+      - name: Hooks, Shell, .cmd agent and paddock command on the installed app
+        shell: pwsh
+        run: |
+          $env:ELECTRON_RUN_AS_NODE = '1'
+          $o = & $env:PADDOCK_EXE_INSTALADO prueba\vm-win.js $env:PADDOCK_DIR_INSTALADO 2>&1 | Out-String
+          Write-Host $o
+          if ($o -notmatch '(\d+)/\1 checks passed') { exit 1 }
+          exit 0
+      - name: The installed app opens its window
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath $env:PADDOCK_EXE_INSTALADO -PassThru
+          $ok = $false
+          for ($i = 0; $i -lt 45; $i++) { Start-Sleep 1; if (Get-Process -Name 'Paddock-Terminal-Dashboard' -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 }) { $ok = $true; break } }
+          if (-not $ok) { Write-Host 'No window after 45 s'; exit 1 }
+          Start-Sleep 10
+          if ($p.HasExited) { Write-Host 'The app quit after opening'; exit 1 }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          New-Item -ItemType Directory -Force capturas | Out-Null
+          $bmp.Save("$PWD\capturas\instalada.png")
+          Get-Process -Name 'Paddock-Terminal-Dashboard' -ErrorAction SilentlyContinue | Stop-Process -Force
+      - name: Silent uninstall
+        shell: pwsh
+        run: |
+          Start-Sleep 2
+          $u = Get-ChildItem $env:PADDOCK_DIR_INSTALADO -Filter 'Uninstall*.exe' | Select-Object -First 1
+          Start-Process -FilePath $u.FullName -ArgumentList '/S' -Wait
+          Start-Sleep 5
+          if (Test-Path $env:PADDOCK_EXE_INSTALADO) { Write-Host 'Still installed after uninstall'; exit 1 }
+          Write-Host 'Uninstalled'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: captura-instalada
+          path: capturas/
+          if-no-files-found: ignore
+
+  publish:
+    needs: [build, instalado]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:

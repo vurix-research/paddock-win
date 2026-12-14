@@ -32,6 +32,14 @@ function entornoPara(base, pathTexto, nombreApp) {
   return env;
 }
 
+// Windows: a .cmd / .bat (npm puts codex.cmd, gemini.cmd... in %APPDATA%\\npm) cannot be started directly, only through cmd.exe.
+// node-pty takes a string as the raw command line there; /s strips the outer quotes and keeps the inner ones.
+function lanzamientoWindows(archivo, args, comspec = process.env.ComSpec || 'cmd.exe') {
+  if (!/\.(cmd|bat)$/i.test(archivo)) return { archivo, args };
+  const q = (a) => `"${String(a).replace(/"/g, '""')}"`;
+  return { archivo: comspec, args: `/d /s /c "${[archivo, ...args].map(q).join(' ')}"` };
+}
+
 function crearGestor({ enviar, nombreApp, senalar = congelar.senalar }) {
   const vivas = new Map(); // id → { proc, buffer, reloj }
   let siguiente = 1;
@@ -133,4 +141,4 @@ function limitar(v, min, max, defecto) {
   return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : defecto;
 }
 
-module.exports = { crearGestor, entornoPara };
+module.exports = { lanzamientoWindows, crearGestor, entornoPara };
