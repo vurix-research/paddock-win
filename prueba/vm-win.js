@@ -100,7 +100,11 @@ function consola(archivo, args, escribir, marca, ms = 20000) {
   // 7. Pause all: a counter under cmd.exe stops while suspended and runs again after resume.
   const C = require(path.join(app, 'main', 'congelar.js'));
   const cuenta = path.join(d, 'cuenta.txt');
-  const raiz = spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/c', `"${process.execPath}" -e "let n=0; setInterval(() => require('fs').writeFileSync(process.argv[1], String(++n)), 100)" "${cuenta}"`], { env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' }, stdio: 'ignore', windowsHide: true, windowsVerbatimArguments: true });
+  // The console's program (raiz) starts a child that counts: both must stop, the child is what we watch.
+  const contador = path.join(d, 'contador.js'), padre = path.join(d, 'padre.js');
+  fs.writeFileSync(contador, "let n = 0; setInterval(() => require('fs').writeFileSync(process.argv[2], String(++n)), 100);");
+  fs.writeFileSync(padre, "require('child_process').spawn(process.execPath, [process.argv[2], process.argv[3]], { stdio: 'ignore' }); setInterval(() => {}, 1000);");
+  const raiz = spawn(process.execPath, [padre, contador, cuenta], { env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' }, stdio: 'ignore', windowsHide: true });
   const valor = () => { try { return Number(fs.readFileSync(cuenta, 'utf8')) || 0; } catch { return 0; } };
   await esperar(() => valor() > 3, 10000);
   C.senalar(raiz.pid, 'SIGSTOP');
