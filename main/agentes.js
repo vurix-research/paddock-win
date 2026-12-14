@@ -9,7 +9,7 @@ const AGENTES_DEFECTO = Object.freeze([
   { id: 'claude', nombre: 'Claude Code', comando: 'claude', args: [], icono: 'chispa', color: '#D97757', estado: 'hooks-claude', resume: ['--resume', '{id}'], perfilEnv: 'CLAUDE_CONFIG_DIR' },
   { id: 'codex', nombre: 'Codex', comando: 'codex', args: [], icono: 'hexagono', color: '#CFC9C1', estado: 'salida', perfilEnv: 'CODEX_HOME' },
   { id: 'gemini', nombre: 'Gemini', comando: 'gemini', args: [], icono: 'estrella', color: '#7DA2F0', estado: 'salida' },
-  { id: 'shell', nombre: 'Shell', comando: '$SHELL', args: ['-l'], icono: 'prompt', color: '#A69C92', estado: 'salida' },
+  { id: 'shell', nombre: 'Shell', comando: '$SHELL', args: process.platform === 'win32' ? ['-NoLogo'] : ['-l'], icono: 'prompt', color: '#A69C92', estado: 'salida' },
 ]);
 // Known command-line coding agents people can add with one click (picker › Add agent…). Not in the list until added; the command
 // comes from here, never from the page. instalar: the vendor's documented install line (paste it in a terminal); web: its official
@@ -121,7 +121,12 @@ function guardarAgentes(dir, lista) {
 
 // ---------- where each command lives ----------
 // Folders where CLIs are usually installed, besides PATH (an app opened from the menu does not always inherit the shell's PATH).
-function carpetasExtra(home = os.homedir()) {
+function carpetasExtra(home = os.homedir(), plataforma = process.platform, env = process.env) {
+  if (plataforma === 'win32') {
+    const appdata = env.APPDATA || path.join(home, 'AppData', 'Roaming'), local = env.LOCALAPPDATA || path.join(home, 'AppData', 'Local');
+    return [path.join(home, '.local', 'bin'), path.join(appdata, 'npm'), path.join(home, '.bun', 'bin'), path.join(home, '.cargo', 'bin'),
+      path.join(home, 'scoop', 'shims'), path.join(local, 'Microsoft', 'WinGet', 'Links'), path.join(local, 'Volta', 'bin'), path.join(home, '.deno', 'bin')];
+  }
   return [path.join(home, '.local/bin'), path.join(home, '.npm-global/bin'), path.join(home, '.bun/bin'), path.join(home, '.cargo/bin'),
     path.join(home, '.volta/bin'), path.join(home, '.deno/bin'), path.join(home, 'bin'), '/usr/local/bin', '/opt/homebrew/bin', '/usr/bin', '/bin'];
 }

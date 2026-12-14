@@ -6,3 +6,4 @@ prueba/*.png
 __pycache__/
 bin/kdotool
 bin/kdotool.LICENSE
+/node_modules

@@ -22,6 +22,8 @@ function entornoPara(base, pathTexto, nombreApp) {
     const resto = env.LD_LIBRARY_PATH.split(':').filter((d) => d && !d.startsWith(dirApp)).join(':');
     if (resto) env.LD_LIBRARY_PATH = resto; else delete env.LD_LIBRARY_PATH;
   }
+  // Windows names its variable "Path": a plain copy keeps that key, so a second "PATH" would leave two in the child. Keep one.
+  for (const k of Object.keys(env)) if (k !== 'PATH' && k.toUpperCase() === 'PATH') delete env[k];
   env.PATH = pathTexto;
   env.TERM = 'xterm-256color';
   env.COLORTERM = 'truecolor';

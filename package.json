@@ -21,7 +21,8 @@
     "dist:deb": "node prueba/dist.js --deb",
     "instalar": "sh prueba/instalar.sh",
     "dist:todo": "node prueba/dist.js --todo",
-    "glibc": "node prueba/glibc.js"
+    "glibc": "node prueba/glibc.js",
+    "dist:win": "electron-builder --win --x64 --publish never -c.npmRebuild=false"
   },
   "keywords": [
     "terminal",
@@ -211,6 +212,73 @@
         "--rpm-rpmbuild-define",
         "_build_id_links none"
       ]
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icons/256x256.png",
+      "executableName": "Paddock-Terminal-Dashboard",
+      "artifactName": "paddock-terminal-dashboard-${version}-win-${arch}.${ext}",
+      "files": [
+        "**/*",
+        "!legado/**",
+        "!ref/**",
+        "!test/**",
+        "!prueba/**",
+        "!dist/**",
+        "!graphify-out/**",
+        "!.*/**",
+        "!.*",
+        "!docs/**",
+        "!*.md",
+        "!LICENSE",
+        "!package-lock.json",
+        "!build/icon.svg",
+        "!build/icons/**",
+        "!node_modules/electron/**",
+        "!node_modules/electron-builder/**",
+        "!node_modules/@electron/**",
+        "!node_modules/.bin/**",
+        "!node_modules/.package-lock.json",
+        "!**/node_modules/*/{test,tests,docs}/**",
+        "!**/*.{map,md}",
+        "!node_modules/node-addon-api/**",
+        "!node_modules/node-pty/{deps,src,scripts,third_party,typings,bin}/**",
+        "!node_modules/node-pty/build/Release/{obj.target,node-addon-api}/**",
+        "!node_modules/@huggingface/transformers/{types,src}/**",
+        "!node_modules/@huggingface/transformers/dist/{transformers.js,ort-wasm-*}",
+        "!node_modules/@huggingface/transformers/dist/*.{web,min}.*",
+        "!node_modules/onnxruntime-web/**",
+        "!build/despues-empaquetar.js",
+        "!build/apparmor-profile.tpl",
+        "!node_modules/node-pty/prebuilds/{darwin-*,win32-arm64}/**",
+        "!node_modules/onnxruntime-node/bin/napi-v6/{darwin,linux}/**",
+        "!node_modules/onnxruntime-node/bin/napi-v6/win32/arm64/**",
+        "!bin/paddock-run",
+        "!bin/kdotool*",
+        "build/icon.png"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Paddock",
+      "artifactName": "paddock-terminal-dashboard-${version}-setup-${arch}.${ext}"
     }
   },
   "author": "Vurix Research <contact@vurix.site>",

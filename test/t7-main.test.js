@@ -227,7 +227,10 @@ test('.gitignore, LICENSE and package.json are ready for packaging', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(RAIZ, 'package.json'), 'utf8'));
   assert.strictEqual(pkg.license, 'MIT');
   assert.deepStrictEqual(pkg.build.linux.target.map((t) => (typeof t === 'string' ? t : t.target)).sort(), ['AppImage', 'deb', 'rpm', 'tar.gz']);
-  assert.ok(!pkg.build.mac && !pkg.build.win, 'Linux only: no macOS or Windows targets that do not work');
+  assert.ok(!pkg.build.mac, 'no macOS target');
+  // paddock-win: Windows installer (NSIS) and a portable zip, x64. win.files replaces the shared list too: it must repeat every rule.
+  assert.deepStrictEqual(pkg.build.win.target.map((t) => t.target).sort(), ['nsis', 'zip']);
+  for (const x of pkg.build.files) assert.ok(pkg.build.win.files.includes(x), `win.files repeats ${x}`);
   // `npm run dist` goes through prueba/dist.js, a thin wrapper around electron-builder.
   assert.ok(pkg.scripts.dist, 'there is a dist script');
   const distScript = /prueba\/dist\.js/.test(pkg.scripts.dist) ? fs.readFileSync(path.join(RAIZ, 'prueba/dist.js'), 'utf8') : pkg.scripts.dist;

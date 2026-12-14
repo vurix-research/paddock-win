@@ -64,7 +64,10 @@ test('--settings: el JSON cubre los eventos pedidos y corre hook.js con el node 
   assert.strictEqual(j.hooks.PreToolUse[0].matcher, '*');
   assert.ok(!('settings' in j) && Object.keys(j).join() === 'hooks,sandbox' && !('permissions' in j) && !('enabled' in j.sandbox), 'solo hooks + paddock fuera del sandbox: no toca permisos ni prende el sandbox');
   const w = H.comandoHook({ exe: 'C:\\App\\paddock.exe', script: 'C:\\App\\hook.js', plataforma: 'win32' });
-  assert.match(w, /ELECTRON_RUN_AS_NODE=1/);
+  assert.strictEqual(w, "$env:ELECTRON_RUN_AS_NODE='1'; & 'C:\\App\\paddock.exe' 'C:\\App\\hook.js'");
+  const jw = H.generarSettings({ exe: 'C:\\App\\paddock.exe', script: 'C:\\App\\hook.js', plataforma: 'win32', statusline: 'C:\\App\\statusline.js' });
+  assert.strictEqual(jw.hooks.Stop[0].hooks[0].shell, 'powershell');
+  assert.ok(!('statusLine' in jw), 'no statusLine on Windows');
 });
 
 test('--settings: se escribe en userData y no toca otros archivos; el socket cabe en el límite del sistema', () => {

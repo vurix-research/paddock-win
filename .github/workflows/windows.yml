@@ -1,0 +1,103 @@
+name: windows
+
+# Builds the Windows installer (NSIS .exe) and a portable .zip on a real Windows runner, then checks the build:
+# node-pty runs a ConPTY console from the packaged app, and the app opens its window and keeps running.
+# On a `v*` tag the files are published as a GitHub release. Manual run: Actions › windows › Run workflow.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install
+        shell: bash
+        run: |
+          npm ci
+          node node_modules/electron/install.js
+          test -f node_modules/electron/dist/electron.exe
+      - name: Unit tests (report only; several cover Linux-only parts)
+        shell: bash
+        continue-on-error: true
+        run: npm test 2>&1 | tee tests-windows.log
+      - name: Build installer and zip
+        shell: bash
+        run: npm run dist:win
+      - name: node-pty runs a real console from the packaged app
+        shell: pwsh
+        run: |
+          $env:ELECTRON_RUN_AS_NODE = '1'
+          & "dist\win-unpacked\Paddock-Terminal-Dashboard.exe" prueba\smoke-win.js "$PWD\dist\win-unpacked"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: The app opens its window and keeps running
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "dist\win-unpacked\Paddock-Terminal-Dashboard.exe" -PassThru -RedirectStandardOutput app.log -RedirectStandardError app-err.log
+          $ok = $false
+          for ($i = 0; $i -lt 45; $i++) {
+            Start-Sleep -Seconds 1
+            $w = Get-Process -Name 'Paddock-Terminal-Dashboard' -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 }
+            if ($w) { $ok = $true; break }
+          }
+          if (-not $ok) { Write-Host 'No Paddock window after 45 s'; Get-Content app.log, app-err.log -ErrorAction SilentlyContinue; exit 1 }
+          Start-Sleep -Seconds 10
+          if ($p.HasExited) { Write-Host "Paddock quit after opening (code $($p.ExitCode))"; Get-Content app.log, app-err.log -ErrorAction SilentlyContinue; exit 1 }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          New-Item -ItemType Directory -Force capturas | Out-Null
+          $bmp.Save("$PWD\capturas\windows.png")
+          Write-Host "Paddock window '$($w[0].MainWindowTitle)' still running after 10 s"
+          Get-Process -Name 'Paddock-Terminal-Dashboard' -ErrorAction SilentlyContinue | Stop-Process -Force
+      - name: Stable file names and checksums
+        shell: bash
+        run: |
+          mkdir -p salida
+          cp dist/*-setup-x64.exe salida/paddock-terminal-dashboard-setup-x64.exe
+          cp dist/*-win-x64.zip salida/paddock-terminal-dashboard-win-x64.zip
+          (cd salida && sha256sum * > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paddock-windows
+          path: salida/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: diagnostico-windows
+          path: |
+            tests-windows.log
+            app.log
+            app-err.log
+            capturas/
+          if-no-files-found: ignore
+
+  publish:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: paddock-windows
+          path: paquetes
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: paquetes/*
+          generate_release_notes: true

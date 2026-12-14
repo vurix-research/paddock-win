@@ -61,6 +61,12 @@ function registrar(ctx) {
       const cmd = await WT.preparacionDe(carpeta, aj.worktrees, { env: { ...process.env, PATH: ctx.pathTexto } });
       if (cmd) { env.PADDOCK_PREPARAR = cmd; lanzar = { archivo: '/bin/sh', args: ['-c', 'printf "\\033[2m$ %s\\033[0m\\n" "$PADDOCK_PREPARAR"; eval "$PADDOCK_PREPARAR" || printf "\\033[31mSetup command failed.\\033[0m\\n"; unset PADDOCK_PREPARAR; exec "$0" "$@"', archivo, ...args] }; }
     }
+    // Windows: a .cmd / .bat (npm puts codex.cmd, gemini.cmd... in %APPDATA%\\npm) cannot be started directly, only through cmd.exe.
+    // node-pty takes a string as the raw command line there; /s strips the outer quotes and keeps the inner ones.
+    if (process.platform === 'win32' && /\.(cmd|bat)$/i.test(lanzar.archivo)) {
+      const q = (a) => `"${String(a).replace(/"/g, '""')}"`;
+      lanzar = { archivo: process.env.ComSpec || 'cmd.exe', args: `/d /s /c "${[lanzar.archivo, ...lanzar.args].map(q).join(' ')}"` };
+    }
     const r = gestor.crear({ archivo: lanzar.archivo, args: lanzar.args, cwd: carpeta, cols, rows, env });
     try { A.sumarReciente(datos(), carpeta); } catch {} // a settings write error must not leave a running pty without an id
     if (idConsola && ctx.puertos) ctx.puertos.consola(idConsola, r.pid);   // so its servers can be listed (main/puertos.js)
