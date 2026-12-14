@@ -13,6 +13,6 @@
      brightness to red ink (black canvas = white paper, neutral for multiply), core included;
    - far-zoomed terminal cards were solid black slabs on white: light cards with a dark name (the open terminal stays dark). */
 html.claro #tablero::before { background: radial-gradient(ellipse 70% 60% at 50% 45%, rgba(255, 255, 255, 0.6), transparent 70%), radial-gradient(ellipse 120% 90% at 50% 50%, transparent 60%, rgba(30, 30, 40, 0.05)); }
-html.claro #nube { mix-blend-mode: multiply; filter: url(#tinta-clara); opacity: 0.9; }
+html.claro #nube { mix-blend-mode: multiply; filter: url(#tinta-clara); opacity: 0.7; }
 html.claro #mundo.lejos .consola:not(:has(.cartel-retomar)) { --tx: #1C1C1E; --tx-2: #4F4F56; background: #FFFFFF; box-shadow: var(--elev-2); }
 html.claro #mundo.lejos .consola:not(:has(.cartel-retomar)) .cab { background: transparent; color: var(--tx); }
