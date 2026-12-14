@@ -55,3 +55,10 @@ html.claro #mundo.lejos .consola[data-estado=necesita]:not(:has(.cartel-retomar)
 html.claro #mundo.lejos .consola.en-fondo:not(:has(.cartel-retomar)) .chip { border-color: rgba(0, 0, 0, 0.3); }
 /* the accent as text is darkened for light surfaces (acento-core.js); inside the dark cards it goes back to the dark theme's lighter shade */
 html.claro .consola { --acento-texto: color-mix(in srgb, var(--acento) 82%, #FFFFFF); --acento-icono: var(--acento); }
+
+/* Wallpaper button: one line ("Choose image…" wrapped onto two in the narrow Settings column), and the same row in Customize */
+.fila-fondo { flex-wrap: nowrap; flex-shrink: 0; }
+.fila-fondo .boton { white-space: nowrap; flex-shrink: 0; }
+.fila-fondo .fondo-error { white-space: normal; }
+.edit-fondo { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--borde-2); }
+.edit-fondo .fila-fondo { flex-wrap: wrap; justify-content: center; }

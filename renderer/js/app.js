@@ -405,7 +405,8 @@ const interfaz = crearInterfaz({ fijados: () => estado.ajustes.rielWidgets || []
   orden: () => estado.ajustes.orden || [], guardarOrden: async (l) => (await guardarAj({ orden: l, pantalla: '' })).orden,
   posiciones: () => estado.ajustes.posiciones || {}, guardarPos: async (p) => (await guardarAj({ posiciones: p, pantalla: '' })).posiciones,
   pantallas: () => estado.ajustes.pantallas || [], pantalla: () => estado.ajustes.pantalla || '',
-  guardarVarios: async (c) => { const r = await guardarAj(c); if (c && 'rielWidgets' in c) { pintarRielWidgets(); cajon.repintar(); } return r; } });
+  guardarVarios: async (c) => { const r = await guardarAj(c); if (c && 'rielWidgets' in c) { pintarRielWidgets(); cajon.repintar(); } return r; },
+  fondo: { actual: () => estado.ajustes.fondo || '', guardar: async (archivo) => { await guardarAj({ fondo: archivo }); ponerFondo(estado.ajustes.fondo); } } });
 aplicarInterfaz = () => interfaz.aplicar();
 // Settings saved by an older layout (Select and Music on the rail, Shortcuts at the bottom-left…) move to this one once.
 const migrarLayout = (estado.ajustes.interfazVersion || 0) < VERSION_INTERFAZ;

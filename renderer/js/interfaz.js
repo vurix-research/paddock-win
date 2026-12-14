@@ -5,6 +5,7 @@ import { h } from './dom.js';
 import { icono } from './iconos.js';
 import { S } from './strings.js';
 import { pedir, confirmar } from './dialogo.js';
+import { filaFondo } from './fondo-fila.js';
 
 // grupo: where the block lives (names come from strings.js). `sel` can match several elements.
 export const BLOQUES = [
@@ -85,7 +86,7 @@ export function sinChoque(r, otros, v, gap = 6) {
   return r0;
 }
 
-export function crearInterfaz({ fijados = () => [], quitarFijado = async () => {}, alAbrir = () => {}, alCerrar = () => {}, ocultos = () => [], guardar = async () => [], orden = () => [], guardarOrden = async () => [], posiciones = () => ({}), guardarPos = async () => ({}), pantallas = () => [], pantalla = () => '', guardarVarios = async () => ({}) }) {
+export function crearInterfaz({ fijados = () => [], quitarFijado = async () => {}, alAbrir = () => {}, alCerrar = () => {}, ocultos = () => [], guardar = async () => [], orden = () => [], guardarOrden = async () => [], posiciones = () => ({}), guardarPos = async () => ({}), pantallas = () => [], pantalla = () => '', guardarVarios = async () => ({}), fondo = null }) {
   let menu = null;
   const todos = () => [...BLOQUES, ...fijados().map(bloqueFijado)];
   const el = (b) => [...document.querySelectorAll(b.sel)];
@@ -314,7 +315,10 @@ export function crearInterfaz({ fijados = () => [], quitarFijado = async () => {
     marcos = h('div', { class: 'edit-marcos' }); bandeja = h('div', { class: 'edit-bandeja', role: 'toolbar', 'aria-label': S.interfaz.titulo });
     perfiles = h('div', { class: 'edit-perfiles', role: 'group', 'aria-label': S.interfaz.perfiles });
     menu = h('div', { class: 'edit-capa', role: 'dialog', 'aria-label': S.interfaz.titulo },
-      h('div', { class: 'edit-cab' }, h('b', {}, S.interfaz.titulo), h('span', {}, S.interfaz.editarAyuda), perfiles), marcos, bandeja);
+      h('div', { class: 'edit-cab' }, h('b', {}, S.interfaz.titulo), h('span', {}, S.interfaz.editarAyuda), perfiles,
+        // Wallpaper here too (same picker as Settings > Look): changing the look of the screen belongs to Customize as well
+        fondo ? h('div', { class: 'edit-fondo', role: 'group', 'aria-label': S.ajustes.fondo }, h('span', { class: 'edit-perf-t' }, S.ajustes.fondo), filaFondo({ actual: fondo.actual, guardar: fondo.guardar, clase: 'fila-fondo edit-fondo-f' })) : ''),
+      marcos, bandeja);
     document.body.append(menu); document.body.classList.add('modo-editar'); pintar(); alAbrir();
     addEventListener('keydown', tecla, true); addEventListener('resize', repintar);
   }
