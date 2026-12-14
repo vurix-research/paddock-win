@@ -112,7 +112,7 @@ export function crearWidgetsUi({ refs, nodos, visible, borrar, guardar = () => {
       if (n.fin > 0 && Date.now() >= n.fin) {
         n.fin = 0; n.resto = n.dur; guardar();
         avisar(W.terminado, '', 6000);
-        try { if (Notification.permission !== 'denied') new Notification('Paddock', { body: W.terminado, silent: false }); } catch {}
+        try { if (Notification.permission !== 'denied') new Notification('Paddock', { body: W.terminado, icon: '../build/icon.png', silent: false }); } catch {}
         const r = refs.get(n.id); if (r) { r.el.classList.add('sonando-fin'); setTimeout(() => r.el.classList.remove('sonando-fin'), 4000); r.pintar(); }
       }
     }

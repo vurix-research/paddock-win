@@ -1,7 +1,11 @@
 // IPC: notifications, clipboard and window actions. Handlers moved as they were from main/index.js; `ctx` carries what they need (see registrarIpc there).
-const { clipboard, Notification } = require('electron');
+const path = require('path');
+const { clipboard, Notification, nativeImage } = require('electron');
 const { NOMBRE_APP } = require('../constantes');
 const A = require('../ajustes');
+// Paddock's own logo on every desktop notification (without it the notification daemon draws a generic letter).
+let LOGO = null;
+function logo() { if (!LOGO) { try { LOGO = nativeImage.createFromPath(path.join(__dirname, '..', '..', 'build', 'icon.png')).resize({ width: 256 }); } catch {} } return LOGO || undefined; }
 
 function registrar(ctx) {
   const { manejar, escuchar, datos, enviar, hyprDirecto } = ctx;
@@ -17,7 +21,7 @@ function registrar(ctx) {
     if (!A.leerAjustes(datos()).notificaciones || !Notification.isSupported()) return;
     if (!ctx.ventana || ctx.ventana.isFocused()) return;
     try {
-      const n = new Notification({ title: String(titulo).slice(0, 80), body: String(texto).slice(0, 200), silent: false });
+      const n = new Notification({ title: String(titulo).slice(0, 80), body: String(texto).slice(0, 200), icon: logo(), silent: false });
       // A click shows Paddock on the card that asked (its permission buttons are there); without an id, the next one that needs you.
       const cual = typeof id === 'string' && id.length < 200 ? id : '';
       n.on('click', () => { if (ctx.ventana) { if (ctx.ventana.isMinimized()) ctx.ventana.restore(); ctx.ventana.focus(); traerVentana(); enviar('saltar:necesita', cual); } });
