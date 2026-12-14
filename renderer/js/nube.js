@@ -122,7 +122,7 @@ export function crearNube({ lienzo, quieto }) {
       if (vista.ox === ox && vista.oy === oy && vista.z === z) return;
       vista = { ox, oy, z };
       // where the cloud sits on screen (the light theme draws it in a dark island that follows it; unused in the dark theme)
-      lienzo.style.setProperty('--nx', `${ox}px`); lienzo.style.setProperty('--ny', `${oy}px`); lienzo.style.setProperty('--nr', `${Math.round(NUBE.h * z * 0.95)}px`);
+      { const t = lienzo.parentElement || lienzo; t.style.setProperty('--nx', `${ox}px`); t.style.setProperty('--ny', `${oy}px`); t.style.setProperty('--nr', `${Math.round(NUBE.h * z * 0.95)}px`); }
       // Gesture: 1x pixel ratio until the view has been still for 150 ms (then back to full quality, one extra frame).
       const ya = gesto; gesto = true; if (!ya) aplicarDpr();
       clearTimeout(tGesto); tGesto = setTimeout(() => { gesto = false; if (aplicarDpr()) encuadrar(); pedir(true); }, 150);
