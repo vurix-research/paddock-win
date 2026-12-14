@@ -312,6 +312,7 @@ const IPC = [
   require('./ipc/sistema'),
   require('./ipc/ajustes-guardar'),
   require('./ipc/celular'),
+  require('./ipc/combustible'),
   require('./ipc/voz'),
   require('./ipc/agentes'),
   require('./ipc/vista'),

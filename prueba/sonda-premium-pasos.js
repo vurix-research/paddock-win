@@ -146,4 +146,50 @@ module.exports = async function pasos({ win, js, ok, foto, espera }) {
   await js(`[...document.querySelectorAll('.panel .titulo-sec')].find((e) => e.textContent === 'Notice on your phone').parentElement.querySelector('.interruptor').click()`); await espera(700);
   ok((await js(`__paddock.ajustes().avisoCelular.activo`)) === false, 'and it turns off again');
   await js('__paddock.cerrarTodo()'); await espera(400);
+
+  console.log('F5 fuel:');
+  const fsS = require('fs'), pathS = require('path');
+  const cs = await js('__paddock.todas().map((c) => ({ id: c.id, nombre: c.nombre, cwd: c.cwd }))');
+  // a real transcript for the first console: 164k of a 200k window, three laps
+  const dirT = pathS.join(process.env.PADDOCK_CLAUDE_DIR, 'projects', String(cs[0].cwd).replace(/[^A-Za-z0-9]/g, '-'));
+  fsS.mkdirSync(dirT, { recursive: true });
+  const u = (n) => ({ input_tokens: 10, cache_read_input_tokens: n - 10, cache_creation_input_tokens: 0, output_tokens: 80 });
+  fsS.writeFileSync(pathS.join(dirT, 'sonda-comb-1.jsonl'), [
+    { type: 'user', message: { role: 'user', content: 'read the big file' } },
+    { type: 'assistant', message: { role: 'assistant', model: 'claude-sonnet-4-5', content: [{ type: 'text', text: 'ok' }, { type: 'tool_use', name: 'Read', input: { file_path: 'a.txt' } }], usage: u(60000) } },
+    { type: 'user', message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't', content: 'x'.repeat(320000) }] } },
+    { type: 'assistant', message: { role: 'assistant', model: 'claude-sonnet-4-5', content: [{ type: 'text', text: 'y'.repeat(40000) }], usage: u(144000) } },
+    { type: 'user', message: { role: 'user', content: 'go on' } },
+    { type: 'assistant', message: { role: 'assistant', model: 'claude-sonnet-4-5', content: [{ type: 'text', text: 'z'.repeat(4000) }], usage: u(154000) } },
+    { type: 'user', message: { role: 'user', content: 'and again' } },
+    { type: 'assistant', message: { role: 'assistant', model: 'claude-sonnet-4-5', content: [{ type: 'text', text: 'w'.repeat(4000) }], usage: u(164000) } },
+  ].map((x) => JSON.stringify(x)).join('\n') + '\n');
+  const pies0 = await js(`[...document.querySelectorAll('.comb-pie')].filter((e) => !e.hidden).length`);
+  ok(pies0 === 0, 'no meter while nothing is known about the context (shells never get one)');
+  const hk = async (consola, estado, extra = {}) => { win.webContents.send('hook:evento', { consola, estado, mensaje: '', evento: estado === 'listo' ? 'Stop' : 'UserPromptSubmit', ...extra }); await espera(250); };
+  await hk(cs[0].id, 'trabajando', { sessionId: 'sonda-comb-1' }); await hk(cs[0].id, 'listo', { sessionId: 'sonda-comb-1' });   // a turn ends: the transcript is read
+  await js(`__paddock.combPoner(${cs[1].id}, { pct: 42 })`);                                                               // the status line of another console says 42%
+  await espera(1500);
+  const f1 = await js(`(() => { const ver = (id) => { const c = document.querySelector('.consola[data-id="' + id + '"]'), p = c.querySelector('.comb-pie'), cb = c.getBoundingClientRect(), pb = p.getBoundingClientRect(), cu = c.querySelector('.cuerpo').getBoundingClientRect(), z = cb.width / c.offsetWidth;
+      return { visto: !p.hidden, alto: Math.round(pb.height / z), barra: Math.round(p.querySelector('.comb-barra').getBoundingClientRect().width / z), lleno: p.querySelector('.comb-barra b').style.width, pct: p.querySelector('.comb-pct').textContent, nivel: p.dataset.nivel,
+        relay: !p.querySelector('.comb-relay').hidden, dentro: pb.bottom <= cb.bottom + 1 && pb.left >= cb.left - 1 && pb.right <= cb.right + 1, sinEncimar: cu.bottom <= pb.top + 1, fuente: getComputedStyle(p.querySelector('.comb-pct')).fontFamily, titulo: p.querySelector('.comb-med').title }; };
+    return { a: ver(${cs[0].id}), b: ver(${cs[1].id}), otros: [...document.querySelectorAll('.comb-pie')].filter((e) => !e.hidden).length, aviso: (document.querySelector('.aviso-barra') || {}).textContent || '' }; })()`);
+  ok(f1.a.visto && f1.a.pct === '82%' && f1.a.lleno === '82%' && f1.a.nivel === 'rojo', `from the transcript: ${f1.a.pct}, red (${f1.a.titulo})`);
+  ok(f1.b.visto && f1.b.pct === '42%' && f1.b.nivel === '' && !f1.b.relay && f1.otros === 2, `from the status line: ${f1.b.pct}, not red, no Relay offered; the two shells have no meter`);
+  ok(f1.a.alto === 24 && f1.a.barra === 36 && /Mono/.test(f1.a.fuente), `footer of 24 px with a 36 px bar and mono figures (${f1.a.alto}, ${f1.a.barra})`);
+  ok(f1.a.dentro && f1.a.sinEncimar && f1.b.dentro && f1.b.sinEncimar, 'the footer sits inside the card, under the terminal, on top of nothing');
+  ok(f1.a.relay && /82% of its context/.test(f1.aviso) && /Relay to a new session/.test(f1.aviso), 'at 80% the card offers "Relay to a new session", and a notice says so once');
+  await js(`document.querySelector('.consola[data-id="${cs[0].id}"] .comb-med').click()`); await espera(1500);
+  const f2 = await js(`(() => { const e = document.querySelector('.combustible'), b = e.getBoundingClientRect();
+    return { abierto: !e.hidden, filas: [...e.querySelectorAll('.comb-agente')].map((x) => x.querySelector('b').textContent + ' ' + x.querySelector('.comb-pct').textContent), total: e.querySelector('.comb-total').textContent,
+      partes: [...e.querySelectorAll('.comb-fila')].map((x) => x.dataset.parte + ':' + x.querySelector('.comb-num').textContent), nota: (e.querySelector('.comb-desglose .comb-nota') || {}).textContent, relay: !!e.querySelector('[data-relay]'),
+      enVentana: b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight, fondo: getComputedStyle(e).backdropFilter, lente: !!e.style.getPropertyValue('--lente'),
+      desborda: [...e.querySelectorAll('.comb-agente, .comb-fila, .radio-cab')].some((x) => x.scrollWidth > x.clientWidth + 1) }; })()`);
+  ok(f2.abierto && f2.filas.join() === `${cs[0].nombre} 82%,${cs[1].nombre} 42%`, `the meter opens the panel, fullest first: ${f2.filas.join(', ')}`);
+  ok(/82%/.test(f2.total) && /164k of 200k/.test(f2.total), `total: ${f2.total}`);
+  ok(f2.partes.length === 3 && f2.partes[0].startsWith('archivos:80k') && /About 3 laps left/.test(f2.nota), `breakdown: ${f2.partes.join(' · ')} · ${f2.nota}`);
+  ok(f2.relay && f2.enVentana && !f2.desborda && /blur/.test(f2.fondo) && f2.lente, 'the panel offers Relay, fits in the window, nothing clipped, glass with its lens');
+  await foto(win, 'sonda-6-combustible.png');
+  win.webContents.sendInputEvent({ type: 'keyDown', keyCode: 'Escape' }); win.webContents.sendInputEvent({ type: 'keyUp', keyCode: 'Escape' }); await espera(400);
+  ok(await js(`document.querySelector('.combustible').hidden`), 'Esc closes it');
 };

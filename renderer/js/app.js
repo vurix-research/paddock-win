@@ -21,6 +21,7 @@ import { crearPresets } from './presets.js';
 import { crearMapa } from './missionmap.js';
 import { crearPrioridad } from './prioridad.js';
 import { crearRadio } from './radio.js';
+import { crearCombustible } from './combustible.js';
 import { crearAusenciaUi } from './ausencia.js';
 import { crearOrquestador } from './orquestador.js';
 import { crearMenuCab } from './menucab.js';
@@ -127,6 +128,7 @@ let nodos = null, diagramas = null, memoria = null, notaBoveda = null, destino =
 let aplicarInterfaz = null, guia = null;   // Customize's aplicar, once it exists (the top bar is drawn before it)
 let externasUi = null; // Outside Claude sessions (cards on the board)
 let radio = null;   // the tray with everything the agents ask (radio.js)
+let combustible = null;   // context meter of every card, and its panel (combustible.js)
 let prioridad = null; // the "needs you" strip, Sort and calm cards (prioridad.js)
 let avisoNuevas = null, avisosListos = false; // a pill for new cards outside the view (only after the start-up restore)
 const tablero = crearTablero({
@@ -155,7 +157,7 @@ const consolas = crearConsolas({
   reservados: () => [...(equipos ? espacios.todosLosEquipos().map((q) => q.nombre) : []), ...(externasUi ? externasUi.tarjetas().filter((c) => !c.tipo).map((c) => c.nombre) : [])],
   avisar: (titulo, texto) => window.paddock.avisar(titulo, texto),
   // State changes and output feed the loops and `paddock wait`; selection feeds "Forward to @…"; the header menu; orchestrators
-  alEstado: (c, e, antes) => { avisoCelularDe(c, e, antes); if (api) api.observarEstado(c.id, e); if (loops) loops.motor.alEstado(c.id, e); if (gitUi) gitUi.alEstado(c, e, antes); repartoKanban(); },
+  alEstado: (c, e, antes) => { avisoCelularDe(c, e, antes); if (combustible && e === 'listo' && antes === 'trabajando') combustible.alTurno(c); if (api) api.observarEstado(c.id, e); if (loops) loops.motor.alEstado(c.id, e); if (gitUi) gitUi.alEstado(c, e, antes); repartoKanban(); },
   // Profiles, in-app notices, the git chip
   perfiles: () => estado.perfiles || [], alAviso: (t) => avisoT4(t, '', 8000), alGit: (c) => gitUi && gitUi.abrir(c),
   alCreada: (c) => { setTimeout(() => { if (gitUi) gitUi.actualizar(c); }, 700); avisarNueva({ tipo: 'consola', c }); },
@@ -661,6 +663,18 @@ radio = crearRadio({
   abrir: (item) => { if (item.origen === 'consola') { const c = consolas.porId(item.id); if (c) consolas.irA(c); } else { const c = externasUi.porId(item.id); if (c) saltarAExterna(c); } },
   avisar: (t, tipo) => avisoT4(t, tipo, 6000),
 });
+// Fuel: the context meter in the footer of each card. From 80% it offers Relay to a new session (the Relay that already exists).
+const relayNueva = (c) => lanzarTraspaso(c, { agente: c.agente });
+combustible = crearCombustible({
+  consolas: () => consolas.lista(), externas: () => (externasUi ? externasUi.tarjetas() : []),
+  puedeRelay: (c) => consolas.lista().includes(c) && consolas.vivo(c) && !!traspaso, alRelay: relayNueva,
+  alCruzar: (c, pct) => {
+    const propia = consolas.lista().includes(c);
+    avisoT4(S.combustible.aviso(c.nombre, pct), 'mal', 15000, propia && traspaso ? { texto: S.combustible.relay, fn: () => relayNueva(c) } : undefined);
+    avisoCelular('combustible', c, S.combustible.avisoCelular(pct));
+  },
+  alAbrir: (c) => { if (consolas.lista().includes(c)) consolas.irA(c); else saltarAExterna(c); },
+});
 prioridad = crearPrioridad({
   items: () => mapa.items({ mensajes: false }), alIr: irACarta, consolas, externas: externasUi, equipos, tablero, contenedor: $('#tablero'),
   nodosActivos: () => (nodos ? nodos.lista().filter((n) => n.espacio === espacios.activo) : []),
@@ -676,7 +690,7 @@ const pausarDesdeAviso = () => { if (accionFreno({ consolasPausadas: consolas.pa
 plan = crearPlan({ contenedor: $('#plan'), consolas, perfiles: () => estado.perfiles || [], avisar: (t, tipo, ms, accion) => avisoT4(t, tipo, ms || 5000, accion), notificar: (t, x) => window.paddock.avisar(t, x),
   ajustes: () => estado.ajustes, alPausar: pausarDesdeAviso });
 crearPresupuesto({ ajustes: () => estado.ajustes, avisar: avisoT4, notificar: (t, x) => window.paddock.avisar(t, x), alPausar: pausarDesdeAviso });
-window.paddock.plan.alUso(({ consola, uso }) => { const c = consolas.porId(consola); if (!c) return; consolas.ponerUso(c, uso); plan.alUso(c, uso); });
+window.paddock.plan.alUso(({ consola, uso }) => { const c = consolas.porId(consola); if (!c) return; consolas.ponerUso(c, uso); plan.alUso(c, uso); combustible.alUso(c, uso); });
 gitUi = crearGit({ consolas, home, avisar: (t, tipo) => avisoT4(t, tipo), alDiff: (c) => diffUi.abrir(c), alDiffCheckpoint: (c, o) => diffUi.abrir(c, o), intervalo: new URLSearchParams(location.search).get('prueba') === '1' ? 1500 : 30000 }); // 30 s (1.5 s in the automatic test)
 diffUi = crearDiff({ consolas, externas: externasUi, avisar: (t, tipo) => avisoT4(t, tipo), confirmar });
 paralelo = crearParalelo({ consolas, equipos, agentes: () => estado.agentes, recientes: () => estado.ajustes.recientes || [], defecto: () => espacios.actual().cwd, home, nuevoWorktree, diff: diffUi, avisar: (t, tipo, ms) => avisoT4(t, tipo, ms), alCambiar: () => guardarLuego() });
@@ -776,7 +790,7 @@ $('#activas').addEventListener('click', alternarMapa);
 $('#b-pausa').addEventListener('click', () => alternarPausa());   // the "N active" pill opens the Pit wall
 // The counter also counts outside cards that are not agents yet (a new Claude asking to trust its folder); the queue skips them, so jump there.
 const saltarANecesitaSuelta = () => { const c = externasUi.tarjetas().find((t) => t.estado === 'necesita' && !t.fin); if (c) saltarAExterna(c); return !!c; };
-$('#necesitan').addEventListener('click', () => radio.alternar());   // the pill opens the Radio; N still jumps to the next that needs you
+$('#necesitan').addEventListener('click', () => { combustible.cerrar(); radio.alternar(); });   // the pill opens the Radio; N still jumps to the next that needs you
 $('#retomar-todas').addEventListener('click', () => consolas.retomarTodas());
 $('#b-ayuda').addEventListener('click', () => ayuda.abrir());
 // Click on a notification: that outside card (where its answer buttons are), or the next one that needs you.
@@ -857,7 +871,7 @@ const ctxPaleta = {
   nodo: (t) => nodos.nuevo(t), dibujar: () => nodos.usar('lapiz'), imagen: () => pedirImagen(), vista: () => nodos.vista(''), musica: () => nodos.musica(), widget: (w) => nodos.widget(w),
   app: () => menuApps(innerWidth / 2 - 140, innerHeight / 3), hayPausa: () => document.body.classList.contains('hay-pausa'), alternarPausa, saltarSiguiente,
   layouts: () => presets.abrir($('#b-presets')), encuadrar: () => encuadrarTodo(), barraOrden: () => barraOrden.enfocar(), nuevoEspacio,
-  radio: () => radio.abrir(),
+  radio: () => { combustible.cerrar(); radio.abrir(); }, combustible: () => { radio.cerrar(); combustible.abrir(); },
   mapa: () => { if (!mapa.abierto) alternarMapa(); }, memoria: () => { rendimiento.cerrar(); memoria.abrir(); }, uso: () => { rendimiento.cerrar(); usoPanel.abrir(); }, sistema: () => rendimiento.abrir(),
   personalizar: () => interfaz.abrir(), ajustes: (tab) => { if (!tab) { if (!panel.abierto) alternarAjustes(); return; } mapa.cerrar(); usoPanel.cerrar(); memoria.cerrar(); rendimiento.cerrar(); panel.abrirEn(tab); },
   ayuda: (p) => ayuda.abrir(p), recorrido: () => recorrido.abrir(),
@@ -994,7 +1008,7 @@ const HACER_ATAJO = {
   agrupar: () => equipos.agrupar({ renombrar: true }), ordenar: () => ordenarTablero(), dibujar: () => nodos.usar('lapiz'),
   encuadrar: () => encuadrarTodo(), zoomMas: () => tablero.zoomPaso(1.25), zoomMenos: () => tablero.zoomPaso(1 / 1.25), mapa: () => alternarMapa(),
   barraOrden: () => barraOrden.enfocar(), paleta: () => paleta.alternar(), ajustes: () => alternarAjustes(), ayuda: () => ayuda.abrir(),
-  radio: () => radio.alternar(),
+  radio: () => { combustible.cerrar(); radio.alternar(); },
 };
 function correrAtajo(id, e) {
   if (ACCION_TABLERO[id]) return correrTablero({ accion: ACCION_TABLERO[id] }, e);
@@ -1028,6 +1042,7 @@ addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' || e.defaultPrevented || (document.activeElement && document.activeElement.closest('.xterm, input'))) return;
   if (document.querySelector('.velo-dialogo, .flotante')) return;
   if (radio && radio.abierto) { radio.cerrar(); return; }
+  if (combustible && combustible.abierto) { combustible.cerrar(); return; }
   if (nodos && nodos.herramienta && nodos.herramienta !== 'seleccionar') { nodos.usar('seleccionar'); return; }   // Esc = Select (the rail has no Select button)
   if (consolas.enFoco || externasUi.enFoco) { salirDeFoco(); return; }
   if (equipos.seleccion.length) { equipos.limpiar(); return; }
@@ -1082,6 +1097,7 @@ if (new URLSearchParams(location.search).get('prueba') === '1') {
     todas: () => consolas.ordenadas().map((c) => ({ id: c.id, nombre: c.nombre, agente: c.agente.id, estado: c.estado, pty: c.pty, sessionId: c.sessionId, pendiente: c.pendiente, cola: c.cola.cantidad, caja: c.caja })),
     adoptar: () => { creadas.length = 0; consolas.ordenadas().forEach((c) => creadas.push(c)); return creadas.length; },
     cerrarConsolas: () => { consolas.cerrarTodas(); creadas.length = 0; },
+    combustible: () => ({ abierto: combustible.abierto, items: combustible.items() }), combPoner: (id, dato) => combustible.poner(consolas.porId(id), dato), combAbrir: () => combustible.abrir(), combCerrar: () => combustible.cerrar(),
     radio: () => ({ abierto: radio.abierto, items: radio.items().map((i) => ({ clave: i.clave, nombre: i.nombre, tipo: i.tipo, texto: i.texto, puede: i.puede })) }), radioAbrir: () => radio.abrir(), radioCerrar: () => radio.cerrar(), radioHacer: (a) => radio.hacer(a),
     ajustes: () => estado.ajustes,
     barraEscribir: (t) => barraOrden.escribir(t), barraModo: () => barraOrden.modo, barraDestino: () => barraOrden.destino, barraEnfocar: () => barraOrden.enfocar(),

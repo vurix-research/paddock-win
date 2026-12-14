@@ -30,6 +30,7 @@ contextBridge.exposeInMainWorld('paddock', {
   exportar: { guardar: (nombre, tipo, contenido) => ipcRenderer.invoke('exportar:guardar', String(nombre), String(tipo), String(contenido)) },
   // Dictation. The recording goes up as bytes, text comes back; the API key can only be written, never read.
   notion: { estado: () => ipcRenderer.invoke('notion:estado'), alCambiar: oyente('notion:estado'), guardarClave: (k) => ipcRenderer.invoke('notion:clave-guardar', String(k)), borrarClave: () => ipcRenderer.invoke('notion:clave-borrar'), sincronizar: () => ipcRenderer.invoke('notion:sincronizar') },
+  combustible: { desglose: (sessionId, cwd) => ipcRenderer.invoke('combustible:desglose', String(sessionId || ''), String(cwd || '')) },   // fuel: what fills the context of a session (numbers only)
   // phone notice: ask for one, send a test, store or delete a secret (never read back)
   celular: { avisar: (a) => ipcRenderer.invoke('celular:avisar', a), probar: () => ipcRenderer.invoke('celular:probar'), estado: () => ipcRenderer.invoke('celular:estado'),
     guardarSecreto: (cual, v) => ipcRenderer.invoke('celular:secreto-guardar', String(cual), String(v)), borrarSecreto: (cual) => ipcRenderer.invoke('celular:secreto-borrar', String(cual)) },

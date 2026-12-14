@@ -1,0 +1,53 @@
+/* Fuel (js/combustible.js): the meter in the footer of a card, its breakdown on hover and the panel with every agent.
+   Footer 24 px; the bar is 36 × 4. Red from 80%. Numbers in the mono face, tabular. */
+.comb-pie { flex: none; height: var(--alto-rotulo); display: flex; align-items: center; gap: var(--e-2); padding: 0 var(--e-2) 0 var(--e-3); border-top: 0.5px solid var(--borde); background: var(--consola);
+  border-radius: 0 0 var(--radio) var(--radio); font: 500 var(--fs-11)/1 var(--sans); color: var(--tx-3); }
+.comb-pie[hidden] { display: none; }
+.comb-pie .hueco { flex: 1; }
+.consola.con-comb > .cuerpo { border-radius: 0; }
+.comb-med { display: inline-flex; align-items: center; gap: 6px; height: 20px; padding: 0 var(--e-1); margin-left: calc(-1 * var(--e-1)); border-radius: 4px; color: inherit; font: inherit; cursor: default; }
+.comb-med:hover { background: var(--hover); color: var(--tx-2); }
+.comb-barra { flex: none; display: block; width: 36px; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--tx) 14%, transparent); overflow: hidden; }
+.comb-barra.larga { width: auto; flex: 1; min-width: 48px; }
+.comb-barra > b { display: block; height: 100%; border-radius: 2px; background: var(--tx-2); transition: width 0.3s var(--ease); }
+.comb-pct, .comb-num { font: 500 var(--fs-11)/1 var(--num); font-variant-numeric: tabular-nums; }
+.comb-pct { min-width: 28px; text-align: right; }
+[data-nivel=rojo] .comb-barra > b, [data-nivel=rojo].comb-total b { background: var(--rojo-fuerte); }
+[data-nivel=rojo] .comb-pct, .comb-total[data-nivel=rojo] b { color: var(--rojo-fuerte); background: none; }
+.comb-relay { display: inline-flex; align-items: center; gap: var(--e-1); height: 20px; padding: 0 var(--e-2); border-radius: 4px; background: var(--acento-solido); color: var(--sobre-acento); font: 600 var(--fs-11)/1 var(--sans); white-space: nowrap; }
+.comb-relay[hidden] { display: none; }
+.comb-relay:hover { background: var(--acento-solido-hover); }
+
+.comb-tip { position: fixed; z-index: 70; width: 264px; padding: var(--e-3); border-radius: 14px; display: flex; flex-direction: column; gap: var(--e-2); color: var(--tx); pointer-events: none;
+  background: var(--lg-tinte-panel); box-shadow: var(--lg-filo-panel), var(--lg-sombra-panel); -webkit-backdrop-filter: var(--lg-fondo-panel); backdrop-filter: var(--lg-fondo-panel); }
+.comb-tip[style*="--lente"] { -webkit-backdrop-filter: var(--lente) var(--lg-fondo-panel); backdrop-filter: var(--lente) var(--lg-fondo-panel); }
+.comb-tip[hidden] { display: none; }
+html.sin-vidrio .comb-tip, body.moviendo-vista .comb-tip { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--lg-solido, #141416); }
+.comb-cab { font: 600 var(--fs-12)/16px var(--sans); }
+.comb-desglose { display: flex; flex-direction: column; gap: 6px; }
+.comb-fila { display: flex; align-items: center; gap: var(--e-2); font: 400 var(--fs-12)/16px var(--sans); color: var(--tx-2); }
+.comb-nom { flex: none; width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.comb-num { flex: none; width: 40px; text-align: right; color: var(--tx); }
+.comb-nota { font: 400 var(--fs-11)/16px var(--sans); color: var(--tx-3); }
+
+.combustible { position: fixed; z-index: 60; top: 104px; left: 50%; width: min(720px, calc(100vw - 180px)); max-height: min(480px, calc(100vh - 200px)); translate: -50% 0;
+  display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radio-vidrio); color: var(--tx); outline: none; }
+.combustible[hidden] { display: none; }
+.combustible:not([hidden]) { animation: vidrio-abrir var(--t-abrir) var(--resorte); }
+.combustible .hueco { flex: 1; }
+.comb-cuerpo { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 288px; border-top: 0.5px solid var(--borde); }
+.combustible.vacia .comb-cuerpo { grid-template-columns: minmax(0, 1fr); }
+.combustible.vacia .comb-lista { display: none; }
+.comb-lista { overflow-y: auto; scrollbar-width: none; padding: var(--e-2); display: flex; flex-direction: column; gap: 2px; border-right: 0.5px solid var(--borde); }
+.comb-agente { flex: none; height: 48px; display: flex; align-items: center; gap: var(--e-2); padding: 0 10px; border-radius: var(--radio-fila); text-align: left; color: var(--tx); }
+.comb-agente:hover, .comb-agente.sel { background: rgba(255, 255, 255, 0.07); }
+html.claro .comb-agente:hover, html.claro .comb-agente.sel { background: rgba(0, 0, 0, 0.06); }
+.comb-quien { flex: none; width: 128px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.comb-quien b { font: 600 var(--fs-13)/16px var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.comb-quien small { font: 400 var(--fs-11)/14px var(--sans); color: var(--tx-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.comb-detalle { min-width: 0; overflow-y: auto; scrollbar-width: thin; padding: var(--e-4); display: flex; flex-direction: column; gap: var(--e-3); }
+.comb-total { display: flex; align-items: baseline; gap: var(--e-2); }
+.comb-total b { font: 600 var(--fs-22)/28px var(--num); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.comb-total span { font: 400 var(--fs-12)/16px var(--num); font-variant-numeric: tabular-nums; color: var(--tx-2); }
+.combustible .radio-boton > svg { flex: none; }
+@media (max-width: 760px) { .combustible { width: calc(100vw - 32px); } .comb-cuerpo { grid-template-columns: minmax(0, 1fr) 232px; } .comb-quien { width: 88px; } }

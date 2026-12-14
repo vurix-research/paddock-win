@@ -41,6 +41,7 @@ export const ACCIONES = [
   { id: 'espacio-nuevo', txt: P.espacioNuevo, claves: 'workspace tab new', ic: 'mas', hacer: (c) => c.nuevoEspacio() },
   // panels
   { id: 'radio', txt: S.radio.titulo, sub: S.radio.sub, claves: 'radio inbox permissions questions answer waiting needs you', atajo: 'I', ic: 'ondas', hacer: (c) => c.radio() },
+  { id: 'combustible', txt: S.combustible.titulo, sub: S.combustible.sub, claves: 'fuel context window tokens full compact relay meter', ic: 'rayo', hacer: (c) => c.combustible() },
   { id: 'mapa', txt: S.riel.mapa, sub: P.mapaSub, claves: 'mission map every console state', atajo: 'M', ic: 'pulso', hacer: (c) => c.mapa() },
   { id: 'memoria', txt: S.riel.memoria, sub: P.memoriaSub, claves: 'claude.md project memory brain', ic: 'cerebro', hacer: (c) => c.memoria() },
   { id: 'uso', txt: S.riel.uso, sub: P.usoSub, claves: 'tokens limits plan usage', ic: 'barras', hacer: (c) => c.uso() },

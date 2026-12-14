@@ -96,6 +96,20 @@ export const S = {
     abrirPaleta: 'Command palette',
   },
 
+  // ---- Fuel: context used by each agent (combustible.js)
+  combustible: {
+    titulo: 'Fuel', sub: 'Context used by each agent', cerrar: 'Close', rotulo: 'ctx',
+    titulo1: (p) => `Context: ${p}% used`, titulo2: (p, a, b) => `Context: ${p}% used · ${a} of ${b}`,
+    de: (a, b) => `${a} of ${b} tokens`, usado: 'of its context window',
+    partes: { conversacion: 'Conversation', archivos: 'Files and tool output', sistema: 'System and tools' },
+    vueltas: (n) => (n === 0 ? 'No laps left' : plural(n, 'About 1 lap left', `About ${n} laps left`)),
+    estimado: 'Shares estimated from the transcript', leyendo: 'Reading the transcript…', sinDatos: 'No breakdown yet: it shows up after the next turn.',
+    relay: 'Relay to a new session', abrir: 'Open terminal',
+    consejo: 'Relay passes a summary to a fresh session, so the work goes on with an empty tank.', consejoFuera: 'Run /compact in its terminal, or start a new session.',
+    vacio: 'No readings yet', vacioSub: 'The meter of an agent shows up after its first turn.',
+    aviso: (n, p) => `${n} has used ${p}% of its context`, avisoCelular: (p) => `${p}% of its context used`,
+  },
+
   // ---- phone notice (Settings › General; main/aviso-celular.js)
   celular: {
     titulo: 'Notice on your phone',
