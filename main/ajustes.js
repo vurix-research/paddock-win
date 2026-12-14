@@ -32,6 +32,7 @@ const DEFECTO = Object.freeze({
   notasApp: 'obsidian', // which app opens a note: obsidian | sistema (the default app for .md) | vscode | carpeta (show in folder) | comando
   notasComando: '',    // when notasApp = 'comando': the command, with {file} where the path goes ("logseq {file}")
   voz: { modo: 'off', comando: '', url: 'https://api.openai.com/v1', modelo: 'whisper-1', idioma: 'en' }, // dictation (the API key is NOT here, see voz.js)
+  avisoCelular: require('./aviso-celular').limpiar(null), // phone notice: off by default; no secret here (see aviso-celular.js)
   bienvenida: false,   // the welcome screen was shown (or skipped)
   apps: APPS.APPS_DEFECTO, // the app icons of the dock (common apps the user has installed): see apps.js
   appsVersion: APPS.VERSION_DEFECTOS, // version of the defaults the apps list was last migrated to (new defaults are added once)
@@ -111,6 +112,7 @@ function limpiar(o) {
   if (o.espacioAgentes === 'auto' || /^[1-9][0-9]{0,2}$/.test(String(o.espacioAgentes))) a.espacioAgentes = String(o.espacioAgentes);
   if (typeof o.terminal === 'string' && /^[^\s\0][^\0\r\n]{0,199}$/.test(o.terminal.trim())) a.terminal = o.terminal.trim();
   if (o.voz !== undefined) a.voz = require('./voz').limpiarVoz(o.voz);
+  if (o.avisoCelular !== undefined) a.avisoCelular = require('./aviso-celular').limpiar(o.avisoCelular);
   if (o.terminalesClases !== undefined) { const l = TM.limpiarClases(o.terminalesClases); a.terminalesClases = l.length ? l : [...TM.CLASES_TERMINAL]; }
   if (o.apps !== undefined) a.apps = APPS.limpiarApps(o.apps, Number.isInteger(o.appsVersion) ? o.appsVersion : 1);
   if (Array.isArray(o.orden)) a.orden = limpiarIds(o.orden, 40);

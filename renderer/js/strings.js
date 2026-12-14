@@ -96,6 +96,27 @@ export const S = {
     abrirPaleta: 'Command palette',
   },
 
+  // ---- phone notice (Settings › General; main/aviso-celular.js)
+  celular: {
+    titulo: 'Notice on your phone',
+    activar: 'Notify my phone', activarAyuda: 'A message when an agent needs you or fails and you are away. Off: nothing leaves this computer.',
+    canal: 'Send it through', canalAyuda: 'ntfy needs no account: install the ntfy app and subscribe to your topic.',
+    ntfyTema: 'ntfy topic', ntfyTemaAyuda: 'Subscribe to this same name in the ntfy app. Anyone who knows it can read your notices: keep it hard to guess.', ntfyNuevo: 'New one',
+    ntfyServidor: 'ntfy server', ntfyServidorAyuda: 'Leave it as it is unless you run your own.',
+    discord: 'Discord webhook URL', discordAyuda: 'Channel settings › Integrations › Webhooks. Stored encrypted on this computer.',
+    telegram: 'Telegram bot token', telegramAyuda: 'The token @BotFather gave you. Stored encrypted on this computer.',
+    telegramChat: 'Telegram chat id', telegramChatAyuda: 'The chat the bot writes to (write to your bot first).',
+    guardar: 'Save', guardado: 'Saved', quitar: 'Remove', sinAlmacen: 'This system has no secure storage for keys (keychain / libsecret), so it cannot be saved here. Use ntfy.',
+    eventos: 'Tell me when an agent', eventosAyuda: '',
+    evento: { necesita: 'Needs you', error: 'Fails', listo: 'Finishes', combustible: 'Reaches 80% context' },
+    lejos: 'Only when I am away', lejosAyuda: 'Away = you have not touched Paddock for that long.',
+    lejosMin: (n) => plural(n, 'After 1 minute', `After ${n} minutes`), lejosSiempre: 'Always notify',
+    silencio: 'Quiet hours', silencioAyuda: 'Nothing is sent in these hours; what happened arrives as one summary when they end.',
+    silencioHora: { desde: 'Quiet from', hasta: 'Quiet until' },
+    detalle: 'Include what it asks', detalleAyuda: 'Off: only the name of the agent and its folder leave this computer.',
+    probar: 'Try it', probarAyuda: 'Sends one notice now.', probarBoton: 'Send a test', probando: 'Sending…', probarOk: 'Sent. Check your phone.', probarFallo: 'It could not be sent.',
+  },
+
   // ---- Radio: the tray with everything the agents ask (radio.js)
   radio: {
     titulo: 'Radio', sub: 'Everything your agents are asking, in one place', cerrar: 'Close',

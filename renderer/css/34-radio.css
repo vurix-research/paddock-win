@@ -49,3 +49,11 @@ html.claro .radio-fila:hover, html.claro .radio-fila.sel { background: rgba(0, 0
 .radio-pie { flex: none; height: 32px; display: flex; align-items: center; gap: 6px; padding: 0 var(--e-4); font: 500 var(--fs-11)/1 var(--sans); color: var(--tx-2); white-space: nowrap; overflow: hidden; }
 .radio-pie span { margin-right: var(--e-2); }
 @media (max-width: 760px) { .radio { width: calc(100vw - 32px); } .radio-cuerpo { grid-template-columns: 168px minmax(0, 1fr); } }
+
+/* Settings › Notice on your phone (js/panel-celular.js) */
+.cel-silencio { display: flex; align-items: center; gap: var(--e-2); }
+.cel-hora { width: 96px; }
+.cel-eventos { justify-content: flex-end; }
+.cel-resultado { color: var(--tx-2); }
+.cel-resultado.ok { color: var(--verde, #3ECF8E); }
+.cel-resultado.error { color: var(--rojo-fuerte); }

@@ -155,7 +155,7 @@ const consolas = crearConsolas({
   reservados: () => [...(equipos ? espacios.todosLosEquipos().map((q) => q.nombre) : []), ...(externasUi ? externasUi.tarjetas().filter((c) => !c.tipo).map((c) => c.nombre) : [])],
   avisar: (titulo, texto) => window.paddock.avisar(titulo, texto),
   // State changes and output feed the loops and `paddock wait`; selection feeds "Forward to @…"; the header menu; orchestrators
-  alEstado: (c, e, antes) => { if (api) api.observarEstado(c.id, e); if (loops) loops.motor.alEstado(c.id, e); if (gitUi) gitUi.alEstado(c, e, antes); repartoKanban(); },
+  alEstado: (c, e, antes) => { avisoCelularDe(c, e, antes); if (api) api.observarEstado(c.id, e); if (loops) loops.motor.alEstado(c.id, e); if (gitUi) gitUi.alEstado(c, e, antes); repartoKanban(); },
   // Profiles, in-app notices, the git chip
   perfiles: () => estado.perfiles || [], alAviso: (t) => avisoT4(t, '', 8000), alGit: (c) => gitUi && gitUi.abrir(c),
   alCreada: (c) => { setTimeout(() => { if (gitUi) gitUi.actualizar(c); }, 700); avisarNueva({ tipo: 'consola', c }); },
@@ -176,6 +176,18 @@ const consolas = crearConsolas({
   },
 });
 equipos = crearEquipos({ externas: () => externasUi, nodos: () => nodos, mundo: $('#mundo'), tablero, consolas, espacios, alCambiar: () => barra(), alGuardar: () => guardarLuego(), puedePodar: () => restaurado, paraleloDe: (id) => !!(paralelo && paralelo.deEquipo(id)), alComparar: (id) => paralelo && paralelo.comparar(paralelo.deEquipo(id)) });
+// Phone notice (off by default; the main process decides whether it goes: settings, away, quiet hours). Only the name, the folder and the
+// text of the request are handed over; main drops the text unless "Include what it asks" is on.
+function avisoCelular(evento, c, texto = '') {
+  const v = estado.ajustes && estado.ajustes.avisoCelular;
+  if (!v || !v.activo || !(v.eventos || {})[evento] || !window.paddock.celular) return;
+  window.paddock.celular.avisar({ evento, id: String(c.id), nombre: c.nombre, proyecto: base(c.proyecto || c.cwd || c.carpeta || ''), texto: String(texto || '') }).catch(() => {});
+}
+function avisoCelularDe(c, e, antes) {
+  if (e === 'necesita') avisoCelular('necesita', c, c.mensaje);
+  else if (e === 'error') avisoCelular('error', c, c.limite ? S.plan.limiteAviso(c.limite.hora) : '');
+  else if (e === 'listo' && antes === 'trabajando') avisoCelular('listo', c);
+}
 // Actions the order bar lists under its agents (the bar is a palette): Relay from the agent the order goes to, the brake, and the full palette.
 const atajoDe = (id) => { try { return textoAtajo(primeraAtajo(id, vigenteAtajos())) || ''; } catch { return ''; } };
 function accionesBarra({ objetivo = [] } = {}) {
@@ -363,7 +375,7 @@ externasUi = crearExternasTarjetas({
   espacioActivo: () => espacios.activo, z: () => consolas.siguienteZ(), alCaja: () => { if (equipos) equipos.dibujar(); },
   usados: () => [...consolas.ordenadas().map((c) => c.nombre), ...(equipos ? espacios.todosLosEquipos().map((q) => q.nombre) : [])],
   ocupadas: (esp) => [...consolas.delEspacio(esp).map((c) => c.caja), ...externasUi.tarjetas().filter((c) => c.espacio === esp).map((c) => c.caja)],
-  alCambiar: () => { barra(); asegurarFoco(); encuadreDeArranque(); }, alGuardar: () => guardarLuego(), alFoco: () => { consolas.enfocar(null); }, avisar: avisoT4, notificar: (t, x, id) => window.paddock.avisar(t, x, id), alNueva: (c) => avisarNueva({ tipo: 'externa', c }),
+  alCambiar: () => { barra(); asegurarFoco(); encuadreDeArranque(); }, alGuardar: () => guardarLuego(), alFoco: () => { consolas.enfocar(null); }, avisar: avisoT4, notificar: (t, x, id) => { window.paddock.avisar(t, x, id); if (x !== S.atasco.aviso(estado.ajustes.atasco ?? 10)) avisoCelular('necesita', (externasUi && externasUi.porId(id)) || { id, nombre: t }, x); }, alNueva: (c) => avisarNueva({ tipo: 'externa', c }),
   dictar: (d) => voz.dictarEn(d), pararDictado: () => voz.parar(),
   alQuitada: (c) => { if (filas && !c.tipo) filas.olvidar({ tipo: 'externa', id: c.id }); }, alFila: (c) => filas.dialogo({ tipo: 'externa', id: c.id }),
 });
@@ -1071,6 +1083,7 @@ if (new URLSearchParams(location.search).get('prueba') === '1') {
     adoptar: () => { creadas.length = 0; consolas.ordenadas().forEach((c) => creadas.push(c)); return creadas.length; },
     cerrarConsolas: () => { consolas.cerrarTodas(); creadas.length = 0; },
     radio: () => ({ abierto: radio.abierto, items: radio.items().map((i) => ({ clave: i.clave, nombre: i.nombre, tipo: i.tipo, texto: i.texto, puede: i.puede })) }), radioAbrir: () => radio.abrir(), radioCerrar: () => radio.cerrar(), radioHacer: (a) => radio.hacer(a),
+    ajustes: () => estado.ajustes,
     barraEscribir: (t) => barraOrden.escribir(t), barraModo: () => barraOrden.modo, barraDestino: () => barraOrden.destino, barraEnfocar: () => barraOrden.enfocar(),
     barraTexto: () => barraOrden.campo.value,
     barraEnfocada: () => barraOrden.enfocada,

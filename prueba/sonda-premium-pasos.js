@@ -126,4 +126,24 @@ module.exports = async function pasos({ win, js, ok, foto, espera }) {
   await espera(1800);
   ok(await js(`document.querySelector('.radio').hidden`), 'and the tray closes by itself');
   await hook(ids[0], 'listo', ''); await hook(ids[1], 'listo', '');
+
+  console.log('F4 phone notice:');
+  const cel0 = await js(`__paddock.ajustes().avisoCelular`);
+  ok(cel0 && cel0.activo === false && cel0.ntfyTema === '', 'off by default, with no topic');
+  await js('__paddock.abrirAjustes()'); await espera(900);
+  const s0 = await js(`(() => { const t = [...document.querySelectorAll('.panel .titulo-sec')].find((e) => e.textContent === 'Notice on your phone'); if (!t) return null; const sec = t.parentElement; return { filas: sec.querySelectorAll('.aj-fila').length, on: sec.querySelector('.interruptor').classList.contains('on') }; })()`);
+  ok(s0 && s0.filas === 1 && !s0.on, 'Settings › General has "Notice on your phone": one switch, off');
+  await js(`[...document.querySelectorAll('.panel .titulo-sec')].find((e) => e.textContent === 'Notice on your phone').parentElement.querySelector('.interruptor').click()`); await espera(900);
+  const s1 = await js(`(() => { const sec = [...document.querySelectorAll('.panel .titulo-sec')].find((e) => e.textContent === 'Notice on your phone').parentElement; const p = document.querySelector('.panel').getBoundingClientRect();
+    return { filas: sec.querySelectorAll('.aj-fila').length, canales: [...sec.querySelectorAll('[data-canal]')].map((b) => b.textContent + (b.classList.contains('on') ? '*' : '')), eventos: [...sec.querySelectorAll('[data-evento]')].map((b) => b.textContent + (b.classList.contains('on') ? '*' : '')),
+      horas: [...sec.querySelectorAll('input[type=time]')].map((i) => i.value), fuera: [...sec.querySelectorAll('.aj-fila *')].filter((e) => { const b = e.getBoundingClientRect(); return b.width && (b.right > p.right + 1 || b.left < p.left - 1); }).length, a: __paddock.ajustes().avisoCelular }; })()`);
+  ok(s1.a.activo && /^paddock-[a-z0-9]{12}$/.test(s1.a.ntfyTema), 'turning it on makes a random ntfy topic');
+  ok(s1.canales.join() === 'ntfy*,Discord,Telegram' && s1.eventos.join() === 'Needs you*,Fails*,Finishes,Reaches 80% context' && s1.horas.join() === '23:00,08:00', `channels ${s1.canales.join(' ')} · events ${s1.eventos.join(', ')} · quiet ${s1.horas.join('–')}`);
+  ok(s1.fuera === 0, `the ${s1.filas} rows fit inside the Settings panel`);
+  await foto(win, 'sonda-5-celular.png');
+  await js(`[...document.querySelectorAll('.panel [data-canal]')].find((b) => b.dataset.canal === 'discord').click()`); await espera(700);
+  ok(await js(`!!document.querySelector('.panel input[type=password][placeholder^="https://discord.com"]') || !!document.querySelector('.panel .clave-puesta') || /secure storage/.test(document.querySelector('.panel').textContent)`), 'Discord asks for its webhook in a password field (stored encrypted, never in the settings)');
+  await js(`[...document.querySelectorAll('.panel .titulo-sec')].find((e) => e.textContent === 'Notice on your phone').parentElement.querySelector('.interruptor').click()`); await espera(700);
+  ok((await js(`__paddock.ajustes().avisoCelular.activo`)) === false, 'and it turns off again');
+  await js('__paddock.cerrarTodo()'); await espera(400);
 };

@@ -110,6 +110,16 @@ const localeSistema = () => { try { return (app.getPreferredSystemLanguages && a
 const voz = VZ.crearVoz({ dir: app.getPath('userData'), safeStorage: almacenSeguro, leerVoz: () => A.leerAjustes(app.getPath('userData')).voz, env: () => ({ ...process.env, PATH: pathTexto }), local: { modelo: modeloLocal, motor: motorLocal, locale: localeSistema } });
 // Notion (optional second brain): its secret is stored encrypted the same way, in notion-key.bin.
 const claveNotion = VZ.crearAlmacenClave({ dir: app.getPath('userData'), safeStorage: almacenSeguro, nombre: 'notion-key.bin' });
+// Phone notice (off until turned on in Settings). The Discord webhook and the Telegram token are encrypted files, never settings.
+const AC = require('./aviso-celular');
+let ultimaActividad = Date.now();   // last time the person touched the Paddock window (focus, a key, the mouse)
+const celular = { secretos: {
+  discord: VZ.crearAlmacenClave({ dir: app.getPath('userData'), safeStorage: almacenSeguro, nombre: 'phone-discord.bin' }),
+  telegram: VZ.crearAlmacenClave({ dir: app.getPath('userData'), safeStorage: almacenSeguro, nombre: 'phone-telegram.bin' }),
+} };
+celular.servicio = AC.crearAvisoCelular({ leerAjustes: () => A.leerAjustes(app.getPath('userData')).avisoCelular, secretos: celular.secretos, fetchFn: (u, o) => net.fetch(u, o),
+  lejosMs: () => Date.now() - ultimaActividad });
+setInterval(() => { celular.servicio.vaciar().catch(() => {}); }, 60000).unref();   // what waited during the quiet hours goes out when they end
 let notionEstado = { sincronizando: false, ultima: 0, resultado: null, error: '' };
 async function sincronizarNotion() {
   if (notionEstado.sincronizando) return notionEstado;
@@ -200,6 +210,8 @@ function crearVentana() {
   let reloj = null;
   const guardarLuego = () => { clearTimeout(reloj); reloj = setTimeout(guardarEstadoVentana, 500); };
   ventana.on('resize', guardarLuego); ventana.on('move', guardarLuego);
+  const tocar = () => { ultimaActividad = Date.now(); };
+  ventana.on('focus', tocar); ventana.on('blur', tocar); ventana.webContents.on('before-input-event', tocar); ventana.webContents.on('input-event', (_e, ev) => { if (ev && /^(mouse|key|raw|char|touch|gesture)/i.test(ev.type || '')) tocar(); });
   ventana.on('close', guardarEstadoVentana);
   ventana.on('closed', () => { ventana = null; gestor.cerrarTodas(); });
   return ventana;
@@ -299,6 +311,7 @@ const IPC = [
   require('./ipc/git'),
   require('./ipc/sistema'),
   require('./ipc/ajustes-guardar'),
+  require('./ipc/celular'),
   require('./ipc/voz'),
   require('./ipc/agentes'),
   require('./ipc/vista'),
@@ -316,7 +329,7 @@ function registrarIpc() {
   const ctx = {
     manejar, escuchar, deLaApp, datos, enviar, carpetaValida, conInstalado, conRuta, terminalesInstaladas, textoMemoria, leerTokens, bovedaActual, mirar,
     sesionResumible, raicesBusqueda, revisorAtasco, sincronizarNotion, BIN, PADDOCK_PRUEBA, gestor, puente, traspasos, objetivosAprobados, exportador,
-    resumenes, hypr, hyprDirecto, externas, zoom, manejadorExternas, appsMain, archivosVista, voz, modeloLocal, motorLocal, claveNotion, localeSistema,
+    resumenes, hypr, hyprDirecto, externas, zoom, manejadorExternas, appsMain, archivosVista, voz, modeloLocal, motorLocal, claveNotion, localeSistema, celular,
     get ventana() { return ventana; }, get pathTexto() { return pathTexto; }, get vigiaCoord() { return vigiaCoord; }, get servidorHooks() { return servidorHooks; },
     get archivoHooks() { return archivoHooks; }, get notionEstado() { return notionEstado; }, get musica() { return musica; },
     invalidarClases: () => { clasesCache = { t: 0, v: null }; }, invalidarApps: () => { appsCache = { t: 0, v: null }; },

@@ -30,6 +30,9 @@ contextBridge.exposeInMainWorld('paddock', {
   exportar: { guardar: (nombre, tipo, contenido) => ipcRenderer.invoke('exportar:guardar', String(nombre), String(tipo), String(contenido)) },
   // Dictation. The recording goes up as bytes, text comes back; the API key can only be written, never read.
   notion: { estado: () => ipcRenderer.invoke('notion:estado'), alCambiar: oyente('notion:estado'), guardarClave: (k) => ipcRenderer.invoke('notion:clave-guardar', String(k)), borrarClave: () => ipcRenderer.invoke('notion:clave-borrar'), sincronizar: () => ipcRenderer.invoke('notion:sincronizar') },
+  // phone notice: ask for one, send a test, store or delete a secret (never read back)
+  celular: { avisar: (a) => ipcRenderer.invoke('celular:avisar', a), probar: () => ipcRenderer.invoke('celular:probar'), estado: () => ipcRenderer.invoke('celular:estado'),
+    guardarSecreto: (cual, v) => ipcRenderer.invoke('celular:secreto-guardar', String(cual), String(v)), borrarSecreto: (cual) => ipcRenderer.invoke('celular:secreto-borrar', String(cual)) },
   voz: { transcribir: (bytes, mime) => ipcRenderer.invoke('voz:transcribir', bytes, String(mime || '')), clave: () => ipcRenderer.invoke('voz:clave'), guardarClave: (k) => ipcRenderer.invoke('voz:clave-guardar', String(k)), borrarClave: () => ipcRenderer.invoke('voz:clave-borrar'),
     local: { estado: () => ipcRenderer.invoke('voz:local-estado'), bajar: () => ipcRenderer.invoke('voz:local-bajar'), cancelar: () => ipcRenderer.invoke('voz:local-cancelar'), borrar: () => ipcRenderer.invoke('voz:local-borrar'), alCambiar: oyente('voz:local-estado') } },
   pty: {

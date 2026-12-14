@@ -5,6 +5,7 @@ import { h, corta, recortar } from './dom.js';
 import { icono, fichaAgente, ICONOS_AGENTE } from './iconos.js';
 import { confirmar } from './dialogo.js';
 import { S } from './strings.js';
+import { seccionCelular } from './panel-celular.js';
 import { monograma, appDesdeForm } from './apps-core.js';
 
 const COLORES_PERFIL = ['#3E63DD', '#30A46C', '#F76B15', '#8E4EC6', '#D6409F', '#FFC53D'];
@@ -401,6 +402,7 @@ export function crearPanel({ estado, home, alGuardarAjustes, alGuardarAgentes, a
           fila(S.ajustes.avisoPlan, S.ajustes.avisoPlanAyuda, h('select', { class: 'aj-campo', 'aria-label': S.ajustes.avisoPlan, 'data-ajuste': 'avisoPlan', on: { change: (e) => guardar({ avisoPlan: Number(e.target.value) }) } },
             [0, 50, 75, 90].map((n) => h('option', { value: String(n), selected: (a.avisoPlan || 0) === n }, n ? S.ajustes.avisoPlanPct(n) : S.ajustes.avisoPlanNo)))),
           fila(S.ajustes.avisoUsd, S.ajustes.avisoUsdAyuda, campoTexto(a.avisoUsd ? String(a.avisoUsd) : '', (v) => guardar({ avisoUsd: Number(String(v).replace(/[^0-9.]/g, '')) || 0 }), '0', 8))),
+        seccionCelular({ a, ui: { seccion, fila, interruptor, campoTexto, boton }, guardar, rearmar: () => armar() }),
         h('section', {}, plegable),
         h('small', { class: 'ayuda aj-independiente' }, S.terceros.independiente)],
       agentes: () => [
