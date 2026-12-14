@@ -8,7 +8,7 @@ import { h, cadaSiVisible } from './dom.js';
 import { fichaAgente } from './iconos.js';
 import { S } from './strings.js';
 import { marcoEquipo } from './teams-core.js';
-import { CENTRO } from './geometria.js';
+import { CENTRO, cajaReal } from './geometria.js';
 import { colaEspera, siguienteEnCola, claveItem, calma, ordenarUnidades, colocarEnGrilla } from './prioridad-core.js';
 
 const MAX_CHIPS = 8;
@@ -84,7 +84,7 @@ export function crearPrioridad({ items, alIr, consolas, externas, equipos, nodos
     const bloques = equipos.bloquesActivo(), enEquipo = new Set(bloques.flatMap((b) => b.miembros));
     const us = [], quietas = [];
     for (const b of bloques) {
-      const m = b.miembros.filter(ordenable), marco = marcoEquipo(b.miembros.map((c) => c.antes || c.caja));
+      const m = b.miembros.filter(ordenable), marco = marcoEquipo(b.miembros.map((c) => c.antes || cajaReal(c)));
       if (!m.length || b.miembros.some((c) => c.antes)) { quietas.push(marco); continue; }
       us.push({ clave: 't' + b.id, estados: m.map((c) => c.estado), desdes: m.map((c) => c.desde || 0), piezas: b.miembros.map((c) => ({ id: c, caja: c.caja })), marco });
     }

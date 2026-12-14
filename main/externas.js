@@ -144,10 +144,19 @@ function leerSubagentes(dir, { cache = new Map(), ahora = Date.now() } = {}) {
 // Builds the list the app shows. propios = Set of pids (Paddock's pty processes and Paddock itself): sessions under them are not "outside".
 function armarLista(sesiones, { propios = new Set(), clientes = null, proc = '/proc', sockets = new Map() } = {}) {
   const l = [];
+  // A session sent to the background: the interactive one keeps `parkedJobId`, the "bg" one that does the work has that `jobId`.
+  // ONE card: state, transcript and sub-agents of the bg session, the window (and board place) of the terminal it came from.
+  const porJob = new Map(sesiones.filter((s) => s.kind === 'bg' && typeof s.jobId === 'string' && s.jobId).map((s) => [s.jobId, s]));
+  const origen = new Map(), aparcadas = new Set();   // bg sessionId → interactive session; interactive sessions folded into their bg card
   for (const s of sesiones) {
-    if (descendeDe(s.pid, propios, proc)) continue;
-    const e = estadoSesion(s), v = clientes ? infoVentana(ventanaDe(s.pid, clientes, proc)) : null;
-    l.push({ id: s.sessionId, pid: s.pid, orden: Number(s.procStart) || 0, nombre: corto(s.name, 40) || base(s.cwd) || 'Claude', carpeta: rutaCruda(s.cwd),
+    const bg = (s.kind || 'interactive') === 'interactive' && typeof s.parkedJobId === 'string' && porJob.get(s.parkedJobId);
+    if (bg && !origen.has(bg.sessionId) && !descendeDe(s.pid, propios, proc)) { origen.set(bg.sessionId, s); aparcadas.add(s); }
+  }
+  for (const s of sesiones) {
+    if (aparcadas.has(s) || descendeDe(s.pid, propios, proc)) continue;
+    const o = origen.get(s.sessionId);
+    const e = estadoSesion(s), v = clientes ? infoVentana(ventanaDe((o || s).pid, clientes, proc)) : null;
+    l.push({ id: s.sessionId, pid: s.pid, orden: Number((o || s).procStart) || 0, ...(o ? { pendId: o.sessionId } : {}), nombre: corto(s.name, 40) || base(s.cwd) || 'Claude', carpeta: rutaCruda(s.cwd),
       estado: e.estado, fondo: e.fondo, necesita: e.necesita, desde: e.desde, espera: corto(s.waitingFor, 200), ventana: v,
       puedeOrdenes: !!LR.socketDe(s.pid, sockets, proc), nombreSesion: corto(s.name, 120), fuenteNombre: corto(s.nameSource, 20) });
   }

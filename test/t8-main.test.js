@@ -294,3 +294,16 @@ test('the other commands still need a Paddock console', async () => {
   const er = []; const code = await ejecutar(['list'], { env: { PADDOCK_DATOS: tmp() }, salida: () => {}, error: (t) => er.push(t) });
   assert.strictEqual(code, 1); assert.match(er.join(''), /not a Paddock console/);
 });
+
+test('armarLista: a session sent to the background is ONE card: the bg state, the window and place of the terminal it came from', () => {
+  const proc = armarProc(PROCS);
+  const inter = sesion(111, { name: 'Nox', parkedJobId: 'job1', status: 'idle' });
+  const bg = sesion(400, { name: 'Nox', kind: 'bg', jobId: 'job1', status: 'waiting', waitingFor: 'permission' });
+  const l = X.armarLista([inter, bg, sesion(211)], { propios: new Set([310]), clientes: CLIENTES, proc });
+  assert.deepStrictEqual(l.map((x) => [x.id, x.estado]), [['sid-400', 'necesita'], ['sid-211', 'listo']]);   // ordered by the terminal's start
+  assert.strictEqual(l[0].ventana.address, '0xaaa1');   // jumping goes to the terminal
+  assert.strictEqual(l[0].pendId, 'sid-111');           // the board renames the old card in place
+  // the bg session gone (or another job): the interactive card stays as it is
+  assert.deepStrictEqual(X.armarLista([inter, sesion(211)], { propios: new Set([310]), clientes: CLIENTES, proc }).map((x) => x.id), ['sid-111', 'sid-211']);
+  assert.deepStrictEqual(X.armarLista([inter, { ...bg, jobId: 'job2' }], { propios: new Set([310]), clientes: CLIENTES, proc }).map((x) => x.id), ['sid-111', 'sid-400']);
+});

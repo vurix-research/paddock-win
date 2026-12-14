@@ -110,6 +110,8 @@ export function crearExternasTarjetas({ mundo, cables, tablero, home, ajustes, a
     const firma = [...subs, ...tareas].map((x) => x.id + (x.fin ? '1' : '0')).join(',') + `|${c.caja.w}x${c.caja.h}`;
     if (firma === c.subsFirma) return;
     c.subsFirma = firma;
+    const n = subs.length + tareas.length;
+    if (c.subsN !== n) { c.subsN = n; alCaja(c); }   // the card's footprint changed: its team frame grows / shrinks with it
     if (!subs.length && !tareas.length) { if (c.subsEl) { c.subsEl.remove(); c.subsEl = null; } return; }
     if (!c.subsEl) {
       c.subsEl = h('div', { class: 'ext-subs', role: 'list', 'aria-label': S.externas.subagentes(0, 0) });
@@ -618,8 +620,10 @@ export function crearExternasTarjetas({ mundo, cables, tablero, home, ajustes, a
     for (const { de, a } of renombrarPendientes(tarjetas, lista)) {   // the pending card is the session now: same place, same card
       const c = porId(de); if (!c) continue;
       const g = memoria.get(de); memoria.delete(de);
-      c.id = a; c.tipo = ''; c.nombre = elegirAlias((g && g.nombre) || c.nombreHeredado, [...usados(), ...tarjetas.filter((t) => t !== c && !t.tipo).map((t) => t.nombre)]);
-      c.el.dataset.id = 'ext:' + a; c.el.dataset.externa = a; c.fijada = false;
+      const real = !idEfimero(de);   // a session sent to the background (de = the interactive one): keep its name, load the new view
+      if (real) { c.vista = null; c.subsFirma = ''; }
+      c.id = a; c.tipo = ''; c.nombre = real ? c.nombre : elegirAlias((g && g.nombre) || c.nombreHeredado, [...usados(), ...tarjetas.filter((t) => t !== c && !t.tipo).map((t) => t.nombre)]);
+      c.el.dataset.id = 'ext:' + a; c.el.dataset.externa = a; if (!real) c.fijada = false;
       recordar(c);
       window.paddock.externas.vista(a).then((v) => { if (v && porId(a) === c && !c.vista) { c.vista = v; pintarVista(c); } }).catch(() => {});
     }

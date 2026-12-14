@@ -6,7 +6,7 @@ import { S } from './strings.js';
 import { ESTADOS } from './estados.js';
 import { COLORES_EQUIPO, marcoEquipo, contarEstados, idsEnRect, nombreEquipoLibre, nombreUnico, colorLibre, agruparEn, desagrupar, podarEquipos } from './teams-core.js';
 import { planAutoGrupos, cadena, archivosEnComun, clavesAuto, acomodar, SEP } from './autogrupos-core.js';
-import { lugarLibre } from './geometria.js';
+import { lugarLibre, cajaReal } from './geometria.js';
 
 // puedePodar(): false while the saved board is still being restored (consoles come back one by one, so teams look empty).
 export function crearEquipos({ externas = () => null, nodos = () => null, mundo, tablero, consolas, espacios, alCambiar, alGuardar, puedePodar = () => true, paraleloDe = () => false, alComparar = () => {} }) {
@@ -147,7 +147,7 @@ export function crearEquipos({ externas = () => null, nodos = () => null, mundo,
       if (!ms.length && !xs.length) continue;
       vivos.add(t.id);
       const m = marcos.get(t.id) || crearMarco(t);
-      const r = marcoEquipo([...ms, ...xs].map((c) => c.caja));
+      const r = marcoEquipo([...ms, ...xs].map(cajaReal));   // sub-agent squares sit inside the frame too
       Object.assign(m.el.style, { transform: `translate(${r.x}px, ${r.y}px)`, width: r.w + 'px', height: r.h + 'px' });
       m.el.style.setProperty('--eq', COLORES_EQUIPO[t.color % COLORES_EQUIPO.length][0]);
       if (!editando && m.nombre.textContent !== t.nombre) m.nombre.textContent = t.nombre;
@@ -230,14 +230,15 @@ export function crearEquipos({ externas = () => null, nodos = () => null, mundo,
     if (!ms.length) return;
     const quien = new Set(ms.map((m) => m.c));
     const ocupadas = [...consolas.delEspacio(espacioId), ...todasExt().filter((c) => c.espacio === espacioId && !c.fin), ...(nodos() ? nodos().lista().filter((n) => n.espacio === espacioId && n.caja) : [])]
-      .filter((c) => !quien.has(c)).map((c) => c.antes || c.caja);
+      .filter((c) => !quien.has(c)).map((c) => c.antes || cajaReal(c));
     // Reading order: as they sit now, top to bottom, left to right (so the layout moves them as little as possible).
     ms.sort((a, b) => Math.round(a.c.caja.y / 200) - Math.round(b.c.caja.y / 200) || a.c.caja.x - b.c.caja.x);
     const cx = ms.reduce((s, m) => s + m.c.caja.x + m.c.caja.w / 2, 0) / ms.length, cy = ms.reduce((s, m) => s + m.c.caja.y + m.c.caja.h / 2, 0) / ms.length;
     const libre = (o, tam, cerca) => lugarLibre(o, tam, cerca, { margen: 72 });   // room for the frame and its label between teams
-    const pos = acomodar({ cajas: ms.map((m, i) => ({ key: i, w: m.c.caja.w, h: m.c.caja.h })), ocupadas, libre, ancla: { x: cx, y: cy } });
-    for (const p of pos) {
-      const m = ms[p.key];
+    const huella = ms.map((m) => cajaReal(m.c));   // each cell holds the card AND its sub-agent squares
+    const pos = acomodar({ cajas: ms.map((m, i) => ({ key: i, w: huella[i].w, h: huella[i].h })), ocupadas, libre, ancla: { x: cx, y: cy } });
+    for (const q of pos) {
+      const m = ms[q.key], p = { x: q.x + m.c.caja.x - huella[q.key].x, y: q.y + m.c.caja.y - huella[q.key].y };
       if (m.tipo === 'x') { externas().mover(m.c, p.x, p.y); m.c.fijada = false; }   // moved by the team, not pinned: it still goes when its session ends
       else if (m.tipo === 'c') consolas.mover(m.c, p.x, p.y);
       else mover(m.c, p.x, p.y);

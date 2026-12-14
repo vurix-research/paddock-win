@@ -121,6 +121,10 @@ export function cajaConSubs(caja, n) {
   const der = Math.max(...k.map((b) => b.x + SUB.lado)), arr = Math.min(0, ...k.map((b) => b.y)), aba = Math.max(caja.h, ...k.map((b) => b.y + SUB.lado));
   return { x: caja.x, y: caja.y + arr, w: der, h: aba - arr };
 }
+// How many squares a card carries: sub-agents + background tasks of an outside Claude card (others carry none).
+export const nSubs = (c) => (c && !c.tipo ? (Array.isArray(c.subagentes) ? c.subagentes.length : 0) + (Array.isArray(c.tareas) ? c.tareas.length : 0) : 0);
+// The board footprint of any card: its box plus its squares.
+export const cajaReal = (c) => cajaConSubs(c.caja, nSubs(c));
 export function cajasSubs(w, h, n) {
   const paso = SUB.lado + SUB.hueco, filas = Math.max(1, Math.min(n, Math.floor((h + SUB.hueco) / paso)));
   const alto = filas * paso - SUB.hueco, y0 = Math.round((h - alto) / 2);
