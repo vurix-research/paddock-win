@@ -32,8 +32,10 @@ function generarSettings({ exe, script, plataforma, statusline }) {
   // Only the known `paddock` verbs leave the sandbox (never a bare `paddock` with another name or flags in front); they still go through
   // the normal permission flow. Doesn't turn the sandbox on.
   const sandbox = { excludedCommands: VERBOS_CLI.flatMap((v) => [`paddock ${v}`, `paddock ${v} *`, `paddock --json ${v}`, `paddock --json ${v} *`]) };
-  // statusLine has no "shell" field: on Windows its shell may be Git Bash or PowerShell, so the plan meter is left off there.
-  if (statusline && !win) return { hooks, statusLine: { type: 'command', command: comandoHook({ exe, script: statusline, plataforma }), padding: 0 }, sandbox };
+  // statusLine has no "shell" field: on Windows Claude runs it in Git Bash when installed, else PowerShell. A bare command name works in
+  // both: bin/ is on every console's PATH, with `paddock-statusline` (sh, for Git Bash) and `paddock-statusline.cmd` (for PowerShell).
+  if (statusline && win) return { hooks, statusLine: { type: 'command', command: 'paddock-statusline', padding: 0 }, sandbox };
+  if (statusline) return { hooks, statusLine: { type: 'command', command: comandoHook({ exe, script: statusline, plataforma }), padding: 0 }, sandbox };
   return { hooks, sandbox };
 }
 

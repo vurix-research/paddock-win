@@ -1,0 +1,9 @@
+#!/bin/sh
+# Plan meter for Claude Code on Windows when its statusLine runs in Git Bash: main/statusline.js with Electron's node (PADDOCK_EXE).
+# bin/paddock-statusline.cmd is the same for PowerShell. Never breaks Claude: without PADDOCK_EXE or node it prints nothing.
+DIR=$(cd "$(dirname "$0")" && pwd)
+if [ -n "$PADDOCK_EXE" ] && [ -x "$PADDOCK_EXE" ]; then
+  ELECTRON_RUN_AS_NODE=1 exec "$PADDOCK_EXE" "$DIR/../main/statusline.js"
+fi
+command -v node >/dev/null 2>&1 && exec node "$DIR/../main/statusline.js"
+exit 0

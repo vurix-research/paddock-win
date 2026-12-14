@@ -67,7 +67,8 @@ test('--settings: el JSON cubre los eventos pedidos y corre hook.js con el node 
   assert.strictEqual(w, "$env:ELECTRON_RUN_AS_NODE='1'; & 'C:\\App\\paddock.exe' 'C:\\App\\hook.js'");
   const jw = H.generarSettings({ exe: 'C:\\App\\paddock.exe', script: 'C:\\App\\hook.js', plataforma: 'win32', statusline: 'C:\\App\\statusline.js' });
   assert.strictEqual(jw.hooks.Stop[0].hooks[0].shell, 'powershell');
-  assert.ok(!('statusLine' in jw), 'no statusLine on Windows');
+  assert.deepStrictEqual(jw.statusLine, { type: 'command', command: 'paddock-statusline', padding: 0 }, 'Windows: bare name, works in Git Bash and PowerShell');
+  for (const f of ['paddock-statusline', 'paddock-statusline.cmd']) assert.ok(fs.existsSync(path.join(__dirname, '..', 'bin', f)), f);
 });
 
 test('--settings: se escribe en userData y no toca otros archivos; el socket cabe en el límite del sistema', () => {

@@ -82,6 +82,24 @@ function consola(archivo, args, escribir, marca, ms = 20000) {
   s.cerrar();
   ok('paddock.cmd reaches the app pipe', llego, JSON.stringify(s.todo.texto.slice(0, 200)));
 
+  // 4b. Plan meter: the statusLine command Paddock writes (a bare name) runs in Git Bash and in PowerShell, as Claude does.
+  const sl = H.generarSettings({ exe: process.execPath, script: 'x', statusline: 'x', plataforma: 'win32' }).statusLine.command;
+  const bash = ['C:\\Program Files\\Git\\bin\\bash.exe'].find((f) => fs.existsSync(f));
+  for (const [nombre, exe, args] of [['PowerShell', 'powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', sl]], ...(bash ? [['Git Bash', bash, ['-c', sl]]] : [])]) {
+    const s2 = await servidor();
+    const env2 = { ...process.env, PADDOCK_EXE: process.execPath, PADDOCK_SOCKET: s2.ruta, PADDOCK_CONSOLA_ID: '5', Path: path.join(app, 'bin') + ';' + (process.env.Path || process.env.PATH) };
+    delete env2.ELECTRON_RUN_AS_NODE; delete env2.PATH;
+    const q = spawn(exe, args, { env: env2, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
+    let sal = '', err2 = ''; q.stdout.on('data', (x) => { sal += x; }); q.stderr.on('data', (x) => { err2 += x; });
+    q.stdin.end(JSON.stringify({ model: { display_name: 'Opus' }, context_window: { used_percentage: 34 }, rate_limits: { five_hour: { used_percentage: 12, resets_at: 1900000000 } } }));
+    await conTiempo(new Promise((r) => q.on('exit', r)), 20000, 'statusline');
+    await esperar(() => s2.lineas.length > 0, 3000);
+    s2.cerrar();
+    let j2 = null; try { j2 = JSON.parse(s2.lineas[0]); } catch {}
+    ok(`plan meter (statusLine) in ${nombre}`, sal.trim() === 'Opus · ctx 34 %' && j2 && j2.c === 5 && j2.u && j2.u.cinco && j2.u.cinco.pct === 12, JSON.stringify({ sal, got: s2.lineas[0] || null, err: err2.slice(0, 300) }));
+  }
+  if (!bash) console.log('(Git Bash not installed: statusLine in Git Bash skipped)');
+
   // 5. System meters (os module) give CPU %, memory and disk.
   const S = require(path.join(app, 'main', 'sistema.js'));
   const medir = S.crearSistema(); medir(); await new Promise((r) => setTimeout(r, 1000));
