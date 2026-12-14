@@ -166,7 +166,7 @@ function crearConfianza(archivo) {
     if (!carpeta) return true;
     try { const st = fs.statSync(archivo); if (st.mtimeMs !== mtime) { mtime = st.mtimeMs; const j = JSON.parse(fs.readFileSync(archivo, 'utf8')); proyectos = (j && typeof j.projects === 'object' && j.projects) || {}; } } catch { return true; }
     for (let d = path.resolve(carpeta), i = 0; i < MAX_PASOS; i++) {
-      const p = proyectos[d] || (path.sep === '\\' ? proyectos[d.replace(/\\/g, '/')] : null);   // Windows: Claude saves "C:/Users/..." keys
+      const p = proyectos[d] || (path.sep === '\\' ? proyectos[d.replace(/\\/g, '/')] : null);   // Windows: Claude saves keys with forward slashes
       if (p && p.hasTrustDialogAccepted === true) return true;
       const arriba = path.dirname(d); if (arriba === d) break; d = arriba;
     }
