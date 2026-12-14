@@ -1,0 +1,226 @@
+{
+  "name": "paddock-terminal-dashboard",
+  "productName": "Paddock-Terminal-Dashboard",
+  "desktopName": "paddock-terminal-dashboard.desktop",
+  "version": "0.1.6",
+  "description": "Paddock-Terminal-Dashboard: one board for all your terminal AI agents. See who is working, who needs you and who is done, and jump to the real terminal.",
+  "main": "main/index.js",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test \"test/*.test.js\" \"test/*.test.mjs\"",
+    "captura": "node prueba/captura.js",
+    "captura:t9": "PADDOCK_SOLO=t9 node prueba/captura.js",
+    "captura:t10": "PADDOCK_SOLO=t10 node prueba/captura.js",
+    "captura:t13": "PADDOCK_SOLO=t13 node prueba/captura.js",
+    "captura:t14": "PADDOCK_SOLO=t14 node prueba/captura.js",
+    "icono": "node prueba/icono.js",
+    "dist": "node prueba/dist.js",
+    "dist:dir": "node prueba/dist.js --dir",
+    "dist:deb": "node prueba/dist.js --deb",
+    "instalar": "sh prueba/instalar.sh",
+    "dist:todo": "node prueba/dist.js --todo",
+    "glibc": "node prueba/glibc.js"
+  },
+  "keywords": [
+    "terminal",
+    "agents",
+    "electron",
+    "claude",
+    "codex",
+    "gemini",
+    "obsidian"
+  ],
+  "type": "commonjs",
+  "devDependencies": {
+    "@electron/rebuild": "^4.2.1",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "4.3.2",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/addon-webgl": "^0.19.0",
+    "@xterm/xterm": "^6.0.0",
+    "node-pty": "^1.1.0",
+    "three": "^0.187.0"
+  },
+  "build": {
+    "appId": "site.vurix.paddock-terminal-dashboard",
+    "productName": "Paddock-Terminal-Dashboard",
+    "copyright": "Copyright (c) 2026 Vurix Research",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "**/*",
+      "!legado/**",
+      "!ref/**",
+      "!test/**",
+      "!prueba/**",
+      "!dist/**",
+      "!graphify-out/**",
+      "!.*/**",
+      "!.*",
+      "!docs/**",
+      "!*.md",
+      "!LICENSE",
+      "!package-lock.json",
+      "!build/icon.svg",
+      "!build/icons/**",
+      "!node_modules/electron/**",
+      "!node_modules/electron-builder/**",
+      "!node_modules/@electron/**",
+      "!node_modules/.bin/**",
+      "!node_modules/.package-lock.json",
+      "!**/node_modules/*/{test,tests,docs}/**",
+      "!**/*.{map,md}",
+      "!node_modules/node-addon-api/**",
+      "!node_modules/node-pty/{deps,src,scripts,third_party,typings,bin}/**",
+      "!node_modules/node-pty/build/Release/{obj.target,node-addon-api}/**",
+      "!node_modules/@huggingface/transformers/{types,src}/**",
+      "!node_modules/@huggingface/transformers/dist/{transformers.js,ort-wasm-*}",
+      "!node_modules/@huggingface/transformers/dist/*.{web,min}.*",
+      "!node_modules/onnxruntime-web/**",
+      "!build/despues-empaquetar.js",
+      "!build/apparmor-profile.tpl",
+      "build/icon.png"
+    ],
+    "electronFuses": {
+      "runAsNode": true,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true
+    },
+    "asarUnpack": [
+      "bin/**",
+      "main/**",
+      "node_modules/node-pty/**",
+      "node_modules/onnxruntime-node/**",
+      "node_modules/sharp/**",
+      "node_modules/@img/**"
+    ],
+    "extraFiles": [
+      {
+        "from": "THIRD-PARTY-LICENSES.txt",
+        "to": "THIRD-PARTY-LICENSES.txt"
+      }
+    ],
+    "npmRebuild": true,
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb",
+        "rpm",
+        "tar.gz"
+      ],
+      "icon": "build/icons",
+      "category": "Development",
+      "maintainer": "Vurix Research <contact@vurix.site>",
+      "synopsis": "Dashboard of your terminal AI agents",
+      "artifactName": "paddock-terminal-dashboard-${version}-${arch}.${ext}",
+      "desktop": {
+        "entry": {
+          "Name": "Paddock-Terminal-Dashboard",
+          "Comment": "Dashboard of your terminal AI agents",
+          "Categories": "Development;",
+          "Keywords": "terminal;agents;claude;codex;",
+          "StartupWMClass": "paddock-terminal-dashboard"
+        }
+      },
+      "executableName": "paddock-terminal-dashboard",
+      "files": [
+        "**/*",
+        "!legado/**",
+        "!ref/**",
+        "!test/**",
+        "!prueba/**",
+        "!dist/**",
+        "!graphify-out/**",
+        "!.*/**",
+        "!.*",
+        "!docs/**",
+        "!*.md",
+        "!LICENSE",
+        "!package-lock.json",
+        "!build/icon.svg",
+        "!build/icons/**",
+        "!node_modules/electron/**",
+        "!node_modules/electron-builder/**",
+        "!node_modules/@electron/**",
+        "!node_modules/.bin/**",
+        "!node_modules/.package-lock.json",
+        "!**/node_modules/*/{test,tests,docs}/**",
+        "!**/*.{map,md}",
+        "!node_modules/node-addon-api/**",
+        "!node_modules/node-pty/{deps,src,scripts,third_party,typings,bin}/**",
+        "!node_modules/node-pty/build/Release/{obj.target,node-addon-api}/**",
+        "!node_modules/@huggingface/transformers/{types,src}/**",
+        "!node_modules/@huggingface/transformers/dist/{transformers.js,ort-wasm-*}",
+        "!node_modules/@huggingface/transformers/dist/*.{web,min}.*",
+        "!node_modules/onnxruntime-web/**",
+        "!node_modules/node-pty/prebuilds/**",
+        "!node_modules/onnxruntime-node/bin/napi-v6/{darwin,win32}/**",
+        "!build/despues-empaquetar.js",
+        "!build/apparmor-profile.tpl",
+        "build/icon.png"
+      ],
+      "syncDesktopName": true
+    },
+    "deb": {
+      "depends": [
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0",
+        "libgbm1",
+        "libasound2t64 | libasound2"
+      ],
+      "recommends": [
+        "python3",
+        "playerctl",
+        "wmctrl"
+      ],
+      "appArmorProfile": "build/apparmor-profile.tpl"
+    },
+    "onNodeModuleFile": "build/keep-node-files.js",
+    "afterPack": "build/despues-empaquetar.js",
+    "rpm": {
+      "depends": [
+        "libgtk-3.so.0()(64bit)",
+        "libnotify.so.4()(64bit)",
+        "libnss3.so()(64bit)",
+        "libXss.so.1()(64bit)",
+        "libXtst.so.6()(64bit)",
+        "xdg-utils",
+        "libatk-bridge-2.0.so.0()(64bit)",
+        "libuuid.so.1()(64bit)",
+        "libsecret-1.so.0()(64bit)",
+        "libgbm.so.1()(64bit)",
+        "libasound.so.2()(64bit)"
+      ],
+      "appArmorProfile": "build/apparmor-profile.tpl",
+      "fpm": [
+        "--rpm-rpmbuild-define",
+        "_build_id_links none"
+      ]
+    }
+  },
+  "author": "Vurix Research <contact@vurix.site>",
+  "homepage": "https://github.com/vurix-research/paddock-ia-agent",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vurix-research/paddock-ia-agent.git"
+  },
+  "allowScripts": {
+    "node-pty@1.1.0": true,
+    "electron-winstaller@5.4.0": false
+  }
+}

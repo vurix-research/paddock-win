@@ -1,0 +1,49 @@
+/* ---------- consoles ---------- */
+.consola { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; border-radius: var(--radio); background: var(--consola);
+  border: 1px solid var(--borde-2); box-shadow: var(--sombra); transition: border-color 0.15s var(--ease), box-shadow 0.15s var(--ease); }
+.consola.foco { outline: 3px solid color-mix(in srgb, var(--acento) 72%, transparent); outline-offset: 2px; border-color: color-mix(in srgb, var(--acento) 85%, transparent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--acento) 26%, transparent), 0 0 28px color-mix(in srgb, var(--acento) 16%, transparent), var(--sombra); }   /* clearly visible: Super+arrows move it */
+.consola.entrando { animation: entrar 0.2s var(--ease); }
+@keyframes entrar { from { opacity: 0; transform-origin: center; scale: 0.97; } }
+.consola.moviendo { transition: none; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4), 0 20px 48px rgba(0, 0, 0, 0.5); }
+.cab { flex: none; height: 32px; display: flex; align-items: center; gap: 7px; padding: 0 6px 0 9px; border-bottom: 1px solid var(--borde); background: var(--cabeza); border-radius: var(--radio) var(--radio) 0 0; cursor: grab; }
+.consola.moviendo .cab { cursor: grabbing; }
+.cab .nombre { font-weight: 600; font-size: 12px; white-space: nowrap; letter-spacing: -0.005em; }
+.cab .sub { color: var(--tx-3); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+.cab .hueco { flex: 1; }
+.nombre-edit { width: 130px; height: 22px; padding: 0 6px; font-size: 12px; font-weight: 600; background: var(--fondo); border: 1px solid var(--acento); border-radius: 6px; outline: none; user-select: text; }
+.chip { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 18px; padding: 0 7px; border-radius: 8px; border: 1px solid var(--borde-2); font: 600 11px/1 var(--sans); color: var(--tx-2); font-kerning: none; }
+.chip i { width: 5px; height: 5px; border-radius: 50%; background: var(--tx-3); }
+/* states: working = breathing accent · needs you = amber (and the window lights up) · ready = green · error = strong red · stopped = gray */
+[data-estado=trabajando] .chip { color: var(--acento-texto); border-color: color-mix(in srgb, var(--acento) 38%, transparent); background: color-mix(in srgb, var(--acento) 9%, transparent); }
+[data-estado=trabajando] .chip i { background: var(--acento); animation: respira 1.8s ease-in-out infinite; }
+[data-estado=necesita] .chip { color: var(--ambar); border-color: color-mix(in srgb, var(--ambar) 50%, transparent); background: color-mix(in srgb, var(--ambar) 11%, transparent); }
+[data-estado=necesita] .chip i { background: var(--ambar); box-shadow: 0 0 0 2px color-mix(in srgb, var(--ambar) 22%, transparent); }
+[data-estado=listo] .chip { color: var(--verde); border-color: color-mix(in srgb, var(--verde) 32%, transparent); }
+[data-estado=listo] .chip i { background: var(--verde); }
+[data-estado=error] .chip { color: #fff; border-color: transparent; background: var(--rojo-fuerte); }
+[data-estado=error] .chip i { background: #fff; }
+[data-estado=detenida] .chip { color: var(--tx-3); }
+[data-estado=detenida] .chip i { background: var(--tx-4); }
+@keyframes respira { 0%, 100% { opacity: 0.45; box-shadow: 0 0 0 0 color-mix(in srgb, var(--acento) 0%, transparent); } 50% { opacity: 1; box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 25%, transparent); } }
+.consola[data-estado=necesita], .consola[data-estado=necesita].foco { border-color: var(--ambar); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ambar) 55%, transparent), 0 0 22px color-mix(in srgb, var(--ambar) 28%, transparent), var(--sombra); }
+.consola[data-estado=error] { border-color: color-mix(in srgb, var(--rojo-fuerte) 55%, transparent); }
+.cola-ord { flex: none; font: 600 9.5px/1 var(--sans); letter-spacing: 0.03em; color: var(--ambar); padding: 3px 7px; border-radius: 8px; background: color-mix(in srgb, var(--ambar) 12%, transparent); white-space: nowrap; }
+.consola.grande { z-index: 9999 !important; }
+
+.botones { display: flex; gap: 1px; margin-left: 2px; }
+.b-cab, .b-cab2 { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 6px; color: var(--tx-3); transition: color 0.15s, background 0.15s; }
+.b-cab:hover, .b-cab2:hover { color: var(--tx); background: rgba(255, 255, 255, 0.06); }
+.b-cab:last-child:hover { color: var(--acento-texto); }
+.cuerpo { flex: 1; min-height: 0; position: relative; isolation: isolate; border-radius: 0 0 var(--radio) var(--radio); overflow: hidden; }
+.xt { position: absolute; inset: 0; padding: 8px 6px 6px 11px; }
+.xt .xterm { height: 100%; }
+.xterm .xterm-viewport { background: transparent !important; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.12) transparent; }
+.xterm-screen { user-select: none; }
+.asa { position: absolute; z-index: 2; right: 0; bottom: 0; width: 24px; height: 24px; cursor: nwse-resize; border-radius: 0 0 var(--radio) 0; }
+.asa::after { content: ""; position: absolute; right: 4px; bottom: 4px; width: 6px; height: 6px; border-right: 1.5px solid var(--tx-4); border-bottom: 1.5px solid var(--tx-4); border-radius: 0 0 2px 0; opacity: 0; transition: opacity 0.15s; }
+.consola:hover .asa::after, .consola.moviendo .asa::after { opacity: 1; }
+
+/* agent cards */
+.ficha { flex: none; display: inline-grid; place-items: center; border-radius: 6px; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 22%, transparent); }
+.ficha.letra { font: 600 11px/1 var(--sans); }
+

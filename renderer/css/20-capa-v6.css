@@ -1,0 +1,149 @@
+/* ==========================================================================================================
+   Design layer: the finishing pass.
+   · Glass is one system with three materials (cromo · menu · panel) = tint + blur + a lit edge. Everything reads the
+     variables below, so rendimiento.css can switch the blur off in one place (html.sin-vidrio, Settings › Appearance).
+   · Blur is kept cheap: a handful of small layers, 14–18 px, never on cards of the board and never full-screen.
+   · One field look in both themes, thin scrollbars everywhere, one focus ring, and no hard-coded reds: the accent comes
+     from --acento (Settings) and errors from --rojo-fuerte.
+   ========================================================================================================== */
+:root {
+  --mat-cromo: rgba(36, 36, 40, 0.42);         /* bar pills, tool rail, dock, order bar */
+  --mat-menu: rgba(32, 32, 36, 0.62);          /* menus, popovers, the widgets drawer */
+  --mat-panel: rgba(26, 26, 30, 0.68);         /* side panels: more text, so a denser tint */
+  --mat-solido: #1C1C1E;                       /* dialogs, and every glass surface when the glass is off */
+  --blur-cromo: blur(14px) saturate(180%) brightness(1.12);   /* a moderate radius: what is behind keeps some shape, and it is cheaper */
+  --blur-menu: blur(18px) saturate(175%) brightness(1.08);
+  --desenfoque: var(--blur-menu); --desenfoque-v5: var(--blur-menu);   /* older layers follow the same switch */
+  /* the edge of a pane: lit from the top left, almost gone in the middle, a faint return at the bottom right */
+  --canto: linear-gradient(168deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.065) 24%, rgba(255, 255, 255, 0.035) 62%, rgba(255, 255, 255, 0.1));
+  --brillo: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --campo: rgba(0, 0, 0, 0.26); --campo-borde: var(--borde-2); --campo-hover: var(--borde-3);
+  --anillo: 0 0 0 3px color-mix(in srgb, var(--acento) 18%, transparent);
+  --barra-scroll: rgba(255, 255, 255, 0.14);
+  --velo: rgba(0, 0, 0, 0.56);
+  --rojo: var(--rojo-fuerte);
+}
+html.claro {
+  /* denser than the dark theme: the terminals stay dark, and a dark card behind a pale pane must not grey the text */
+  --mat-cromo: rgba(255, 255, 255, 0.8); --mat-menu: rgba(255, 255, 255, 0.9); --mat-panel: rgba(252, 252, 253, 0.93); --mat-solido: #FFFFFF;
+  --canto: linear-gradient(168deg, rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.1));
+  --brillo: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --campo: rgba(0, 0, 0, 0.035); --campo-borde: rgba(0, 0, 0, 0.13); --campo-hover: rgba(0, 0, 0, 0.22);
+  --barra-scroll: rgba(0, 0, 0, 0.22);
+  --velo: rgba(24, 24, 28, 0.3);
+}
+html.claro .consola { --campo: rgba(0, 0, 0, 0.26); --campo-borde: rgba(255, 255, 255, 0.095); --campo-hover: rgba(255, 255, 255, 0.16); --barra-scroll: rgba(255, 255, 255, 0.14); }
+
+/* ---- Glass ---- */
+.riel, .dock-apps, .orden-pildora, .pildora, .banner-retomar, .sel-barra, .barra-lapiz, .aviso-foco, .aviso-nuevas {
+  border: 1px solid transparent;
+  background: linear-gradient(var(--mat-cromo), var(--mat-cromo)) padding-box, var(--canto) border-box;
+  -webkit-backdrop-filter: var(--blur-cromo); backdrop-filter: var(--blur-cromo);
+  box-shadow: var(--brillo), var(--elev-2);
+}
+.flotante, .menciones, .menu-app, .agregar-app, .plan-pop, .uso-tip, #nota-tip, .cajon, .edit-cab, .edit-bandeja, .tour-tarjeta, .aviso-barra {
+  border: 1px solid transparent;
+  background: linear-gradient(var(--mat-menu), var(--mat-menu)) padding-box, var(--canto) border-box;
+  -webkit-backdrop-filter: var(--blur-menu); backdrop-filter: var(--blur-menu);
+  box-shadow: var(--brillo), var(--elev-3);
+}
+.panel, .mapa {
+  border: 1px solid transparent;
+  background: linear-gradient(var(--mat-panel), var(--mat-panel)) padding-box, var(--canto) border-box;
+  -webkit-backdrop-filter: var(--blur-menu); backdrop-filter: var(--blur-menu);
+  box-shadow: var(--brillo), var(--elev-3);
+}
+.cajon-tab { background: var(--mat-cromo); -webkit-backdrop-filter: var(--blur-cromo); backdrop-filter: var(--blur-cromo); border-color: var(--filo); }
+.cajon-tab:hover { background: var(--mat-menu); }
+.reenviar-flotante { background: var(--mat-menu); border-color: var(--filo); -webkit-backdrop-filter: var(--blur-cromo); backdrop-filter: var(--blur-cromo); }
+/* states that tint a pane keep their own color over the same glass */
+.pildora.necesitan { border-color: color-mix(in srgb, var(--ambar) 50%, transparent); background: color-mix(in srgb, var(--ambar) 13%, var(--mat-menu)); }
+.aviso-barra.mal { border-color: color-mix(in srgb, var(--ambar) 45%, transparent); }
+.orden-pildora:focus-within { border-color: color-mix(in srgb, var(--acento) 55%, transparent); box-shadow: var(--brillo), var(--anillo), var(--elev-2); }
+/* nothing on the board itself blurs (there can be dozens of cards), and a dimmed screen never blurs the whole window */
+.ext-ro { -webkit-backdrop-filter: none; backdrop-filter: none; background: color-mix(in srgb, var(--panel) 92%, transparent); }
+.velo-dialogo { background: var(--velo); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.dialogo { border: 1px solid transparent; background: linear-gradient(var(--mat-solido), var(--mat-solido)) padding-box, var(--canto) border-box; box-shadow: var(--brillo), var(--elev-3); }
+.dock-apps::before { background: linear-gradient(to right, var(--mat-solido), transparent); }
+.dock-apps::after { background: linear-gradient(to left, var(--mat-solido), transparent); }
+/* headers and footers inside a pane: a hairline, not a second surface */
+.panel > header, .mapa > header { border-bottom: 1px solid var(--borde); background: none; }
+
+/* ---- Scrollbars: thin, quiet, the same in every list ---- */
+* { scrollbar-width: thin; scrollbar-color: var(--barra-scroll) transparent; }
+.riel, .dock-apps { scrollbar-width: none; }
+
+/* ---- Focus: one ring ---- */
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid color-mix(in srgb, var(--acento) 85%, transparent); outline-offset: 2px; }
+.fila:focus-visible, .mencion:focus-visible, .cajon-fila:focus-visible, .aa-fila:focus-visible, .wg-fila:focus-visible { outline: none; background: var(--hover-2); box-shadow: inset 0 0 0 1px var(--borde-3); }
+.orden-campo:focus-visible, .nodo.nota .n-edit:focus-visible, .n-nota-edit:focus-visible, .xterm textarea:focus-visible { outline: none; }
+/* fields on the board show focus on their own frame (accent border), not with a second ring around the text */
+.nodo input:focus-visible, .nodo textarea:focus-visible, .cab input:focus-visible, .pestana input:focus-visible { outline: none; }
+.n-pie:focus-within { border-color: color-mix(in srgb, var(--acento) 70%, transparent); box-shadow: var(--anillo); }
+
+/* ---- Fields: one look, both themes (a well, a hairline, the accent ring on focus) ---- */
+.aj-campo, .aa-buscar, .aa-campo, .campo-t4, .mapa-filtro, .preset-nombre, .git-msj, .mem-campo, .mem-sub, .ruta, .bv-ruta, .bv-select,
+.form-agente input:not([type=color]), .form-agente select, .panel .aj-ctl select, .aj-notion, .selector .instalar {
+  background: var(--campo); border: 1px solid var(--campo-borde); border-radius: var(--r-2);
+  transition: border-color var(--t-rapida) var(--ease), box-shadow var(--t-rapida) var(--ease), background-color var(--t-rapida) var(--ease); }
+.aj-campo:hover, .aa-buscar:hover, .aa-campo:hover, .campo-t4:hover, .mapa-filtro:hover, .preset-nombre:hover, .git-msj:hover, .mem-campo:hover, .mem-sub:hover, .bv-select:hover,
+.form-agente input:not([type=color]):hover, .form-agente select:hover, .panel .aj-ctl select:hover { border-color: var(--campo-hover); }
+.aj-campo:focus, .aa-buscar:focus, .aa-campo:focus, .campo-t4:focus, .mapa-filtro:focus, .preset-nombre:focus, .git-msj:focus, .mem-campo:focus, .mem-sub:focus, .bv-select:focus,
+.form-agente input:not([type=color]):focus, .form-agente select:focus, .panel .aj-ctl select:focus {
+  outline: none; border-color: color-mix(in srgb, var(--acento) 70%, transparent); box-shadow: var(--anillo); }
+.aj-campo::placeholder, .campo-t4::placeholder, .mem-campo::placeholder, .mapa-filtro::placeholder, .aa-buscar::placeholder { color: var(--tx-3); }
+.ruta { height: 30px; color: var(--tx-2); }
+/* dropdowns: our own chevron instead of the system arrow */
+.panel .aj-ctl select, .bv-select, .form-agente select {
+  -webkit-appearance: none; appearance: none; height: 30px; padding: 0 28px 0 10px; color: var(--tx); font-size: 12px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238E8E96' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 8px center; background-size: 14px 14px; }
+
+/* ---- Switches: readable when off, in both themes ---- */
+.interruptor { background: color-mix(in srgb, var(--tx) 16%, transparent); box-shadow: inset 0 0 0 1px var(--borde-2); transition: background-color var(--t-media) var(--ease), box-shadow var(--t-media) var(--ease); }
+.interruptor i { background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 0 0 0.5px rgba(0, 0, 0, 0.12); transition: transform var(--t-media) var(--ease); }
+.interruptor:hover { background: color-mix(in srgb, var(--tx) 22%, transparent); }
+.interruptor.on, .interruptor.on:hover { background: var(--acento-solido); box-shadow: none; }
+
+/* ---- Tool rail: every name fits ---- */
+.riel button { width: 68px; }
+.riel-nom { padding: 0; font: 500 10.5px/1.15 var(--sans); letter-spacing: 0.002em; }
+.riel button.activo { color: var(--tx); background: var(--hover-2); box-shadow: inset 0 0 0 1px var(--borde-2), inset 0 1px 0 rgba(255, 255, 255, 0.05); }
+html.claro .riel button.activo { background: rgba(0, 0, 0, 0.065); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.07); }
+
+/* ---- Help: Shortcuts / Guide is a segmented control, not two buttons ---- */
+.ayuda-pestanas { display: inline-flex; gap: 2px; padding: 2px; margin-bottom: 8px; border-radius: var(--r-2); background: var(--campo); box-shadow: inset 0 0 0 1px var(--borde); }
+.ayuda-pestanas .boton, .ayuda-pestanas .boton:hover { height: 26px; padding: 0 12px; border: 0; border-radius: var(--r-1); background: none; box-shadow: none; color: var(--tx-2); font-weight: 500; }
+.ayuda-pestanas .boton:hover { color: var(--tx); }
+.ayuda-pestanas .boton.prim, .ayuda-pestanas .boton.prim:hover { color: var(--tx); background: var(--elevado-2); box-shadow: inset 0 0.5px 0 var(--luz), 0 1px 2px rgba(0, 0, 0, 0.3); }
+html.claro .ayuda-pestanas .boton.prim, html.claro .ayuda-pestanas .boton.prim:hover { background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.1); }
+.dialogo.ayuda { padding: 20px 24px 18px; }
+.atajo { padding: 4px 0; }
+
+/* ---- The accent is a variable, never a literal ---- */
+.edit-quitar { background: var(--acento-solido); color: var(--sobre-acento); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); transition: transform var(--t-rapida) var(--ease), background-color var(--t-rapida) var(--ease); }
+.edit-quitar:hover { background: var(--acento-solido-hover); transform: scale(1.1); }
+.edit-guia { background: var(--acento); }
+.edit-perf-x:hover { color: var(--sobre-acento); background: var(--acento-solido); }
+.edit-switch input:checked + i { background: var(--acento-solido); }
+.edit-capa { background: color-mix(in srgb, var(--fondo) 58%, transparent); }
+/* the × of a board card: always there, quiet until you point at it (it used to be a red dot on every card) */
+.nodo .n-x, .nodo .sn-x, .nodo .wg-x { width: 24px; height: 24px; background: color-mix(in srgb, var(--tx) 12%, transparent); color: var(--tx-2) !important; box-shadow: none;
+  transition: background-color var(--t-rapida) var(--ease), color var(--t-rapida) var(--ease), transform var(--t-rapida) var(--ease); }
+.nodo .n-x:hover, .nodo .sn-x:hover, .nodo .wg-x:hover { background: var(--acento-solido) !important; color: var(--sobre-acento) !important; transform: none; }
+.nodo.nota .n-cab .n-x { background: rgba(0, 0, 0, 0.12); color: rgba(16, 13, 8, 0.72) !important; }
+
+/* ---- Focused card: a clear ring, no bloom ---- */
+.consola.foco { box-shadow: 0 0 0 2px color-mix(in srgb, var(--acento) 24%, transparent), var(--elev-2); }
+
+/* ---- Light theme: cables stay red (one meaning per style, as in the dark theme) ---- */
+html.claro .cable, html.claro .cable.listo, html.claro .cable.detenida { stroke: color-mix(in srgb, var(--acento) 46%, transparent); }
+html.claro .cable.trabajando { stroke: color-mix(in srgb, var(--acento) 88%, transparent); }
+html.claro .cable.necesita { stroke: color-mix(in srgb, var(--acento) 95%, transparent); }
+html.claro .cable.error { stroke: var(--rojo-fuerte); }
+/* the pencil tools open beside the rail, not over it */
+.barra-lapiz { left: 104px; }
+/* Settings › App icons: a long app name stays on one line */
+.app-fila .txt b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-fila .app-bloque { margin-right: 4px; white-space: nowrap; }
+

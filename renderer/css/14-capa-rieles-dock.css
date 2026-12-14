@@ -1,0 +1,90 @@
+/* ==========================================================================================================
+   Design layer: rails with names, one dock row, one button system, one type scale.
+   Left rail = add things to the board. Right rail = see and arrange. Black and red stay (night use, easy on the eyes).
+   Type scale: 11 / 12 / 13 / 14 / 16 / 20 px. Radii: 6 (small controls) · 8 (buttons, fields) · 12 (menus, cards) · 16 (panels).
+   ========================================================================================================== */
+:root { --r-1: 6px; --r-2: 8px; --r-3: 12px; --r-4: 16px; }
+
+/* Rails: icon + short name under it, the same size for every tool; a long rail scrolls instead of leaving the window. */
+.riel { gap: 2px; padding: 6px 5px; border-radius: var(--r-4); max-height: calc(100vh - 150px); overflow-y: auto; scrollbar-width: none; }
+.riel::-webkit-scrollbar { display: none; }
+.riel button { width: 64px; height: 50px; border-radius: var(--r-3); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0 2px; flex: none; }
+.riel button > svg { flex: none; }
+.riel-nom { display: block; max-width: 100%; padding: 0 3px; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 11px/1 var(--sans); letter-spacing: 0; color: var(--tx-3); transition: color 0.15s var(--ease); }
+.riel button:hover .riel-nom { color: var(--tx); }
+.riel button.activo .riel-nom { color: inherit; }
+.riel hr { width: 28px; margin: 4px 0; flex: none; }
+.riel .insignia { top: 5px; right: 9px; }
+
+/* Dock of apps: one tidy row of real icons; the name and the workspace go in the tooltip, a dot under the icon says "running". */
+.dock-apps { flex-wrap: nowrap; max-width: max(160px, calc(50vw - min(320px, 50vw - 170px) - 34px)); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; gap: 2px; padding: 6px; border-radius: var(--r-4); align-items: center; }
+.dock-apps::-webkit-scrollbar { display: none; }
+/* More icons than fit: a soft edge on the side that has more (sticky flex items that take no room) */
+.dock-apps::before, .dock-apps::after { content: ''; position: sticky; z-index: 3; flex: 0 0 22px; align-self: stretch; pointer-events: none; opacity: 0; transition: opacity 0.15s; }
+.dock-apps::before { left: 0; margin: -8px -24px -6px 0; background: linear-gradient(to right, var(--panel), transparent); }
+.dock-apps::after { right: 0; margin: -8px 0 -6px -24px; background: linear-gradient(to left, var(--panel), transparent); }
+.dock-apps.mas-izq::before, .dock-apps.mas-der::after { opacity: 1; }
+.dock-ico { width: 48px; padding: 4px 0 2px; gap: 4px; border-radius: var(--r-3); }
+.dock-cara { width: 34px; height: 34px; }
+.dock-img { width: 34px; height: 34px; }
+.dock-mono { width: 34px; height: 34px; border-radius: 9px; font: 600 13px/1 var(--sans); color: var(--tx); background: var(--elevado-2); border: 1px solid var(--borde-2); }
+.dock-ico.auto .dock-mono { color: var(--tx-2); background: var(--elevado); }
+.dock-ico.auto .dock-nom { font-style: normal; }
+.dock-nom { display: none; }
+.dock-fila { height: 4px; }
+.dock-punto { width: 4px; height: 4px; background: transparent; }
+.dock-ico.on .dock-punto { background: var(--tx-2); }
+.dock-ico.off .dock-cara { opacity: 0.45; filter: grayscale(0.6); }
+.dock-ins { display: none !important; }
+.dock-n { left: auto; right: -3px; top: -3px; }
+
+/* Buttons: one system. Default = raised gray; .prim = red (the one action that matters); .peligro = red text until hovered. */
+.boton { height: 30px; padding: 0 12px; gap: 6px; border-radius: var(--r-2); font-size: 13px; font-weight: 500; }
+.boton.chico { height: 26px; padding: 0 10px; border-radius: var(--r-1); font-size: 12px; }
+.boton.prim { font-weight: 600; }
+.boton.peligro { color: var(--rojo-fuerte); background: color-mix(in srgb, var(--rojo-fuerte) 10%, var(--elevado)); border: 1px solid color-mix(in srgb, var(--rojo-fuerte) 30%, transparent); box-shadow: none; }
+.boton.peligro:hover { color: var(--sobre-acento); background: var(--acento-solido); border-color: transparent; }
+.boton:disabled, .boton[disabled] { opacity: 0.45; cursor: default; }
+/* Icon-only buttons everywhere: 26 px square, same radius, same hover. */
+.b-icono, .b-cab, .b-cab2, .n-btn { width: 26px; height: 26px; border-radius: var(--r-1); }
+.b-icono.activo { color: var(--tx); background: var(--hover-2); }
+.orq-b { height: 24px; border-radius: var(--r-1); font-size: 12px; }
+.orq-b.on { color: var(--fondo); background: var(--tx); }
+/* Segmented controls: the same height and look in Settings, Usage and Kanban. */
+.segmentado { padding: 2px; border-radius: var(--r-2); }
+.segmentado button { height: 24px; padding: 0 10px; border-radius: var(--r-1); font-size: 12px; }
+.segmentado button.on { color: var(--tx); background: var(--elevado-2); }
+/* Keys and tiny labels: never under 11 px. */
+kbd { font: 500 11px/18px var(--mono); min-width: 18px; border-radius: var(--r-1); }
+.git-acciones .boton { flex: 1; }
+body.rendimiento-abierto #b-rendimiento { color: var(--tx); background: var(--hover-2); }
+/* Quieter active tool (night use): a soft raised tile instead of a white block. */
+.riel button.activo { color: var(--tx); background: var(--hover-2); box-shadow: inset 0 0 0 1px var(--borde-3); }
+.riel button.activo:hover { background: rgba(255, 255, 255, 0.14); }
+/* Card header actions: a little room between them so each click lands where it should. */
+.botones { gap: 4px; }
+/* Bottom edge: the zoom control and the order bar sit on the same line, same height. */
+.zoom { height: 46px; bottom: 18px; border-radius: 23px; padding: 0 8px; }
+.zoom button { height: 32px; min-width: 32px; border-radius: 16px; }
+
+/* Layout: the order bar goes on top, under the title bar; the apps dock sits centred on the bottom edge.
+   Everything that used to open above the bar (mentions, notices, reply hint) now opens below it. */
+.barra-orden { top: 56px; bottom: auto; }
+.menciones, .aviso-barra, .pista-respuesta { bottom: auto; top: calc(100% + 8px); }
+.banner-retomar { top: 116px; }
+.sel-barra { top: 120px; }
+.dock-apps { left: 50%; right: auto; bottom: 12px; transform: translateX(-50%); max-width: calc(100vw - 420px); }
+.pista { bottom: 84px; }
+
+/* Simple view when zoomed out (< 40 %): a terminal or app card shows only its name and its state, big enough to read.
+   The card keeps its size and place (cables and layout do not move); its body is hidden, not destroyed. */
+/* opacity, not visibility: the terminal keeps keyboard focus and paste. A card asking to be resumed keeps its full view (it is an action). */
+#mundo.lejos .consola:not(:has(.cartel-retomar)) > :not(.cab) { opacity: 0; pointer-events: none; }
+#mundo.lejos .consola:not(:has(.cartel-retomar)) { background: var(--cabeza); }
+#mundo.lejos .consola:not(:has(.cartel-retomar)) .cab { position: absolute; inset: 0; height: auto; border: 0; border-radius: var(--radio); flex-direction: column; justify-content: center; align-items: center;
+  gap: calc(8px / var(--z, 1)); padding: calc(6px / var(--z, 1)); background: transparent; text-align: center; }
+#mundo.lejos .consola:not(:has(.cartel-retomar)) .cab > :not(.nombre):not(.chip) { display: none; }
+#mundo.lejos .consola:not(:has(.cartel-retomar)) .cab .nombre { font-size: calc(14px / var(--z, 1)); max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+#mundo.lejos .consola:not(:has(.cartel-retomar)) .cab .chip { height: auto; gap: calc(5px / var(--z, 1)); padding: calc(3px / var(--z, 1)) calc(8px / var(--z, 1)); border-radius: calc(8px / var(--z, 1)); border-width: calc(1px / var(--z, 1)); font-size: calc(12px / var(--z, 1)); }
+#mundo.lejos .consola:not(:has(.cartel-retomar)) .cab .chip i { width: calc(6px / var(--z, 1)); height: calc(6px / var(--z, 1)); }
+

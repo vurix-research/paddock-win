@@ -1,0 +1,382 @@
+#!/usr/bin/env python3
+"""paddock-run <comando> [argumentos...]   (Python 3, solo biblioteca estandar; Linux y macOS)
+
+Corre el comando en su propia pseudo-terminal DENTRO de la terminal actual, de forma transparente (modo raw en la
+terminal de afuera, se restaura al salir; tamano y SIGWINCH reenviados; codigo de salida y senales pasan tal cual).
+Ademas escucha en un socket unix  $XDG_RUNTIME_DIR/paddock-run/<pid-del-hijo>.sock  (carpeta 0700, socket 0600) y acepta
+lineas JSON:
+    {"type":"text","text":"..."}   escribe el texto en la pty y, ~120 ms despues, "\\r" (enviar)
+    {"type":"keys","data":"..."}   escribe los bytes tal cual
+Cada linea recibe {"ok":true} (o {"ok":false,"error":"..."}).
+Paddock NO hace falta para que esto funcione: si Paddock se cae, el agente sigue corriendo.
+"""
+import errno, fcntl, json, os, pty, select, signal, socket, stat, struct, sys, termios, time, tty
+
+RETRASO_ENVIAR = 0.12     # seconds between the text and the "\r"
+MAX_LINEA = 1 << 20       # a JSON line longer than this is discarded
+MAX_CLIENTES = 8
+
+
+def carpeta_sockets():
+    d = os.environ.get('PADDOCK_RUN_DIR')   # tests only: another folder for sockets
+    if d and os.path.isabs(d):
+        os.makedirs(d, mode=0o700, exist_ok=True)
+    else:
+        base = os.environ.get('XDG_RUNTIME_DIR')
+        if not base or not os.path.isdir(base):
+            base = '/tmp'
+            nombre = 'paddock-run-%d' % os.getuid()
+        else:
+            nombre = 'paddock-run'
+        d = os.path.join(base, nombre)
+    try:
+        os.mkdir(d, 0o700)
+    except FileExistsError:
+        pass
+    st = os.lstat(d)
+    if not stat.S_ISDIR(st.st_mode) or st.st_uid != os.getuid():
+        raise OSError('carpeta de sockets insegura: ' + d)
+    if stat.S_IMODE(st.st_mode) != 0o700:
+        os.chmod(d, 0o700)
+    return d
+
+
+def limpiar_viejos(d):
+    """Borra sockets de procesos que ya no existen (un paddock-run que murio sin limpiar)."""
+    try:
+        nombres = os.listdir(d)
+    except OSError:
+        return
+    for n in nombres:
+        if n.endswith('.sock') and n[:-5].isdigit():
+            try:
+                os.kill(int(n[:-5]), 0)
+            except ProcessLookupError:
+                try:
+                    os.unlink(os.path.join(d, n))
+                except OSError:
+                    pass
+            except PermissionError:
+                pass
+
+
+def tamano_de(fd):
+    try:
+        return fcntl.ioctl(fd, termios.TIOCGWINSZ, struct.pack('HHHH', 0, 0, 0, 0))
+    except OSError:
+        return None
+
+
+def copiar_tamano(origen, destino):
+    t = tamano_de(origen)
+    if t and struct.unpack('HHHH', t)[:2] != (0, 0):
+        try:
+            fcntl.ioctl(destino, termios.TIOCSWINSZ, t)
+        except OSError:
+            pass
+
+
+def escribir_todo(fd, datos):
+    while datos:
+        try:
+            n = os.write(fd, datos)
+            datos = datos[n:]
+        except BlockingIOError:
+            select.select([], [fd], [], 1.0)
+        except InterruptedError:
+            continue
+
+
+class Entrada:
+    """Cola de escritura hacia la pty: lo que teclea la persona sale primero; lo inyectado respeta sus demoras."""
+
+    def __init__(self, fd):
+        self.fd = fd
+        self.directa = bytearray()
+        self.inyectada = []   # [(cuando, bytes)]
+
+    def tecla(self, datos):
+        self.directa += datos
+
+    def agregar(self, datos, cuando=0.0):
+        self.inyectada.append((cuando, datos))
+
+    def pendiente(self):
+        return bool(self.directa) or any(True for _ in self.inyectada)
+
+    def espera(self):
+        """Segundos hasta lo proximo que toca escribir (None = nada)."""
+        if self.directa:
+            return 0.0
+        if self.inyectada:
+            return max(0.0, self.inyectada[0][0] - time.monotonic())
+        return None
+
+    def vaciar(self):
+        """Escribe lo que se pueda sin bloquear."""
+        for _ in range(64):
+            if self.directa:
+                try:
+                    n = os.write(self.fd, bytes(self.directa[:4096]))
+                except (BlockingIOError, InterruptedError):
+                    return
+                del self.directa[:n]
+                continue
+            if self.inyectada and self.inyectada[0][0] <= time.monotonic():
+                cuando, datos = self.inyectada[0]
+                try:
+                    n = os.write(self.fd, datos[:4096])
+                except (BlockingIOError, InterruptedError):
+                    return
+                if n >= len(datos):
+                    self.inyectada.pop(0)
+                else:
+                    self.inyectada[0] = (cuando, datos[n:])
+                continue
+            return
+
+
+def procesar_linea(linea, entrada):
+    try:
+        m = json.loads(linea)
+        if not isinstance(m, dict):
+            raise ValueError('se esperaba un objeto JSON')
+        tipo = m.get('type')
+        if tipo == 'text':
+            t = m.get('text')
+            if not isinstance(t, str):
+                raise ValueError('falta "text"')
+            # no control characters (except tab and newline), and sent as a bracketed paste: several lines do not get sent too early
+            t = ''.join(ch for ch in t.replace('\r\n', '\n').replace('\r', '\n') if ch in '\t\n' or (ord(ch) >= 32 and ord(ch) != 127 and not 0x80 <= ord(ch) < 0xa0))
+            ahora = time.monotonic()
+            entrada.agregar(b'\x1b[200~' + t.encode('utf-8') + b'\x1b[201~', ahora)
+            entrada.agregar(b'\r', ahora + RETRASO_ENVIAR)
+        elif tipo == 'keys':
+            t = m.get('data')
+            if not isinstance(t, str):
+                raise ValueError('falta "data"')
+            entrada.agregar(t.encode('utf-8'), time.monotonic())
+        else:
+            raise ValueError('tipo desconocido')
+        return b'{"ok":true}\n'
+    except Exception as e:  # noqa: BLE001
+        return (json.dumps({'ok': False, 'error': str(e)}) + '\n').encode()
+
+
+def main(argv):
+    if not argv or argv[0] in ('-h', '--help'):
+        sys.stderr.write('uso: paddock-run COMANDO [ARGUMENTOS...]\n')
+        return 2 if not argv else 0
+    ttyin = os.isatty(0)
+    pid, maestro = pty.fork()
+    if pid == 0:
+        try:
+            os.execvp(argv[0], argv)
+        except OSError as e:
+            os.write(2, ('paddock-run: no se pudo ejecutar %s: %s\n' % (argv[0], e.strerror)).encode())
+        os._exit(127)
+
+    ruta = None
+    servidor = None
+    try:
+        d = carpeta_sockets()
+        limpiar_viejos(d)
+        ruta = os.path.join(d, '%d.sock' % pid)
+        viejo_umask = os.umask(0o177)
+        try:
+            try:
+                os.unlink(ruta)   # our own folder (0700): an old socket with the same name must not stop the bind
+            except FileNotFoundError:
+                pass
+            servidor = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            servidor.bind(ruta)
+        finally:
+            os.umask(viejo_umask)
+        os.chmod(ruta, 0o600)
+        servidor.listen(8)
+        servidor.setblocking(False)
+    except OSError as e:
+        sys.stderr.write('paddock-run: sin socket de ordenes (%s); sigue sin el\r\n' % e)
+        servidor = None
+        ruta = None
+
+    guardado = None
+    if ttyin:
+        guardado = termios.tcgetattr(0)
+        tty.setraw(0)
+        copiar_tamano(0, maestro)
+    os.set_blocking(maestro, False)
+    entrada = Entrada(maestro)
+    fin_signal = {'sig': 0}
+
+    def al_winch(_s, _f):
+        if ttyin:
+            copiar_tamano(0, maestro)
+    def al_terminar(s, _f):
+        fin_signal['sig'] = s
+        try:
+            os.killpg(pid, s)   # the child leads its own group (pty.fork)
+        except (ProcessLookupError, PermissionError, OSError):
+            try:
+                os.kill(pid, s)
+            except ProcessLookupError:
+                pass
+    signal.signal(signal.SIGWINCH, al_winch)
+    for s in (signal.SIGTERM, signal.SIGHUP, signal.SIGQUIT):
+        signal.signal(s, al_terminar)
+    if not ttyin:
+        signal.signal(signal.SIGINT, al_terminar)
+    else:
+        signal.signal(signal.SIGINT, signal.SIG_IGN)   # in raw mode Ctrl+C is a byte that travels to the pty
+
+    clientes = {}   # socket -> bytearray
+    visto = {}      # socket -> last activity (silent clients are dropped after 10 s)
+    codigo = None
+    stdin_abierto = True
+    try:
+        while True:
+            leer = [maestro]
+            if stdin_abierto:
+                leer.append(0)
+            if servidor is not None:
+                leer.append(servidor)
+            leer += list(clientes)
+            escribir = [maestro] if entrada.pendiente() and (entrada.directa or (entrada.inyectada and entrada.inyectada[0][0] <= time.monotonic())) else []
+            espera = entrada.espera()
+            try:
+                listos, listos_e, _ = select.select(leer, escribir, [], 1.0 if espera is None else min(1.0, max(0.005, espera)))
+            except InterruptedError:
+                continue
+            except OSError as e:
+                if e.errno == errno.EINTR:
+                    continue
+                raise
+            if maestro in listos:
+                try:
+                    datos = os.read(maestro, 65536)
+                except BlockingIOError:
+                    datos = None
+                except OSError as e:
+                    if e.errno != errno.EIO:
+                        raise
+                    datos = b''
+                if datos == b'':
+                    break
+                if datos:
+                    try:
+                        escribir_todo(1, datos)
+                    except OSError:   # the outside terminal closed (EIO / EPIPE): this ends, the child is reaped anyway and the tty is restored
+                        break
+            if stdin_abierto and 0 in listos:
+                try:
+                    t = os.read(0, 65536)
+                except InterruptedError:
+                    t = None
+                except OSError:
+                    t = b''
+                if t == b'':
+                    stdin_abierto = False
+                elif t:
+                    entrada.tecla(t)
+            if servidor is not None and servidor in listos:
+                try:
+                    while True:
+                        c, _ = servidor.accept()
+                        if len(clientes) >= MAX_CLIENTES:
+                            c.close()
+                            continue
+                        c.setblocking(False)
+                        clientes[c] = bytearray(); visto[c] = time.monotonic()
+                except (BlockingIOError, InterruptedError):
+                    pass
+            for c in [x for x in listos if x in clientes]:
+                try:
+                    t = c.recv(65536)
+                except (BlockingIOError, InterruptedError):
+                    continue
+                except OSError:
+                    t = b''
+                buf = clientes[c]
+                if t:
+                    visto[c] = time.monotonic()
+                    buf += t
+                while b'\n' in buf:
+                    i = buf.index(b'\n')
+                    linea = bytes(buf[:i]).strip()
+                    del buf[:i + 1]
+                    if linea:
+                        try:
+                            c.send(procesar_linea(linea, entrada))
+                        except OSError:
+                            pass
+                if len(buf) > MAX_LINEA:
+                    buf.clear()
+                if not t:
+                    if buf.strip():   # last line without a trailing newline
+                        try:
+                            c.send(procesar_linea(bytes(buf).strip(), entrada))
+                        except OSError:
+                            pass
+                    del clientes[c]; visto.pop(c, None)
+                    c.close()
+            ahora_m = time.monotonic()
+            for c in [x for x in clientes if ahora_m - visto.get(x, ahora_m) > 10]:
+                del clientes[c]; visto.pop(c, None)
+                try:
+                    c.close()
+                except OSError:
+                    pass
+            try:
+                entrada.vaciar()
+            except OSError:
+                pass
+            if codigo is None:
+                r, estado = os.waitpid(pid, os.WNOHANG)
+                if r:
+                    codigo = estado
+                    # drain what is left in the pty
+                    try:
+                        while True:
+                            datos = os.read(maestro, 65536)
+                            if not datos:
+                                break
+                            escribir_todo(1, datos)
+                    except OSError:
+                        pass
+                    break
+    finally:
+        if guardado is not None:
+            try:
+                termios.tcsetattr(0, termios.TCSADRAIN, guardado)
+            except termios.error:
+                pass
+        for c in clientes:
+            try:
+                c.close()
+            except OSError:
+                pass
+        if servidor is not None:
+            try:
+                servidor.close()
+            except OSError:
+                pass
+        if ruta:
+            try:
+                os.unlink(ruta)
+            except OSError:
+                pass
+    if codigo is None:
+        try:
+            _, codigo = os.waitpid(pid, 0)
+        except ChildProcessError:
+            codigo = 0
+    if os.WIFSIGNALED(codigo):
+        return 128 + os.WTERMSIG(codigo)
+    return os.WEXITSTATUS(codigo)
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except KeyboardInterrupt:
+        sys.exit(130)

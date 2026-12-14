@@ -1,0 +1,23 @@
+/* Layout for wide windows (>= 1200 px).
+   Tools = a spine on the left edge. Panels = a strip at the bottom right. Zoom = under the window buttons.
+   Narrow windows keep the floating rails from css/*.css. Palette unchanged (black and red). */
+@media (min-width: 1200px) {
+  .riel:not(.der) {
+    left: 0; top: 64px; bottom: auto; transform: none; max-height: calc(100vh - 80px); justify-content: flex-start;
+    padding: 6px 5px; border-radius: 0 14px 14px 0; border-width: 1px 1px 1px 0; box-shadow: var(--elev-2);
+  }
+  .riel:not(.der) button { border-radius: 8px; }
+  .riel:not(.der) button.activo { box-shadow: inset 2px 0 0 var(--acento); background: var(--hover-2); color: var(--tx); }
+
+  .riel.der {
+    left: auto; right: 16px; top: auto; bottom: 14px; transform: none; flex-direction: row; align-items: stretch;
+    max-height: none; max-width: calc(100vw - 32px); overflow-x: auto; overflow-y: hidden; padding: 4px 5px; border-radius: 14px;
+  }
+  .riel.der button { width: 58px; height: 46px; }
+  .riel.der hr { width: 0; height: 26px; align-self: center; margin: 0 4px; border-top: 0; border-left: 1px solid var(--borde-2); }
+
+  .zoom { right: 14px; bottom: auto; top: 52px; }
+  .dock-apps { max-width: calc(100vw - 940px); }
+  /* Side panels open between the zoom and the strip, not under them */
+  .panel, .mapa { right: 16px; top: 106px; bottom: 76px; }
+}

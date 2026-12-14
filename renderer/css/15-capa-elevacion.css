@@ -1,0 +1,141 @@
+/* ==========================================================================================================
+   Design layer: one elevation scale, calmer type, smoother motion; dock you can fill; widgets; Windows-like notes.
+   Black background and red accent stay exactly as they are.
+   ========================================================================================================== */
+:root {
+  /* Elevation: 1 = cards resting on the board, 2 = floating chrome (rails, dock, bars), 3 = menus and popovers. Hairline + soft ambient. */
+  --elev-1: 0 0 0 0.5px rgba(0, 0, 0, 0.55), 0 1px 1px rgba(0, 0, 0, 0.2), 0 4px 12px rgba(0, 0, 0, 0.22);
+  --elev-2: 0 0 0 0.5px rgba(0, 0, 0, 0.6), 0 2px 4px rgba(0, 0, 0, 0.22), 0 12px 32px rgba(0, 0, 0, 0.34);
+  --elev-3: 0 0 0 0.5px rgba(0, 0, 0, 0.65), 0 4px 10px rgba(0, 0, 0, 0.26), 0 22px 56px rgba(0, 0, 0, 0.44);
+  --t-rapida: 0.12s; --t-media: 0.2s; --t-lenta: 0.32s;
+  --resorte: cubic-bezier(0.34, 1.36, 0.64, 1);   /* a hint of overshoot, only for things that pop in */
+}
+/* Type: optical sizing, tabular figures wherever numbers change, no faux bold, crisp on dark. */
+html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; font-optical-sizing: auto; font-synthesis: none; }
+body { font-feature-settings: "ss01", "cv11"; letter-spacing: -0.003em; }
+#z-pct, .chip, .dock-n, .wg-val, .wg-vel, .wg-hora, .wg-seg, .wg-timer, .sn-t, kbd, .wg-d { font-variant-numeric: tabular-nums; }
+h1, h2, h3, .panel > header b, .mapa > header b, .dialogo b { letter-spacing: -0.012em; }
+
+/* Surfaces use the scale (no ad-hoc shadows). */
+.riel, .zoom, .dock-apps, .orden-pildora, .banner-retomar, .sel-barra { box-shadow: inset 0 0.5px 0 var(--luz), var(--elev-2); }
+.flotante, .menciones, .menu-app, .plan-pop, .uso-tip, #nota-tip, .panel, .mapa { box-shadow: inset 0 0.5px 0 var(--luz), var(--elev-3); }
+.consola { box-shadow: var(--elev-1); }
+.consola:hover:not(.foco) { box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.06), var(--elev-2); }
+.nodo { box-shadow: var(--elev-1); }
+
+/* Motion: hover and press feel the same everywhere; menus and popovers grow from where they open; reduced motion turns it all off. */
+@keyframes surgir { from { opacity: 0; transform: translateY(4px) scale(0.985); } to { opacity: 1; transform: none; } }
+.flotante, .menu-app, .agregar-app { animation: surgir var(--t-media) var(--ease); transform-origin: top center; }
+.riel button, .dock-ico, .boton, .b-icono, .n-btn, .zoom button, .segmentado button { transition: color var(--t-rapida) var(--ease), background-color var(--t-rapida) var(--ease), box-shadow var(--t-rapida) var(--ease), opacity var(--t-rapida) var(--ease), transform var(--t-rapida) var(--ease); }
+.consola, .nodo { transition: box-shadow var(--t-media) var(--ease), border-color var(--t-media) var(--ease), opacity var(--t-media) var(--ease); }
+.dock-ico:hover .dock-cara { transform: translateY(-2px); }
+.dock-cara { transition: transform var(--t-media) var(--resorte), opacity var(--t-rapida), filter var(--t-rapida); }
+#mundo .consola > :not(.cab) { transition: opacity var(--t-media) var(--ease); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.001s !important; transition-duration: 0.001s !important; } .dock-ico:hover .dock-cara { transform: none; } }
+
+/* Rails: same height on both sides (set from app.js), content centred, icons a touch calmer. */
+.riel { justify-content: center; }
+.riel button > svg { opacity: 0.92; }
+.riel button:hover > svg { opacity: 1; }
+
+/* Dock: centred, and its last button is a + to add apps. */
+.dock-mas { color: var(--tx-3); }
+.dock-mas .dock-cara { width: 34px; height: 34px; border-radius: 10px; border: 1px dashed var(--borde-3); }
+.dock-mas:hover { color: var(--tx); }
+.dock-mas:hover .dock-cara { border-style: solid; background: var(--hover); transform: none; }
+
+/* "Add an app" popover. */
+.agregar-app { width: 320px; padding: 0; overflow: hidden; display: flex; flex-direction: column; max-height: min(520px, calc(100vh - 40px)); }
+.aa-cab { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px 8px; }
+.aa-cab b { font: 600 14px/1.25 var(--sans); }
+.aa-cab small { color: var(--tx-3); font-size: 12px; }
+.aa-cuerpo { display: flex; flex-direction: column; min-height: 0; }
+.aa-buscar, .aa-campo { height: 32px; margin: 0 10px; padding: 0 10px; border-radius: var(--r-2); background: var(--elevado); border: 1px solid var(--borde-2); color: var(--tx); font-size: 13px; outline: none; transition: border-color var(--t-rapida), box-shadow var(--t-rapida); }
+.aa-buscar:focus, .aa-campo:focus { border-color: color-mix(in srgb, var(--acento) 60%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 14%, transparent); }
+.aa-lista { flex: 1; min-height: 120px; max-height: 320px; overflow-y: auto; padding: 6px; scrollbar-width: thin; }
+.aa-fila { width: 100%; display: flex; align-items: center; gap: 10px; padding: 5px 8px; border-radius: var(--r-2); color: var(--tx); text-align: left; }
+.aa-fila.sel { background: var(--hover-2); }
+.aa-cara { flex: none; width: 26px; height: 26px; display: grid; place-items: center; }
+.aa-img { width: 26px; height: 26px; object-fit: contain; }
+.aa-img[hidden], .aa-mono[hidden] { display: none; }
+.aa-mono { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; font: 600 10.5px/1 var(--sans); color: var(--tx-2); background: var(--elevado-2); border: 1px solid var(--borde-2); }
+.aa-nom { font-size: 13px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aa-vacio { padding: 16px; color: var(--tx-3); font-size: 12px; text-align: center; }
+.aa-pie { display: flex; gap: 6px; padding: 8px 10px 10px; border-top: 1px solid var(--borde); }
+.aa-pie .boton { flex: 1; justify-content: center; }
+.aa-form { display: flex; flex-direction: column; gap: 10px; padding: 4px 0 12px; }
+.aa-form label { display: flex; flex-direction: column; gap: 5px; }
+.aa-form label > span { margin: 0 10px; font: 500 12px/1 var(--sans); color: var(--tx-2); }
+.aa-ayuda { margin: 0 10px; color: var(--tx-3); font-size: 12px; line-height: 1.4; }
+.aa-acc { display: flex; justify-content: flex-end; gap: 6px; margin: 2px 10px 0; }
+
+/* Notes, the Windows Sticky Notes way (dark): a colored band on top, a softly tinted body, light text. The + opens another note beside it. */
+.nodo.nota { --papel: #F4D35E; background: color-mix(in srgb, var(--papel) 9%, #1E1E20); color: var(--tx); border: 0; border-radius: 10px; overflow: hidden; box-shadow: var(--elev-2); }
+.nodo.nota .n-cab { height: 30px; padding: 0 4px; background: color-mix(in srgb, var(--papel) 78%, #1E1E20); border-radius: 0; }
+.nodo.nota .n-btn { color: rgba(20, 16, 10, 0.62); opacity: 0; }
+.nodo.nota:hover .n-btn, .nodo.nota.sel .n-btn, .nodo.nota .n-btn:focus-visible { opacity: 1; }
+.nodo.nota .n-btn:hover { color: #141009; background: rgba(0, 0, 0, 0.12); }
+.nodo.nota .n-punto { width: 12px; height: 12px; border: 1.5px solid rgba(20, 16, 10, 0.35); }
+.nodo.nota .n-punto.on { box-shadow: 0 0 0 1.5px rgba(20, 16, 10, 0.8); }
+.nodo.nota .n-cuerpo { padding: 10px 14px 14px; font-size: 14px; line-height: 1.5; }
+.nodo.nota .n-vacia { color: var(--tx-3); font-style: normal; opacity: 1; }
+.nodo.nota .n-edit { margin: 0; width: 100%; border: 0; border-radius: 0; padding: 10px 14px; background: transparent; color: var(--tx); font-size: 14px; line-height: 1.5; box-shadow: none; }
+.nodo.nota .md-wiki { color: color-mix(in srgb, var(--papel) 80%, white); }
+.nodo.nota .md code, .nodo.nota .md pre { background: rgba(255, 255, 255, 0.06); }
+.nodo.nota .asa::after { border-color: var(--tx-4); }
+.nodo.nota.sel { outline: 1.5px solid color-mix(in srgb, var(--papel) 70%, transparent); outline-offset: 2px; }
+
+/* Widgets: one quiet card style; numbers big and tabular; red only for "high" and the running timer. */
+.nodo.widget { background: var(--panel); border: 1px solid var(--borde-2); border-radius: 14px; box-shadow: inset 0 0.5px 0 var(--luz), var(--elev-1); color: var(--tx); overflow: hidden; }
+.nodo.widget.sel { outline: 1.5px solid var(--acento); outline-offset: 2px; }
+.wg-cuerpo { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 14px 16px; cursor: grab; }
+.nodo.widget.moviendo .wg-cuerpo { cursor: grabbing; }
+.wg-x { position: absolute; top: 6px; right: 6px; z-index: 2; opacity: 0; }
+.nodo.widget:hover .wg-x, .nodo.widget.sel .wg-x, .wg-x:focus-visible { opacity: 1; }
+.wg-etq { font: 500 11px/1 var(--sans); color: var(--tx-3); }
+.wg-hora-fila { display: flex; align-items: baseline; gap: 6px; }
+.wg-hora { font: 600 44px/1 var(--sans); letter-spacing: -0.03em; }
+.wg-seg { font: 500 16px/1 var(--sans); color: var(--tx-3); }
+.wg-fecha { font-size: 13px; color: var(--tx-2); text-transform: capitalize; }
+.wg-medidor { display: flex; flex-direction: column; gap: 5px; }
+.wg-medidor[hidden] { display: none; }
+.wg-med-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.wg-val { font: 500 12px/1 var(--sans); color: var(--tx-2); }
+.wg-barra { height: 5px; border-radius: 3px; background: var(--elevado-2); overflow: hidden; }
+.wg-barra.fina { height: 3px; }
+.wg-lleno { display: block; height: 100%; width: 100%; transform-origin: left; transform: scaleX(0); background: var(--tx-2); border-radius: inherit; transition: transform 0.6s var(--ease); }
+.wg-medidor.alto .wg-lleno { background: var(--acento); }
+.wg-red-fila { display: flex; gap: 20px; }
+.wg-red-fila > div { display: flex; flex-direction: column; gap: 6px; }
+.wg-vel { font: 600 18px/1 var(--sans); letter-spacing: -0.01em; }
+.wg-grafico { width: 100%; height: 46px; overflow: visible; }
+.wg-grafico polyline { fill: none; stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+.wg-l-baja { stroke: var(--tx-2); } .wg-l-sube { stroke: var(--tx-4); }
+.wg-timer { font: 600 40px/1 var(--sans); letter-spacing: -0.03em; }
+.nodo.widget.corriendo .wg-timer { color: var(--tx); }
+.nodo.widget.corriendo .wg-barra .wg-lleno { background: var(--acento); transition: transform 1s linear; }
+.wg-timer-acc { display: flex; align-items: center; gap: 6px; }
+.wg-timer-acc .hueco { flex: 1; }
+.wg-presets button { padding: 0 7px; }
+.wg-play { gap: 4px; }
+.nodo.widget.sonando-fin { animation: latido 0.9s ease-in-out 4; }
+.wg-mes { font: 600 14px/1.2 var(--sans); text-transform: capitalize; }
+.wg-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+.wg-dn { font: 500 11px/22px var(--sans); color: var(--tx-4); text-transform: uppercase; }
+.wg-d { font: 500 12px/26px var(--sans); color: var(--tx-2); border-radius: 7px; }
+.wg-d.hoy { color: var(--sobre-acento); background: var(--acento-solido); font-weight: 600; }
+/* the + of the dock is not an app (tests and code that walk .dock-ico skip it) but looks like one */
+.dock-mas { position: relative; flex: none; width: 48px; padding: 4px 0 2px; border: 0; border-radius: var(--r-3); background: transparent; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+.dock-mas .dock-cara { display: grid; place-items: center; }
+.dock-mas:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+.dock-mas:active { transform: scale(0.96); }
+
+/* Legibility pass: secondary grays a step lighter (they sat under WCAG AA on the black). Black and red untouched. */
+:root { --tx-3: #8B8B92; --tx-4: #696970; }
+/* Notes: a calmer band (less mustard), color dots only on hover/selection, empty-state hint in a readable gray. */
+.nodo.nota .n-cab { background: color-mix(in srgb, var(--papel) 62%, #1E1E20); }
+.nodo.nota .n-puntos { opacity: 0; transition: opacity var(--t-rapida) var(--ease); }
+.nodo.nota:hover .n-puntos { opacity: 1; }
+.nodo.nota .n-vacia { color: var(--tx-2); }
+.nodo.nota .n-edit::placeholder { color: var(--tx-3); }
+

@@ -1,0 +1,6 @@
+{"type":"user","cwd":"/home/ana/web","timestamp":"2026-12-03T11:59:00.000Z","message":{"role":"user","content":"hi"}}
+{"type":"assistant","cwd":"/home/ana/web","requestId":"r1","timestamp":"2026-12-03T12:00:00.000Z","message":{"id":"m1","model":"claude-opus-4-5","usage":{"input_tokens":100,"output_tokens":50,"cache_read_input_tokens":1000,"cache_creation_input_tokens":200}}}
+{"type":"assistant","cwd":"/home/ana/web","requestId":"r1","timestamp":"2026-12-03T12:00:01.000Z","message":{"id":"m1","model":"claude-opus-4-5","usage":{"input_tokens":100,"output_tokens":50,"cache_read_input_tokens":1000,"cache_creation_input_tokens":200}}}
+{"type":"assistant","cwd":"/home/ana/web","requestId":"r2","timestamp":"2026-12-04T12:00:00.000Z","message":{"id":"m2","model":"claude-sonnet-4-5","usage":{"input_tokens":10,"output_tokens":20,"cache_creation_input_tokens":5}}}
+{"type":"assistant","cwd":"/home/ana/web","requestId":"r3","timestamp":"2026-12-04T12:01:00.000Z","message":{"id":"m9","model":"<synthetic>","usage":{"input_tokens":0,"output_tokens":0}}}
+this line is not json but mentions "usage"

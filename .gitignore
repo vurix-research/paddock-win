@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.cache-builder/
+prueba/*.png
+*.log
+__pycache__/
+bin/kdotool
+bin/kdotool.LICENSE

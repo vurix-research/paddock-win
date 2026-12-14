@@ -1,0 +1,79 @@
+/* ==========================================================================================================
+   Design layer: dark glass like a native Mac app, one tidy type rhythm, crisp icons,
+   a plain green dot, Windows-like sticky notes, × on dock icons, and an optional light theme (html.claro).
+   Black and red stay the identity: red only for what matters (primary action, focus, "working").
+   ========================================================================================================== */
+:root {
+  --vidrio-v5: linear-gradient(180deg, rgba(46, 46, 50, 0.62), rgba(26, 26, 29, 0.66));
+  --vidrio-v5-fuerte: linear-gradient(180deg, rgba(40, 40, 44, 0.86), rgba(24, 24, 27, 0.9));
+  --filo: rgba(255, 255, 255, 0.085);            /* hairline edge of glass */
+  --brillo: inset 0 0.5px 0 rgba(255, 255, 255, 0.12), inset 0 -0.5px 0 rgba(0, 0, 0, 0.35);
+  --desenfoque-v5: blur(30px) saturate(180%);
+}
+/* Glass: rails, zoom, dock, order bar, title-bar pills, menus, panels. Off when the system asks for less transparency. */
+@media not (prefers-reduced-transparency: reduce) {
+  .riel, .zoom, .dock-apps, .orden-pildora, .pildora, .banner-retomar, .sel-barra, .barra-lapiz {
+    background: var(--vidrio-v5); -webkit-backdrop-filter: var(--desenfoque-v5); backdrop-filter: var(--desenfoque-v5);
+    border: 1px solid var(--filo); box-shadow: var(--brillo), var(--elev-2);
+  }
+  .flotante, .menciones, .menu-app, .agregar-app, .plan-pop, .uso-tip, #nota-tip, .panel, .mapa {
+    background: var(--vidrio-v5-fuerte); -webkit-backdrop-filter: var(--desenfoque-v5); backdrop-filter: var(--desenfoque-v5);
+    border: 1px solid var(--filo); box-shadow: var(--brillo), var(--elev-3);
+  }
+}
+.orden-pildora:focus-within { border-color: color-mix(in srgb, var(--acento) 55%, transparent); box-shadow: var(--brillo), 0 0 0 3px color-mix(in srgb, var(--acento) 13%, transparent), var(--elev-2); }
+
+/* Type rhythm: 11 / 12 / 13 / 14 px, weights 400 · 500 · 600 only, labels never wider than their box, numbers tabular. */
+body { font-kerning: normal; }
+.riel-nom { font: 500 10.5px/1.1 var(--sans); letter-spacing: 0.005em; }
+.riel button { gap: 5px; }
+.pildora, .boton, .segmentado button { font-weight: 500; letter-spacing: -0.003em; }
+.panel > header b, .mapa > header b, .dialogo b, .mapa-grupo-t span { font-weight: 600; letter-spacing: -0.01em; }
+small, .ayuda, .sh-ayuda, .mapa-l2, .mapa-l3 { line-height: 1.45; }
+.wg-dato-v, .wg-val, #activas b { font-variant-numeric: tabular-nums; }
+
+/* "Active": a plain green dot, no glow, no ring. */
+#activas .punto, #activas.hay .punto { width: 7px; height: 7px; box-shadow: none; animation: none; filter: none; }
+
+/* App icons: crisp, same optical size, a soft contact shadow instead of halos. */
+.dock-img, .app-ico-grande, .aa-fila img, .menu-ico-app img { image-rendering: auto; object-fit: contain; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.35)); }
+.dock-mono { background: linear-gradient(180deg, #2E2E32, #222225); border: 1px solid var(--filo); box-shadow: var(--brillo); font: 600 13px/1 var(--sans); letter-spacing: 0.01em; }
+.menu-ico-app { width: 16px; height: 16px; flex: none; display: inline-grid; place-items: center; }
+.menu-ico-app img { width: 16px; height: 16px; }
+
+/* Dock: a small × on the top corner of your own icons, on hover (the right-click menu still has "Remove"). */
+.dock-quitar { position: absolute; top: -4px; left: -4px; z-index: 2; width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center;
+  color: var(--tx); background: #3A3A3E; border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  opacity: 0; transform: scale(0.7); transition: opacity var(--t-rapida) var(--ease), transform var(--t-rapida) var(--ease), background-color var(--t-rapida); pointer-events: none; cursor: pointer; }
+.dock-quitar[hidden] { display: none; }
+.dock-ico:hover .dock-quitar, .dock-ico:focus-visible .dock-quitar { opacity: 1; transform: none; pointer-events: auto; }
+.dock-quitar:hover { background: var(--acento-solido); border-color: transparent; color: var(--sobre-acento); }
+.dock-apps { padding-top: 8px; }
+.aviso-accion { margin-left: 10px; padding: 2px 8px; border-radius: 6px; font: 600 12px/1.4 var(--sans); color: var(--tx); background: var(--hover-2); }
+.aviso-accion:hover { background: var(--acento-solido); color: var(--sobre-acento); }
+
+/* System widget: the two extra facts under the meters. */
+.wg-datos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--borde); }
+.wg-dato { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.wg-dato-v { font: 500 12px/1.2 var(--sans); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wg-medidor.caliente .wg-val { color: var(--ambar); }
+
+/* Sticky notes like Windows: a colored top bar (+ · … ×), the text right under it, a format bar while typing. */
+.nodo.nota { display: flex; flex-direction: column; border-radius: 10px; background: color-mix(in srgb, var(--papel) 10%, #1C1C1E); box-shadow: var(--brillo), var(--elev-2); }
+.nodo.nota .n-cab { height: 32px; flex: none; padding: 0 4px; gap: 2px; background: color-mix(in srgb, var(--papel) 70%, #1C1C1E); cursor: grab; }
+.nodo.nota .n-btn { width: 26px; height: 26px; border-radius: 6px; color: rgba(16, 13, 8, 0.7); opacity: 0.0; }
+.nodo.nota:hover .n-btn, .nodo.nota.sel .n-btn, .nodo.nota.escribiendo .n-btn, .nodo.nota .n-btn:focus-visible { opacity: 1; }
+.nodo.nota .n-btn:hover { background: rgba(0, 0, 0, 0.14); color: #100D08; }
+.nodo.nota .n-colores { display: flex; gap: 8px; padding: 10px 12px; background: color-mix(in srgb, var(--papel) 22%, #1C1C1E); border-bottom: 1px solid var(--borde); opacity: 1; }
+.nodo.nota .n-colores[hidden] { display: none; }
+.nodo.nota .n-colores .n-punto { width: 22px; height: 22px; border-radius: 50%; background: var(--c); border: 0; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25); }
+.nodo.nota .n-colores .n-punto.on { box-shadow: 0 0 0 2px #1C1C1E, 0 0 0 3.5px var(--tx); }
+.nodo.nota .n-cuerpo { flex: 1; padding: 12px 16px 14px; font: 400 14px/1.55 var(--sans); color: var(--tx); cursor: text; }
+.nodo.nota .n-vacia { color: var(--tx-3); }
+.nodo.nota .n-edit { flex: 1; width: 100%; min-height: 0; margin: 0; padding: 12px 16px 14px; border: 0; border-radius: 0; background: transparent; color: var(--tx); font: 400 14px/1.55 var(--sans); resize: none; outline: none; box-shadow: none; }
+.nodo.nota .n-formato { flex: none; display: flex; gap: 2px; padding: 4px 6px; border-top: 1px solid var(--borde); background: rgba(0, 0, 0, 0.18); }
+.nodo.nota .n-formato[hidden] { display: none; }
+.nodo.nota .n-formato .n-btn { opacity: 1; color: var(--tx-2); }
+.nodo.nota .n-formato .n-btn:hover { color: var(--tx); background: var(--hover-2); }
+.nodo.nota.sel { outline: 1.5px solid color-mix(in srgb, var(--papel) 65%, transparent); outline-offset: 2px; }
+

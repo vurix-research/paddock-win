@@ -1,0 +1,110 @@
+/* ---------- plan meter, context bar, usage panel, profiles, git ---------- */
+.plan-grupo { display: flex; align-items: center; gap: 6px; }
+.plan-grupo[hidden] { display: none; }
+.pildora.plan { gap: 8px; padding: 0 12px 0 10px; cursor: default; font-size: 12px; font-variant-numeric: tabular-nums; }
+.plan-barra { flex: none; width: 34px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.09); overflow: hidden; }
+.plan-barra i { display: block; height: 100%; border-radius: 2px; background: var(--verde); transition: width 0.3s var(--ease); }
+.pildora.plan.ambar { color: var(--ambar); border-color: color-mix(in srgb, var(--ambar) 50%, transparent); background: color-mix(in srgb, var(--ambar) 9%, var(--panel)); }
+.pildora.plan.ambar .plan-barra i { background: var(--ambar); }
+.pildora.plan.rojo { color: #fff; border-color: transparent; background: var(--rojo-fuerte); }
+.pildora.plan.rojo .plan-barra { background: rgba(255, 255, 255, 0.28); }
+.pildora.plan.rojo .plan-barra i { background: #fff; }
+.plan-perfil { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+.plan-pop { position: fixed; z-index: 60; min-width: 190px; padding: 9px 12px 10px; border-radius: 12px; background: var(--panel); border: 1px solid var(--borde-2); box-shadow: var(--sombra); pointer-events: none; }
+.plan-pop-t { font: 600 11px/1 var(--sans); color: var(--tx-3); padding-bottom: 7px; }
+.plan-pop-fila { display: flex; align-items: baseline; gap: 10px; padding: 2px 0; font-size: 12px; }
+.plan-pop-fila span { width: 40px; color: var(--tx-2); }
+.plan-pop-fila b { width: 38px; font-variant-numeric: tabular-nums; }
+.plan-pop-fila b.sin { color: var(--tx-4); font-weight: 500; }
+.plan-pop-fila small { color: var(--tx-3); font-size: 11px; }
+.plan-pop-fila.ambar b { color: var(--ambar); } .plan-pop-fila.rojo b { color: var(--rojo-fuerte); }
+
+.cab { position: relative; }
+.ctx-barra { position: absolute; left: 0; bottom: -1px; height: 2px; width: var(--w, 0%); max-width: 100%; border-radius: 0 2px 2px 0; background: color-mix(in srgb, var(--tx-3) 80%, transparent); transition: width 0.3s var(--ease); pointer-events: auto; }
+.ctx-barra[hidden] { display: none; }
+.ctx-barra[data-nivel=ambar] { background: var(--ambar); } .ctx-barra[data-nivel=rojo] { background: var(--rojo-fuerte); }
+
+.perfil-cab { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 16px; padding: 0 7px 0 6px; border-radius: 8px; font: 600 9.5px/16px var(--sans); color: var(--tx-2); background: color-mix(in srgb, var(--c) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); max-width: 96px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.perfil-cab[hidden] { display: none; }
+.perfil-cab i { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
+.fila .perfil-fila { display: flex; align-items: center; gap: 6px; }
+.fila .perfil-fila i { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
+.fila.con-perfil { padding-left: 18px; }
+.perfil-ajuste .perfil-cab { flex: none; width: 82px; max-width: 82px; height: 20px; font-size: 11px; line-height: 20px; border-radius: 8px; }
+.ayuda.vacio { display: block; padding: 4px 6px 8px; }
+.form-agente select { height: 28px; padding: 0 8px; border-radius: 8px; background: var(--fondo); border: 1px solid var(--borde-2); color: var(--tx); outline: none; }
+.form-agente select:focus { border-color: var(--acento); }
+
+.repo-chip { flex: none; display: inline-flex; align-items: center; height: 16px; padding: 0 7px; border-radius: 8px; font: 600 11px/16px var(--sans); color: #7FDCE6; background: rgba(76, 195, 208, 0.14); border: 1px solid rgba(76, 195, 208, 0.45); white-space: nowrap; }
+.repo-chip[hidden] { display: none; }
+.git-chip { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 18px; padding: 0 7px 0 6px; border-radius: 8px; border: 1px solid var(--borde-2); color: var(--tx-2); font: 600 11px/1 var(--mono); max-width: 190px; transition: border-color 0.15s, color 0.15s; }
+.git-chip[hidden] { display: none; }
+.git-chip:hover { color: var(--tx); border-color: var(--borde-3); }
+.git-chip > svg { flex: none; }
+.git-rama { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.git-mas { color: var(--verde); } .git-menos { color: #FF7B72; } .git-n { color: var(--ambar); }
+.git-panel { width: 360px; max-height: calc(100vh - 80px); overflow-y: auto; padding: 8px 10px 10px; user-select: none; }
+.git-cab { display: flex; align-items: center; gap: 7px; padding: 2px 2px 4px; }
+.git-cab b { font: 600 13px/1 var(--mono); }
+.git-cab small { color: var(--tx-3); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 130px; }
+.git-cab .hueco { flex: 1; }
+.git-cab > svg { color: var(--tx-3); flex: none; }
+.git-panel .titulo-sec { padding: 8px 2px 5px; }
+.git-archivos, .git-commits { display: flex; flex-direction: column; gap: 1px; }
+.git-archivo { display: flex; align-items: baseline; gap: 8px; padding: 2px 2px; font: 500 12px/1.4 var(--mono); color: var(--tx-2); }
+.git-archivo i { flex: none; width: 12px; text-align: center; font-style: normal; font-weight: 600; color: var(--ambar); }
+.git-archivo.added i, .git-archivo.untracked i { color: var(--verde); } .git-archivo.deleted i, .git-archivo.conflict i { color: #FF7B72; }
+.git-archivo span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left; }
+.git-resto { color: var(--tx-3); font-size: 11px; padding: 2px; }
+.git-commit-fila { display: flex; align-items: baseline; gap: 8px; padding: 2px; font-size: 12px; }
+.git-commit-fila code { flex: none; font: 500 11px/1 var(--mono); color: var(--acento-texto); }
+.git-commit-fila span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.git-commit-fila small { flex: none; color: var(--tx-3); font-size: 11px; }
+.git-acciones { display: flex; gap: 6px; margin-top: 12px; }
+.git-acciones .boton { flex: 1; justify-content: center; }
+.git-acciones .boton:disabled { opacity: 0.5; }
+.git-commit { display: flex; gap: 6px; margin-top: 10px; }
+.git-commit[hidden] { display: none; }
+.git-commit .boton { flex: none; white-space: nowrap; }
+.git-msj { flex: 1; min-width: 0; height: 26px; padding: 0 9px; border-radius: 8px; background: var(--fondo); border: 1px solid var(--borde-2); outline: none; font-size: 12px; user-select: text; }
+.git-msj:focus { border-color: var(--acento); }
+.git-salida { margin: 10px 0 0; padding: 8px 10px; max-height: 150px; overflow: auto; border-radius: 8px; background: var(--fondo); border: 1px solid var(--borde); font: 11px/1.45 var(--mono); color: var(--tx-2); white-space: pre-wrap; word-break: break-word; user-select: text; }
+.git-salida.mal { color: #FF9C94; border-color: color-mix(in srgb, var(--rojo-fuerte) 45%, transparent); }
+.git-salida.trabajando { color: var(--tx-3); font-style: italic; }
+
+body.uso-abierto #b-uso { color: var(--acento-icono); background: var(--acento-suave); }
+.uso-cuerpo { padding: 4px 14px 16px; }
+.uso-mes { padding: 10px 2px 4px; }
+.uso-usd { font: 600 12px/1 var(--mono); color: var(--tx-2); margin-left: 8px; font-variant-numeric: tabular-nums; }
+.uso-mes small { font: 600 11px/1 var(--sans); color: var(--tx-3); }
+.uso-mes-n { display: flex; align-items: baseline; gap: 7px; padding-top: 6px; }
+.uso-mes-n b { font: 600 28px/1 var(--sans); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.uso-mes-n span { color: var(--tx-3); font-size: 12px; }
+.uso-controles { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 0 2px; flex-wrap: wrap; }
+.segmentado { display: inline-flex; padding: 2px; border-radius: 8px; background: var(--fondo); border: 1px solid var(--borde); }
+.segmentado button { height: 22px; padding: 0 9px; border-radius: 6px; font-size: 11px; font-weight: 500; color: var(--tx-3); }
+.segmentado button:hover { color: var(--tx); }
+.segmentado button.on { color: var(--tx); background: var(--elevado); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4); }
+.uso-titulo { padding: 14px 2px 6px; font: 600 11px/1 var(--sans); color: var(--tx-3); }
+.uso-svg { display: block; overflow: visible; }
+.uso-grilla { stroke: rgba(255, 255, 255, 0.06); stroke-width: 1; }
+.uso-eje { fill: var(--tx-3); font: 500 9px var(--sans); font-variant-numeric: tabular-nums; }
+.uso-zona { fill: transparent; }
+.uso-barra:hover .uso-zona { fill: rgba(255, 255, 255, 0.045); }
+.uso-leyenda { display: flex; flex-wrap: wrap; gap: 5px 12px; padding: 8px 2px 0; font-size: 11px; color: var(--tx-2); }
+.uso-leyenda span { display: inline-flex; align-items: center; gap: 5px; max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.uso-leyenda i, .uso-tip-fila i { flex: none; width: 7px; height: 7px; border-radius: 2px; }
+.uso-carpetas { display: flex; flex-direction: column; gap: 6px; }
+.uso-carpeta { display: flex; align-items: center; gap: 10px; font-size: 12px; }
+.uso-carpeta-n { flex: none; width: 110px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--tx-2); }
+.uso-carpeta-barra { flex: 1; height: 4px; border-radius: 2px; background: var(--hover); overflow: hidden; }
+.uso-carpeta-barra i { display: block; height: 100%; border-radius: 2px; background: var(--acento); opacity: 0.85; }
+.uso-carpeta b { flex: none; width: 46px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.uso-tip { position: fixed; z-index: 70; min-width: 170px; max-width: 280px; padding: 8px 10px 9px; border-radius: 8px; background: var(--elevado); border: 1px solid var(--borde-3); box-shadow: var(--sombra); pointer-events: none; font-size: 12px; }
+.uso-tip-t { display: flex; justify-content: space-between; gap: 14px; padding-bottom: 5px; color: var(--tx-2); }
+.uso-tip-t b { color: var(--tx); font-variant-numeric: tabular-nums; }
+.uso-tip-fila { display: flex; align-items: center; gap: 7px; padding: 1px 0; }
+.uso-tip-fila span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tx-2); }
+.uso-tip-fila b { font-variant-numeric: tabular-nums; }
+.uso-tip-det { display: block; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--borde); color: var(--tx-3); font-size: 11px; line-height: 1.5; }
+

@@ -1,0 +1,86 @@
+/* ---------------------------------------------- light theme ---------------------------------------------- */
+html.claro {
+  --fondo: #F2F2F4; --panel: #FFFFFF; --panel-2: #F7F7F8; --elevado: #FFFFFF; --elevado-2: #F0F0F2;
+  --borde: rgba(0, 0, 0, 0.07); --borde-2: rgba(0, 0, 0, 0.1); --borde-3: rgba(0, 0, 0, 0.16);
+  --hover: rgba(0, 0, 0, 0.045); --hover-2: rgba(0, 0, 0, 0.075); --luz: rgba(255, 255, 255, 0.9);
+  --tx: #1C1C1E; --tx-2: #4F4F56; --tx-3: #6E6E76; --tx-4: #A0A0A7;
+  --vidrio: rgba(255, 255, 255, 0.72); --vidrio-fuerte: rgba(255, 255, 255, 0.9);
+  --vidrio-v5: linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(246, 246, 248, 0.72));
+  --vidrio-v5-fuerte: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(248, 248, 250, 0.92));
+  --filo: rgba(0, 0, 0, 0.08); --brillo: inset 0 0.5px 0 rgba(255, 255, 255, 0.9);
+  --elev-1: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.06);
+  --elev-2: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.06), 0 12px 30px rgba(0, 0, 0, 0.1);
+  --elev-3: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 4px 12px rgba(0, 0, 0, 0.08), 0 22px 50px rgba(0, 0, 0, 0.16);
+  --sombra: var(--elev-3); --sombra-chica: var(--elev-2);
+}
+html.claro body { background: var(--fondo); color: var(--tx); }
+/* Terminals keep their dark skin inside the light board: the dark variables come back inside each console. */
+html.claro .consola { --panel: #161617; --panel-2: #1B1B1D; --elevado: #222224; --elevado-2: #2A2A2D; --borde: rgba(255, 255, 255, 0.06); --borde-2: rgba(255, 255, 255, 0.095); --borde-3: rgba(255, 255, 255, 0.16);
+  --hover: rgba(255, 255, 255, 0.06); --hover-2: rgba(255, 255, 255, 0.1); --tx: #ECECEE; --tx-2: #A4A4AA; --tx-3: #8B8B92; --tx-4: #696970; color: var(--tx); }
+html.claro .dock-mono { background: linear-gradient(180deg, #FFFFFF, #EDEDF0); color: var(--tx); }
+html.claro .dock-quitar { background: #FFFFFF; color: var(--tx); border-color: rgba(0, 0, 0, 0.12); }
+html.claro .riel button.activo { color: var(--tx); background: rgba(0, 0, 0, 0.07); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08); }
+html.claro .nodo.nota { background: color-mix(in srgb, var(--papel) 22%, #FFFFFF); }
+html.claro .nodo.nota .n-cab { background: color-mix(in srgb, var(--papel) 75%, #FFFFFF); }
+html.claro .nodo.nota .n-colores { background: color-mix(in srgb, var(--papel) 35%, #FFFFFF); }
+html.claro .nodo.nota .n-colores .n-punto.on { box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 3.5px var(--tx); }
+html.claro .nodo.nota .n-formato { background: rgba(255, 255, 255, 0.5); }
+html.claro .dock-img, html.claro .app-ico-grande, html.claro .menu-ico-app img { filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.18)); }
+/* light theme: the cloud is drawn as red ink instead of light — invert it (black backdrop becomes white, neutral for multiply) and turn the hue back to red. */
+html.claro #nube { opacity: 1; mix-blend-mode: multiply; filter: invert(1) hue-rotate(168deg) contrast(1.2) saturate(2); }
+/* Polish after a design review: readable secondary text, neutral note paper, quiet resize grip, badges cut out of the icon. */
+:root { --tx-3: #94949B; --tx-4: #707077; }
+html.claro { --tx-3: #6E6E76; --tx-4: #A0A0A7; --acento-icono: var(--acento-texto); }
+.nodo.nota { background: color-mix(in srgb, var(--papel) 5%, #1D1D1F); }
+.nodo.nota .n-cab { background: color-mix(in srgb, var(--papel) 82%, #1D1D1F); }
+.nodo.nota .n-cab .n-btn { display: grid; place-items: center; }
+.nodo.nota .asa { opacity: 0; transition: opacity var(--t-rapida) var(--ease); }
+.nodo.nota:hover .asa, .nodo.nota.sel .asa { opacity: 1; }
+.dock-n, .dock-ins { box-shadow: 0 0 0 2px #1A1A1D; }
+html.claro .dock-n, html.claro .dock-ins { box-shadow: 0 0 0 2px #F7F7F8; }
+.dock-fila { margin-bottom: 1px; }
+/* second review pass: graphite note paper (no brown cast), readable format bar, light-theme cables and segments, room at the panel end */
+.nodo.nota { background: #1E1E20; }
+.nodo.nota .n-cab { background: color-mix(in srgb, var(--papel) 74%, #1E1E20); }
+.nodo.nota.sel { outline-color: color-mix(in srgb, var(--papel) 45%, transparent); }
+.nodo.nota .n-formato { background: rgba(255, 255, 255, 0.03); }
+.nodo.nota .n-formato .n-btn { color: var(--tx); opacity: 0.78; }
+.nodo.nota .n-formato .n-btn:hover { opacity: 1; }
+.nodo.nota .n-edit::selection { background: color-mix(in srgb, var(--papel) 40%, transparent); }
+.panel-cuerpo { padding-bottom: 28px; }
+html.claro .nodo.nota { background: color-mix(in srgb, var(--papel) 16%, #FFFFFF); }
+html.claro .cable { stroke: rgba(0, 0, 0, 0.22); }
+html.claro .cable.listo { stroke: color-mix(in srgb, var(--verde) 60%, transparent); }
+html.claro .segmentado { background: rgba(0, 0, 0, 0.05); }
+html.claro .segmentado button { color: var(--tx-2); }
+html.claro .segmentado button.on { color: var(--tx); background: #FFFFFF; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.1); }
+html.claro .aj-campo, html.claro .aa-campo, html.claro .aa-buscar { padding-right: 10px; text-overflow: ellipsis; }
+/* light theme, readability pass (Playwright contrast check): small hint text and the colored group titles of the mission map get
+   darker shades on white; the accent and the dots keep their colors */
+html.claro .orden-arroba, html.claro .mapa-grupo-t em { color: var(--tx-3); }
+html.claro .mapa-grupo[data-grupo=necesita] .mapa-grupo-t { color: color-mix(in srgb, var(--ambar) 55%, #000); }
+html.claro .mapa-grupo[data-grupo=trabajando] .mapa-grupo-t { color: color-mix(in srgb, var(--acento) 70%, #000); }
+html.claro .mapa-grupo[data-grupo=listo] .mapa-grupo-t { color: color-mix(in srgb, var(--verde) 55%, #000); }
+/* Rich-text note editor (nota-rica.js): the same look as the reading view, task boxes drawn with ::before so they can be clicked. */
+.nodo.nota .n-nota-edit { position: relative; overflow: auto; cursor: text; user-select: text; white-space: pre-wrap; overflow-wrap: anywhere; }
+.nodo.nota .n-nota-edit.vacio::before { content: attr(data-placeholder); position: absolute; left: 16px; top: 12px; color: var(--tx-3); pointer-events: none; }
+.nodo.nota .n-nota-edit li.md-tarea { display: block; position: relative; margin-left: -1.3em; padding-left: 20px; }
+.nodo.nota .n-nota-edit li.md-tarea::before { content: ''; position: absolute; left: 0; top: 0.3em; width: 13px; height: 13px; box-sizing: border-box; border-radius: 4px; border: 1.5px solid currentColor; opacity: 0.7; cursor: pointer; }
+.nodo.nota .n-nota-edit li.md-tarea.hecha::before { content: '✓'; font: 700 9px/10px var(--sans); text-align: center; }
+.nodo.nota .n-nota-edit p:empty::after { content: '\200b'; }
+html.claro .mem-ruta { color: var(--tx-3); }
+/* list levels (two spaces of indent per level in the markdown; Tab / Shift+Tab in a note) */
+.md li.md-n1 { --n: 1; } .md li.md-n2 { --n: 2; } .md li.md-n3 { --n: 3; }
+.md li[class*='md-n'] { margin-left: calc(var(--n) * 1.2em); }
+.md li.md-tarea[class*='md-n'] { margin-left: calc(var(--n) * 1.2em - 1.2em); }
+.nodo.nota .n-nota-edit li.md-tarea[class*='md-n'] { margin-left: calc(var(--n) * 1.2em - 1.3em); }
+
+/* "New group" picker: count stepper */
+.selector .fila-cantidad { display: flex; align-items: center; gap: 8px; padding: 6px 10px 8px; }
+.selector .fila-cantidad .txt { flex: 1; color: var(--tx-2); font-size: 12px; }
+.selector .fila-cantidad .cant-n { min-width: 20px; text-align: center; font-variant-numeric: tabular-nums; }
+.selector .fila-cantidad .boton { min-width: 26px; justify-content: center; }
+
+/* Bottom-right corner: zoom, without a capsule */
+.zoom { background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-GMiVuNstHEM/UujWgHyRsMXFX4TwrZ7vAGvYCmNVADA='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title></title>
+<script type="importmap">
+{ "imports": { "three": "../node_modules/three/build/three.module.js", "three/examples/jsm/": "../node_modules/three/examples/jsm/", "@xterm/xterm": "../node_modules/@xterm/xterm/lib/xterm.mjs", "@xterm/addon-fit": "../node_modules/@xterm/addon-fit/lib/addon-fit.mjs", "@xterm/addon-webgl": "../node_modules/@xterm/addon-webgl/lib/addon-webgl.mjs" } }
+</script>
+<link rel="stylesheet" href="../node_modules/@xterm/xterm/css/xterm.css">
+<link rel="stylesheet" href="css/01-base.css">
+<link rel="stylesheet" href="css/02-tablero.css">
+<link rel="stylesheet" href="css/03-consolas.css">
+<link rel="stylesheet" href="css/04-barra.css">
+<link rel="stylesheet" href="css/05-dialogos.css">
+<link rel="stylesheet" href="css/06-espacios.css">
+<link rel="stylesheet" href="css/07-orquestadores.css">
+<link rel="stylesheet" href="css/08-paneles.css">
+<link rel="stylesheet" href="css/09-notas.css">
+<link rel="stylesheet" href="css/10-dictado.css">
+<link rel="stylesheet" href="css/11-externas.css">
+<link rel="stylesheet" href="css/12-capa-materiales.css">
+<link rel="stylesheet" href="css/13-musica-y-pulido.css">
+<link rel="stylesheet" href="css/14-capa-rieles-dock.css">
+<link rel="stylesheet" href="css/15-capa-elevacion.css">
+<link rel="stylesheet" href="css/16-capa-cristal.css">
+<link rel="stylesheet" href="css/17-tema-claro.css">
+<link rel="stylesheet" href="css/18-widgets.css">
+<link rel="stylesheet" href="css/19-bienvenida-ajustes.css">
+<link rel="stylesheet" href="css/20-capa-v6.css">
+<link rel="stylesheet" href="css/21-capa-ajustes-voz.css">
+<link rel="stylesheet" href="css/22-vista-pausa-paleta.css">
+<link rel="stylesheet" href="css/23-cables.css">
+<link rel="stylesheet" href="css/24-diff-paralelo.css">
+<link rel="stylesheet" href="css/25-kanban-reparto.css">
+<link rel="stylesheet" href="rendimiento.css">
+<link rel="stylesheet" href="css/27-puertos.css">
+<link rel="stylesheet" href="css/26-ausencia.css">
+<link rel="stylesheet" href="css/28-checkpoints-ci.css">
+<link rel="stylesheet" href="css/29-version.css">
+<!-- The asymmetric layout (identidad.css) is off for now. To try it again, remove these comment markers
+<link rel="stylesheet" href="identidad.css">
+-->
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<main id="tablero" data-s-aria="barra.tablero">
+  <canvas id="nube" aria-hidden="true"></canvas>
+  <div id="mundo">
+    <svg id="cables" aria-hidden="true"></svg>
+  </div>
+</main>
+
+<header class="barra">
+  <div class="izq">
+    <span class="marca-app" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 9l3 3-3 3M13 15h3"/></svg></span>
+    <div class="pildora bandeja" role="group" data-s-aria="barra.carpetaEspacio">
+      <button class="seg" id="proyecto" data-s-title="barra.carpetaEspacio"><span data-icono="carpeta" data-tam="16"></span><span id="proyecto-nombre"></span><span class="seg-flecha" data-icono="abajo" data-tam="12"></span></button>
+      <i class="sep" aria-hidden="true"></i>
+      <button id="b-memoria" data-s-title="memoria.boton" data-s-aria="memoria.boton" data-icono="cerebro" data-tam="18"></button>
+      <i class="sep" aria-hidden="true"></i>
+      <button id="b-ajustes" data-s-title="barra.ajustes" data-s-aria="barra.ajustes" data-icono="ajustes" data-tam="18"></button>
+    </div>
+    <div class="pildora espacios" id="espacios"></div>
+  </div>
+  <div class="der">
+    <div class="plan-grupo" id="plan" hidden></div>
+    <div class="pildora bandeja" role="group" data-s-aria="riel.verAria">
+    <button id="b-rendimiento" data-s-title="riel.rendimientoTitulo" data-s-aria="riel.rendimientoTitulo" data-icono="rendimiento" data-tam="18"></button>
+    <i class="sep" aria-hidden="true"></i>
+      <button id="b-uso" data-s-title="uso.boton" data-s-aria="uso.boton" data-icono="barras" data-tam="18"></button>
+      <i class="sep" aria-hidden="true"></i>
+      <button class="seg" id="activas" data-s-title="mapa.boton" data-s-aria="mapa.titulo"><i class="punto"></i><b id="activas-n">0</b><span id="activas-txt"></span></button>
+      <i class="sep" aria-hidden="true"></i>
+      <button class="seg freno" id="b-pausa" hidden data-s-title="pausa.pausarTitulo" data-s-aria="pausa.pausar"><span class="freno-ic" data-icono="pausa" data-tam="14"></span><span id="b-pausa-txt" data-s="pausa.pausar"></span></button>
+    </div>
+    <span class="pildora nueva-version" id="nueva-version" hidden><button class="nv-ir" id="nv-ir" type="button"><i class="punto" aria-hidden="true"></i><span id="nv-txt"></span></button><button class="nv-x" id="nv-x" type="button" data-icono="cerrar" data-tam="12"></button></span>
+    <button class="pildora necesitan" id="necesitan" hidden data-s-title="barra.necesitanTitulo"><i class="punto"></i><b id="necesitan-n">0</b><span id="necesitan-txt"></span></button>
+    <div class="controles" id="controles">
+      <button id="v-min" data-s-title="barra.minimizar" data-s-aria="barra.minimizar" data-icono="minimizar" data-tam="14"></button>
+      <button id="v-max" data-s-title="barra.maximizar" data-s-aria="barra.maximizar" data-icono="maximizar" data-tam="14"></button>
+      <button id="v-cerrar" class="cerrar" data-s-title="barra.cerrar" data-s-aria="barra.cerrar" data-icono="cerrar" data-tam="14"></button>
+    </div>
+  </div>
+</header>
+
+<div class="banner-retomar" id="banner-retomar" hidden><span id="retomar-txt"></span><button class="boton prim chico" id="retomar-todas" data-s="barra.retomarTodas"></button></div>
+
+<nav class="riel" data-s-aria="riel.agregarAria">
+  <button id="b-terminal" data-abre-selector data-s-title="barra.nuevaConsola" data-s-aria="barra.nuevaConsola" data-icono="nuevaConsola" data-tam="18"><b class="riel-badge" id="b-terminal-n" hidden></b><span class="riel-nom" data-s="riel.terminal"></span></button>
+  <button id="b-nueva" data-abre-selector data-s-title="barra.nuevoAgente" data-s-aria="barra.nuevoAgente" data-icono="chispa" data-tam="18"><span class="riel-nom" data-s="riel.agente"></span></button>
+  <button id="b-grupo" data-abre-selector data-s-title="grupo.titulo" data-s-aria="grupo.titulo" data-icono="equipo" data-tam="18"><span class="riel-nom" data-s="riel.grupo"></span></button>
+  <hr>
+  <button id="b-nota" data-s-title="nodos.nota" data-s-aria="nodos.nota" data-icono="nota" data-tam="18"><span class="riel-nom" data-s="riel.nota"></span></button>
+  <button id="b-vista" data-s-title="riel.vistaSub" data-s-aria="riel.vista" data-icono="globo" data-tam="18"><span class="riel-nom" data-s="riel.vista"></span></button>
+  <button id="b-lapiz" data-s-title="nodos.lapiz" data-s-aria="nodos.lapiz" data-icono="lapiz" data-tam="18"><span class="riel-nom" data-s="riel.dibujar"></span></button>
+  <hr>
+  <button id="b-presets" data-abre-presets data-s-title="presets.boton" data-s-aria="presets.boton" data-icono="presets" data-tam="18"><span class="riel-nom" data-s="riel.ordenar"></span></button>
+  <button id="b-pincel" data-s-title="interfaz.boton" data-s-aria="interfaz.boton" data-icono="pincel" data-tam="18"><span class="riel-nom" data-s="interfaz.riel"></span></button>
+  <button id="b-ayuda" data-s-title="barra.atajos" data-s-aria="barra.atajos" data-icono="pregunta" data-tam="18"><span class="riel-nom" data-s="barra.atajosNombre"></span></button>
+</nav>
+
+<div class="zoom" role="group" data-s-aria="barra.zoom">
+  <button id="z-menos" data-s-title="barra.alejar" data-s-aria="barra.alejar" data-icono="menos" data-tam="14"></button>
+  <button id="z-pct" data-s-title="barra.encuadrar">100%</button>
+  <button id="z-mas" data-s-title="barra.acercar" data-s-aria="barra.acercar" data-icono="mas" data-tam="14"></button>
+</div>
+
+<p class="pista" id="pista"></p>
+
+<div id="nota-tip" hidden></div>
+</body>
+</html>

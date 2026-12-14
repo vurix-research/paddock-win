@@ -1,0 +1,50 @@
+/* ---------- top bar ---------- */
+.barra { position: fixed; left: 0; right: 0; top: 0; height: 52px; z-index: 30; display: flex; align-items: center; justify-content: space-between; padding: 0 12px 0 14px; -webkit-app-region: drag; pointer-events: none; }
+.barra > * { pointer-events: auto; }
+body[data-plataforma=darwin] .barra { padding-left: 84px; }
+.barra .izq, .barra .der { display: flex; align-items: center; gap: 8px; }
+.barra button, .barra .pildora { -webkit-app-region: no-drag; }
+.marca-app { width: 30px; height: 30px; display: grid; place-items: center; color: var(--acento-icono); margin-right: 2px; }
+.pildora { height: 30px; display: flex; align-items: center; gap: 7px; padding: 0 11px; border-radius: 15px; background: color-mix(in srgb, var(--panel) 88%, transparent); border: 1px solid var(--borde-2);
+  box-shadow: var(--sombra-chica); backdrop-filter: blur(12px); font-weight: 500; color: var(--tx); white-space: nowrap; }
+.pildora > svg { color: var(--tx-2); }
+#proyecto { max-width: 240px; }
+#proyecto-nombre { overflow: hidden; text-overflow: ellipsis; }
+.espacios { padding: 0 3px; gap: 2px; }
+.pestana { height: 24px; display: flex; align-items: center; gap: 6px; padding: 0 9px; border-radius: 12px; font-weight: 600; }
+.pestana.activa { color: var(--tx); background: color-mix(in srgb, var(--acento) 13%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acento) 55%, transparent); }
+.contador { min-width: 16px; height: 15px; padding: 0 4px; border-radius: 8px; display: inline-grid; place-items: center; font: 600 9.5px/1 var(--sans); color: var(--acento-texto); background: color-mix(in srgb, var(--acento) 18%, transparent); }
+.b-icono { width: 24px; height: 24px; display: inline-grid; place-items: center; border-radius: 12px; color: var(--tx-2); transition: color 0.15s, background 0.15s; }
+.b-icono:hover { color: var(--tx); background: var(--hover); }
+.b-icono.activo { color: var(--acento-icono); background: var(--acento-suave); }
+#activas { gap: 6px; font-weight: 500; color: var(--tx-2); }
+#activas b { color: var(--tx); font-weight: 600; }
+#activas .punto { width: 6px; height: 6px; border-radius: 50%; background: var(--tx-4); }
+#activas.hay .punto { background: var(--verde); box-shadow: none; }
+.controles { display: flex; gap: 2px; margin-left: 6px; }
+.controles button { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; color: var(--tx-3); transition: color 0.15s, background 0.15s; }
+.controles button:hover { color: var(--tx); background: var(--hover); }
+.controles .cerrar:hover { color: var(--sobre-acento); background: var(--acento-solido); }
+
+/* ---------- tool rail ---------- */
+.riel { position: fixed; left: 14px; top: 50%; transform: translateY(-50%); z-index: 30; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 5px;
+  border-radius: 20px; background: color-mix(in srgb, var(--panel) 90%, transparent); border: 1px solid var(--borde-2); box-shadow: var(--sombra-chica); backdrop-filter: blur(12px); }
+.riel button { width: 32px; height: 32px; border-radius: 16px; display: grid; place-items: center; color: var(--tx-2); transition: color 0.15s, background 0.15s; }
+.riel button:hover { color: var(--tx); background: var(--hover); }
+.riel button.activo { color: var(--sobre-acento); background: var(--acento-solido); box-shadow: 0 2px 8px color-mix(in srgb, var(--acento) 35%, transparent); }
+.riel button.activo:hover { background: var(--acento-solido-hover); }
+.riel hr { width: 16px; border: 0; border-top: 1px solid var(--borde-2); margin: 2px 0; }
+
+/* ---------- zoom ---------- */
+.zoom { position: fixed; right: 14px; bottom: 14px; z-index: 30; height: 32px; display: flex; align-items: center; gap: 2px; padding: 0 4px; border-radius: 16px;
+  background: color-mix(in srgb, var(--panel) 90%, transparent); border: 1px solid var(--borde-2); box-shadow: var(--sombra-chica); backdrop-filter: blur(12px); }
+.zoom button { height: 24px; min-width: 24px; display: grid; place-items: center; border-radius: 12px; color: var(--tx-2); transition: color 0.15s, background 0.15s; }
+.zoom button:hover { color: var(--tx); background: var(--hover); }
+#z-pct { min-width: 46px; font-weight: 600; font-size: 12px; color: var(--tx); font-variant-numeric: tabular-nums; }
+
+/* hint on the empty board (not a button: text only) */
+.pista { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 20; display: flex; align-items: center; gap: 5px; color: var(--tx-3); font-size: 12px; pointer-events: none; transition: opacity 0.2s var(--ease); white-space: nowrap; }
+.pista .sep { color: var(--tx-3); margin: 0 5px; }
+.pista kbd + kbd { margin-left: -2px; }
+body.con-consolas .pista { opacity: 0; }
+

@@ -1,0 +1,62 @@
+/* Paddock · window styles. Dark theme: it stays on all day, so contrast is calm and the accent is rare.
+   The accent is one variable (--acento), also set from Settings. Type: Mona Sans (UI) + JetBrains Mono (terminals), both bundled (OFL). */
+@font-face { font-family: "Paddock Sans"; src: url("../fuentes/mona-sans-latin-wght.woff2") format("woff2-variations"), url("../fuentes/mona-sans-latin-wght.woff2") format("woff2"); font-weight: 200 900; font-display: block; }
+@font-face { font-family: "Paddock Mono"; src: url("../fuentes/jetbrains-mono-latin-wght.woff2") format("woff2-variations"), url("../fuentes/jetbrains-mono-latin-wght.woff2") format("woff2"); font-weight: 100 800; font-display: block; }
+
+:root {
+  --acento: #E5484D;
+  --acento-hover: color-mix(in srgb, var(--acento) 82%, white);
+  /* behind text: set from the accent by acento-core.js (a darker fill or dark text when white would not read) */
+  --acento-solido: var(--acento); --sobre-acento: #fff;
+  --acento-solido-hover: color-mix(in srgb, var(--acento-solido) 90%, var(--sobre-acento));
+  --acento-suave: color-mix(in srgb, var(--acento) 14%, transparent);
+  --acento-texto: var(--acento-hover);   /* accent as text, set per theme by acento-core.js */
+  --acento-icono: var(--acento);
+  /* graphite neutrals with a hair of warmth (never pure black or white) */
+  --fondo: #0C0C0D;
+  --consola: #101011;
+  --panel: #161617;
+  --panel-2: #1B1B1D;
+  --cabeza: #141415;
+  --elevado: #222224;
+  --elevado-2: #2A2A2D;
+  --borde: rgba(255, 255, 255, 0.06);
+  --borde-2: rgba(255, 255, 255, 0.095);
+  --borde-3: rgba(255, 255, 255, 0.16);
+  --luz: var(--hover);          /* the 0.5px light line on the top edge of raised surfaces */
+  --hover: rgba(255, 255, 255, 0.06);
+  --hover-2: rgba(255, 255, 255, 0.1);
+  --tx: #ECECEE;
+  --tx-2: #A4A4AA;
+  --tx-3: #7D7D84;
+  --tx-4: #58585E;
+  --tx-vivo: #E4E4E7;                         /* text inside a live view (same as the terminal foreground) */
+  --verde: #4CC38A;
+  --ambar: #F5A524;
+  --rojo-fuerte: #FF5A55;
+  --radio: 12px;
+  --radio-chico: 8px;
+  /* glass for the floating chrome (bar pills, rails, zoom, dock, order bar) */
+  --vidrio: rgba(28, 28, 30, 0.66);
+  --vidrio-fuerte: rgba(24, 24, 26, 0.86);
+  --desenfoque: blur(24px) saturate(165%);
+  --sombra: 0 0 0 0.5px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.24), 0 10px 28px rgba(0, 0, 0, 0.32), 0 28px 72px rgba(0, 0, 0, 0.24);
+  --sombra-chica: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.26);
+  --sans: "Paddock Sans", system-ui, sans-serif;
+  --mono: "Paddock Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);   /* ease-out (expo-like): quick start, soft landing, no bounce */
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body { background: var(--fondo); color: var(--tx); font: 400 13px/1.4 var(--sans); letter-spacing: -0.003em; font-feature-settings: "kern" 1; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; user-select: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: default; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible { outline: 1.5px solid var(--acento); outline-offset: 1px; }
+.panel textarea:focus-visible, .memoria textarea:focus-visible { outline-offset: 0; }
+.fila:focus-visible { outline: none; background: var(--hover-2); box-shadow: inset 0 0 0 1px var(--borde-3); }
+input { font: inherit; color: var(--tx); }
+[hidden] { display: none !important; }
+svg { flex: none; display: block; }
+kbd { font: 500 11px/16px var(--mono); color: var(--tx-3); border: 1px solid var(--borde-2); border-radius: 4px; padding: 0 4px; min-width: 16px; text-align: center; display: inline-block; }
+body:not(.listo) * { transition: none !important; }
+

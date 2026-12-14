@@ -1,0 +1,64 @@
+/* ================= Now playing (MPRIS) ================= */
+.nodo.sonando { flex-direction: row; align-items: stretch; gap: 14px; padding: 12px; background: var(--panel); border: 1px solid var(--borde-2); box-shadow: var(--sombra), inset 0 0.5px 0 var(--luz); cursor: grab; overflow: hidden; }
+.nodo.sonando.moviendo { cursor: grabbing; }
+.sn-arte { flex: none; aspect-ratio: 1; height: 100%; max-height: 120px; }
+.sn-tapa { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 8px; background: var(--elevado); box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 4px 14px rgba(0, 0, 0, 0.35); }
+.sn-tapa.vacia { display: grid; place-items: center; color: var(--tx-4); background: linear-gradient(160deg, var(--elevado-2), var(--elevado)); }
+.sn-tapa[hidden] { display: none; }
+.sn-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+.sn-textos { flex: none; display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-right: 18px; }
+.sn-titulo { font-size: 13px; font-weight: 600; letter-spacing: -0.01em; color: var(--tx); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sn-artista { font-size: 12px; color: var(--tx-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sn-app { font-size: 11px; color: var(--tx-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nodo.sonando.vacia .sn-artista { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; color: var(--tx-3); }
+.sn-pista { flex: none; height: 3px; border-radius: 2px; background: var(--hover-2); overflow: hidden; }
+.sn-pista[hidden] { display: none; }
+.sn-lleno { display: block; height: 100%; background: var(--tx-2); transform-origin: left; transform: scaleX(0); transition: transform 1s linear; }
+.nodo.sonando.sonando-ya .sn-lleno { background: var(--tx); }
+.sn-pie { flex: none; display: flex; align-items: center; gap: 6px; }
+.sn-t { flex: 1; min-width: 0; font: 500 11px/1 var(--sans); color: var(--tx-3); font-variant-numeric: tabular-nums; }
+.sn-t:last-child { text-align: right; }
+.sn-ctrl { flex: none; display: inline-flex; align-items: center; gap: 2px; }
+.sn-btn { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; color: var(--tx-2); transition: background 0.12s, color 0.12s, transform 0.1s; }
+.sn-btn:hover:not(:disabled) { color: var(--tx); background: var(--hover); }
+.sn-btn:active:not(:disabled) { transform: scale(0.92); }
+.sn-btn:disabled { opacity: 0.35; cursor: default; }
+.sn-btn.sn-play { width: 34px; height: 34px; color: var(--fondo); background: var(--tx); }
+.sn-btn.sn-play:hover:not(:disabled) { color: var(--fondo); background: #fff; }
+.sn-btn:focus-visible { outline: 1.5px solid var(--acento); outline-offset: 1px; }
+.sn-x { position: absolute; top: 6px; right: 6px; }
+@media (prefers-reduced-motion: reduce) { .sn-lleno { transition: none; } }
+
+/* ================= New card outside the view ================= */
+.aviso-nuevas { position: fixed; left: 0; top: 0; z-index: 36; height: 34px; max-width: 280px; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 8px; border-radius: 17px;
+  color: var(--tx); font: 500 13px/1 var(--sans); background: var(--vidrio-fuerte); -webkit-backdrop-filter: var(--desenfoque); backdrop-filter: var(--desenfoque);
+  border: 0.5px solid var(--borde-3); box-shadow: var(--sombra); transition: transform 0.24s var(--ease), background 0.12s; cursor: pointer; }
+.aviso-nuevas[hidden] { display: none; }
+.aviso-nuevas:hover { background: var(--elevado-2); }
+.aviso-nuevas:focus-visible { outline: 1.5px solid var(--acento); outline-offset: 2px; }
+.aviso-nuevas.entra { animation: an-entra 0.26s var(--ease); }
+.an-flecha { flex: none; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: var(--acento-solido); color: var(--sobre-acento); transition: transform 0.24s var(--ease); }
+.an-txt { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.an-n { flex: none; font: 600 11px/1 var(--sans); font-style: normal; color: var(--tx-3); font-variant-numeric: tabular-nums; }
+@keyframes an-entra { from { opacity: 0; scale: 0.92; } to { opacity: 1; scale: 1; } }
+@media (prefers-reduced-motion: reduce) { .aviso-nuevas, .an-flecha { transition: none; } .aviso-nuevas.entra { animation: none; } }
+
+/* ================= Polish round ================= */
+/* 1. Settings: a text field goes under its label and help text (the help no longer wraps in a 120 px column) */
+.aj-fila:has(> .aj-ctl > .aj-campo) { flex-direction: column; align-items: stretch; gap: 8px; }
+.aj-fila:has(> .aj-ctl > .aj-campo) .aj-campo { width: 100%; }
+.aj-et small { text-wrap: pretty; }
+/* 2. New-console picker: a bit wider, switch descriptions may take two lines, and the forward pill hides while a popover is open */
+.flotante.selector { width: 320px; }
+.orq-opcion .txt small { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.35; }
+body:has(.flotante:not(.menu-reenvio)) .reenviar-flotante, body:has(.velo-dialogo) .reenviar-flotante { display: none; }
+/* 3. Shell, pending and app cards: one centered group (tile, title, folder, hint) with readable contrast */
+.consola.externa.sin-vista .ext-vivo { align-items: center; justify-content: center; text-align: center; gap: 6px; }
+.consola.externa.sin-vista .sh-titulo, .consola.externa.sin-vista .sh-carpeta { max-width: 100%; }
+.sh-ico { flex: none; width: 48px; height: 48px; margin-bottom: 6px; display: grid; place-items: center; border-radius: 13px; color: var(--tx-2); background: var(--elevado); border: 1px solid var(--borde-2); box-shadow: inset 0 0.5px 0 var(--luz); }
+.consola.externa[data-tipo="pendiente"] .sh-ico { color: var(--ambar); }
+.sh-ayuda { color: var(--tx-3); font-size: 12px; line-height: 1.4; max-width: 34ch; text-wrap: pretty; }
+.consola.externa[data-tipo="app"] .ext-vivo { justify-content: center; }
+.app-ico-grande, .app-mono-grande { margin: 0 0 6px; }
+.consola.externa[data-tipo="app"].con-mini .ext-vivo { justify-content: stretch; }
+

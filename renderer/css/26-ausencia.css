@@ -1,0 +1,19 @@
+/* "While you were away" floating card (ausencia.js). Not modal; bottom right, above the order bar. */
+.ausencia { position: fixed; right: 16px; bottom: 96px; z-index: 60; width: 320px; max-width: calc(100vw - 32px); display: flex; flex-direction: column; gap: 6px; padding: 10px 10px 8px;
+  background: var(--panel, #1d1b19); color: var(--texto, inherit); border: 1px solid var(--borde, rgba(255,255,255,.14)); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.35);
+  animation: au-entra .18s ease-out; }
+.ausencia.saliendo { opacity: 0; transform: translateY(6px); transition: opacity .15s, transform .15s; }
+.ausencia > header { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.ausencia > header .hueco { flex: 1; }
+.au-lista { display: flex; flex-direction: column; gap: 2px; max-height: 40vh; overflow: auto; }
+.au-fila { display: flex; align-items: center; gap: 8px; width: 100%; padding: 5px 6px; border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
+.au-fila:hover, .au-fila:focus-visible { background: rgba(255,255,255,.07); }
+.au-fila b { flex: none; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.au-txt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .8; }
+.au-fila.necesita .au-txt { color: var(--necesita, #e0a23a); opacity: 1; }
+.au-fila.error .au-txt, .au-fila.atasco .au-txt { color: var(--error, #e5675a); opacity: 1; }
+.au-fila.termino .au-txt { color: var(--listo, #6fbf73); opacity: 1; }
+@keyframes au-entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ausencia { animation: none; } .ausencia.saliendo { transition: none; } }
+/* Resume button on an ended outside card */
+.b-cab.b-retomar { width: auto; padding: 0 8px; gap: 4px; display: inline-flex; align-items: center; font-size: 11px; }

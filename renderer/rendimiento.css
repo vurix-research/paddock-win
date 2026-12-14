@@ -1,0 +1,19 @@
+/* Performance panel: extra styles on top of .mapa (monochrome, calm) */
+.rendimiento .rend-sistema { padding: 6px 14px 8px; font-size: 11px; color: var(--tx-2); font-variant-numeric: tabular-nums; }
+.rendimiento .rend-lista { display: flex; flex-direction: column; gap: 2px; padding: 4px 6px; }
+.rendimiento .rend-fila { display: grid; grid-template-columns: 1fr auto 56px 64px; column-gap: 8px; align-items: baseline; padding: 6px 8px 7px; border: 0; background: none; color: var(--tx); text-align: left; border-radius: 6px; cursor: pointer; font: inherit; }
+.rendimiento .rend-fila:hover { background: var(--hover); }
+.rendimiento .rend-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rendimiento .rend-tipo, .rendimiento .rend-cpu { color: var(--tx-2); font-size: 11px; }
+.rendimiento .rend-cpu, .rendimiento .rend-ram { text-align: right; font-variant-numeric: tabular-nums; }
+.rendimiento .rend-ram { font-weight: 500; }
+.rendimiento .rend-barra { grid-column: 1 / -1; height: 3px; margin-top: 5px; background: var(--hover-2); border-radius: 2px; overflow: hidden; }
+.rendimiento .rend-barra i { display: block; height: 100%; border-radius: 2px; background: color-mix(in srgb, var(--tx) 42%, transparent); transition: width .3s ease; }
+
+/* Glass off (integrated or slow GPU): backdrop-filter is the costliest effect of the chrome, so it has a single switch.
+   Settings › Appearance › Glass effect sets html.sin-vidrio; the system's "reduce transparency" does the same.
+   Every glass surface in the css/ folder reads these variables: no blur, and a solid surface instead of the tint. */
+html.sin-vidrio { --blur-cromo: none; --blur-menu: none; --mat-cromo: var(--mat-solido); --mat-menu: var(--mat-solido); --mat-panel: var(--mat-solido); }
+@media (prefers-reduced-transparency: reduce) {
+  :root, html.claro { --blur-cromo: none; --blur-menu: none; --mat-cromo: var(--mat-solido); --mat-menu: var(--mat-solido); --mat-panel: var(--mat-solido); }
+}
