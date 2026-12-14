@@ -228,7 +228,7 @@
           ]
         }
       ],
-      "icon": "build/icons/256x256.png",
+      "icon": "build/icon.ico",
       "executableName": "Paddock-Terminal-Dashboard",
       "artifactName": "paddock-terminal-dashboard-${version}-win-${arch}.${ext}",
       "files": [

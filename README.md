@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/img/paddock-logo.svg" width="296" height="64" alt="Paddock"></p>
+
 # Paddock
 
 A desktop board for Windows that shows all your terminal AI agents (Claude Code, Codex, Gemini and others) on one screen.

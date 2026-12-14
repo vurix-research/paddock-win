@@ -1,7 +1,7 @@
 // First-start welcome: four short steps (vault · agents · make it yours · first console). Skippable; shown once (ajustes.json › bienvenida).
 // "Make it yours" previews the screen live behind the veil and picks starter widgets; Done can start the guided tour.
 import { h, corta, recortar } from './dom.js';
-import { icono, fichaAgente } from './iconos.js';
+import { icono, fichaAgente, marcaPaddock } from './iconos.js';
 import { S } from './strings.js';
 
 export const WIDGETS_INICIO = ['agentes', 'foco', 'reloj', 'temporizador', 'git'];
@@ -60,7 +60,7 @@ export function crearBienvenida({ estado, home, notas, elegirBoveda, abrirSelect
     const info = S.bienvenida.pasos[paso];
     const ultimo = paso === total - 1;
     const tarjeta = h('div', { class: 'dialogo bienvenida', role: 'dialog', 'aria-modal': 'true', 'aria-label': S.bienvenida.aria },
-      h('div', { class: 'bv-cab' }, h('span', { class: 'bv-marca', 'aria-hidden': 'true' }, icono('nuevaConsola', 16)), h('b', {}, S.bienvenida.titulo),
+      h('div', { class: 'bv-cab' }, h('span', { class: 'bv-marca', 'aria-hidden': 'true' }, marcaPaddock(14)), h('b', {}, S.bienvenida.titulo),
         h('span', { class: 'hueco' }), h('button', { class: 'boton fantasma chico', id: 'bv-saltar', on: { click: () => terminar({ saltada: true }) } }, S.bienvenida.saltar)),
       h('div', { class: 'bv-puntos', role: 'img', 'aria-label': S.bienvenida.paso(paso + 1, total) }, S.bienvenida.pasos.map((_, i) => h('i', { class: i === paso ? 'on' : i < paso ? 'hecho' : '' }))),
       h('h2', {}, info.titulo), h('p', {}, info.texto),

@@ -26,7 +26,7 @@
 .dialogo.bienvenida { width: 460px; padding: 18px 20px 16px; }
 .bv-cab { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
 .bv-cab b { margin: 0; font-size: 14px; }
-.bv-marca { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; color: var(--acento-icono); background: var(--acento-suave); }
+.bv-marca { width: 26px; height: 26px; border-radius: 6px; display: grid; place-items: center; background: #0B0B0C; }   /* the app icon: red mark on black */
 .bv-puntos { display: flex; gap: 6px; margin-bottom: 14px; }
 .bv-puntos i { height: 3px; flex: 1; border-radius: 2px; background: var(--borde-2); transition: background 0.2s var(--ease); }
 .bv-puntos i.on { background: var(--acento); } .bv-puntos i.hecho { background: color-mix(in srgb, var(--acento) 45%, transparent); }

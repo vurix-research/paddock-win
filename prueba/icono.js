@@ -1,4 +1,4 @@
-// Builds the app icons from build/icon.svg, rendered by Electron without a screen.
+// Builds the app icons from build/icon.svg (the approved logo: paddock-icon_red-on-black.svg from the brand kit; never redraw it), rendered by Electron without a screen.
 // Outputs: build/icon.png (1024 px, source for .icns / .ico) and build/icons/<N>x<N>.png for Linux.
 // Usage: node prueba/icono.js
 const path = require('path');
@@ -14,7 +14,7 @@ const RAIZ = path.join(__dirname, '..');
 const TAMANOS = [16, 24, 32, 48, 64, 128, 256, 512, 1024];
 app.whenReady().then(async () => {
   const win = new BrowserWindow({ width: 1024, height: 1024, show: true, frame: false, transparent: true, useContentSize: true });
-  const svg = fs.readFileSync(path.join(RAIZ, 'build', 'icon.svg'), 'utf8').replace('width="512" height="512"', 'width="1024" height="1024"');
+  const svg = fs.readFileSync(path.join(RAIZ, 'build', 'icon.svg'), 'utf8').replace(/width="\d+" height="\d+"/, 'width="1024" height="1024"');
   await win.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(`<html><body style="margin:0;background:transparent">${svg}</body></html>`));
   await new Promise((ok) => setTimeout(ok, 500));
   const img = await win.webContents.capturePage({ x: 0, y: 0, width: 1024, height: 1024 });

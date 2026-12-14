@@ -135,3 +135,14 @@ export function fichaAgente(ag, tam = 18) {
   else { f.textContent = ((ag && ag.nombre) || '?').trim().charAt(0).toUpperCase(); f.classList.add('letra'); }
   return f;
 }
+
+// The Paddock mark (approved logo "01 Prompt": the P drawn as the terminal prompt >_). Same path as the brand kit; never redraw it.
+export const MARCA_PADDOCK = 'M1.5 1h2.5v14h-2.5zM5.5 1h3.5l5 4.5l-5 4.5h-3.5l5 -4.5zM6.5 12.5h8v2.5h-8z';
+export function marcaPaddock(tam = 16) {
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 16 16'); svg.setAttribute('width', tam); svg.setAttribute('height', tam); svg.setAttribute('aria-hidden', 'true');
+  const p = document.createElementNS(NS, 'path');
+  p.setAttribute('fill', '#EE2B32'); p.setAttribute('fill-rule', 'evenodd'); p.setAttribute('d', MARCA_PADDOCK);
+  svg.append(p);
+  return svg;
+}

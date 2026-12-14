@@ -29,7 +29,7 @@
   box-shadow: inset 0 0.5px 0 var(--luz), var(--sombra-chica); }
 .pildora { height: 32px; border-radius: 16px; padding: 0 12px; gap: 8px; }
 .marca-app { width: 32px; height: 32px; color: var(--tx); }
-.marca-app svg { color: var(--acento-icono); }
+.marca-app svg { display: block; }   /* the Paddock mark keeps its own red, EE2B32 */
 .espacios { padding: 0 3px; }
 .pestana, .pestana:hover { height: 26px; border-radius: 13px; padding: 0 11px; }
 .pestana:hover { background: var(--hover); }
