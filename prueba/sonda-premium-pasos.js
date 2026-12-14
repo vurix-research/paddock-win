@@ -48,4 +48,37 @@ module.exports = async function pasos({ win, js, ok, foto, espera }) {
   ok(col.every((c) => c.bola && c.bola !== 'rgba(0, 0, 0, 0)') && new Set(col.map((c) => c.bola)).size === 4, 'the ball in the header is painted with it');
   ok(new Set(col.map((c) => c.borde)).size === 4, 'the edge of the card carries it');
   ok(hilos.length >= 4 && hilos.every((h) => h.ag) && new Set(hilos.map((h) => h.trazo)).size >= 4, `the thread of each card carries it (${hilos.length} threads)`);
+
+  console.log('M4 order bar as a palette:');
+  await js('__paddock.enfocarId(__paddock.estados()[0].id)'); await espera(200);
+  await js('__paddock.barraEnfocar()'); await espera(900);
+  const m4 = await js(`(() => { const p = document.querySelector('.orden-pildora'), l = document.querySelector('.menciones'), r = p.getBoundingClientRect(), lr = l.getBoundingClientRect(), chip = document.querySelector('.orden-chip');
+    return { alto: r.height, radio: getComputedStyle(p).borderRadius, modo: __paddock.barraModo(), oculta: l.hidden, grupos: [...l.querySelectorAll('.titulo-sec')].map((e) => e.textContent), agentes: l.querySelectorAll('.mencion:not(.accion-m)').length,
+      acciones: [...l.querySelectorAll('.accion-m')].map((e) => e.dataset.accion), teclas: l.querySelectorAll('.mencion kbd').length, pie: !!l.querySelector('.orden-pie kbd'), chip: chip && !chip.hidden ? chip.textContent : '', bola: !!(chip && chip.querySelector('.bola-ag')),
+      estados: [...l.querySelectorAll('.mencion .mencion-estado')].map((e) => e.textContent).filter(Boolean).length, bajoDe: lr.top >= r.bottom, enVentana: lr.bottom <= innerHeight && lr.left >= 0, lente: !!l.style.getPropertyValue('--lente'),
+      filaAlto: l.querySelector('.mencion').getBoundingClientRect().height, sel: (l.querySelector('.mencion.sel b') || {}).textContent, enviar: !!document.querySelector('.orden-enviar'), desborda: [...l.querySelectorAll('.mencion')].some((e) => e.scrollWidth > e.clientWidth + 1) }; })()`);
+  ok(m4.alto === 44 && m4.radio === '22px', `capsule 44 px high, radius 22 (${m4.alto}, ${m4.radio})`);
+  ok(m4.modo === 'paleta' && !m4.oculta && m4.grupos.join('/') === 'Agents/Actions', `panel open with groups ${m4.grupos.join(' / ')}`);
+  ok(m4.agentes >= 5 && m4.estados >= 4 && m4.teclas >= 5 && m4.filaAlto === 36, `${m4.agentes} target rows (4 agents, teams, all) with state and key, 36 px each`);
+  ok(m4.acciones.includes('pausa') && m4.acciones.some((a) => a.startsWith('relay')), `actions: ${m4.acciones.join(', ')}`);
+  ok(m4.pie && m4.enviar, 'footer with the keys, send button in the capsule');
+  ok(m4.chip && m4.bola && m4.chip === m4.sel, `target chip with the ball of the agent: ${m4.chip}`);
+  ok(m4.bajoDe && m4.enVentana && m4.lente && !m4.desborda, 'the panel opens under the capsule, inside the window, with its lens, no clipped rows');
+  await foto(win, 'sonda-3-ordenes.png');
+  const tecla = (keyCode, modifiers = []) => { win.webContents.sendInputEvent({ type: 'keyDown', keyCode, modifiers }); win.webContents.sendInputEvent({ type: 'keyUp', keyCode, modifiers }); };
+  tecla('Down'); await espera(250);
+  const b1 = await js('__paddock.barraDestino()');
+  tecla('Tab'); await espera(250);
+  const b2 = await js('__paddock.barraDestino()');
+  tecla('Tab'); await espera(250);
+  const b3 = await js('__paddock.barraDestino()');
+  ok(b1.length === 1 && b1[0] !== m4.chip, `arrow down picks the next agent (${m4.chip} → ${b1[0]})`);
+  ok(b2.length === 4 && b3.join() === b1.join(), `Tab switches between one agent and all (${b2.length} → ${b3.length})`);
+  await js(`__paddock.barraEscribir('echo SONDA-M4')`); await espera(200);
+  tecla('Enter'); await espera(900);
+  const lleg = await js(`(() => { const e = __paddock.estados(); const i = e.findIndex((c) => c.nombre === ${JSON.stringify('')} ); return e.map((c, k) => [c.nombre, __paddock.texto(k).includes('SONDA-M4')]); })()`);
+  ok(lleg.filter((x) => x[1]).length === 1 && lleg.find((x) => x[1])[0] === b1[0], `Enter sends the order only to the chosen agent (${lleg.filter((x) => x[1]).map((x) => x[0]).join(', ')})`);
+  tecla('Escape'); await espera(300);
+  ok(await js(`document.querySelector('.menciones').hidden`), 'Esc closes the panel');
+  tecla('Escape'); await espera(200);
 };

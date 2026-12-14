@@ -88,6 +88,12 @@ export const S = {
     equipoDe: (n) => plural(n, '1 console', `${n} consoles`), equipo: 'Team',
     respondida: (lista) => `Answer sent to ${lista}`, pistaRespuesta: 'It is asking you something — your text goes as the answer (1-9, y or n is sent as a single key)',
     sinPaddockRun: (n) => `${n}: this agent was not started with paddock-run`, externaOk: 'Outside agent: it takes orders through paddock-run',
+    // the bar as a palette: target chip, groups and footer
+    chipTitulo: 'Who the order goes to. Click to pick another agent', enviar: 'Send order', varios: (n) => `${n} agents`,
+    grupoAgentes: 'Agents', grupoAcciones: 'Actions',
+    pie: { elegir: 'choose', destino: 'one agent or all', mencionar: 'mention', cerrar: 'close' },
+    relay: (a, b) => `Relay: pass the context of ${a} to ${b}`, relayNueva: (a) => `Relay: ${a} to a new session`,
+    abrirPaleta: 'Command palette',
   },
 
   // ---- third parties: the ? boxes next to Groq, the local voice model and Notion (panel.js › ayudaTercero)

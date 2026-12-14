@@ -1,0 +1,51 @@
+/* Order bar as a palette (js/barra.js): a Liquid Glass capsule with the target chip, and under it a glass panel with
+   Agents (ball, name, project, state, key) and Actions, plus a footer with the keys. Heights on the grid: bar 44, rows 36, labels 24. */
+.barra-orden { width: min(560px, calc(100vw - 340px)); }
+.orden-pildora { height: var(--alto-barra); border-radius: var(--radio-vidrio); padding: 0 var(--e-2) 0 var(--e-3); gap: var(--e-2); }
+/* focus: the edge of light gets brighter; no ring, no colored border */
+.orden-pildora:focus-within { border-color: transparent; box-shadow: var(--lg-filo-foco), var(--lg-sombra); }
+.orden-pildora.grabando, .orden-pildora.transcribiendo { border-color: transparent; box-shadow: var(--lg-filo-foco), 0 0 0 1px color-mix(in srgb, var(--acento) 65%, transparent), var(--lg-sombra); }
+.orden-arroba { flex: none; width: 22px; text-align: center; }
+.orden-chip { flex: none; display: inline-flex; align-items: center; gap: 5px; max-width: 168px; height: 22px; padding: 0 var(--e-2); border-radius: 11px; background: var(--hover-2); color: var(--tx);
+  font: 500 var(--fs-12)/1 var(--sans); white-space: nowrap; transition: background-color 0.15s var(--ease); }
+.orden-chip:hover { background: color-mix(in srgb, var(--tx) 16%, transparent); }
+.orden-chip > span { overflow: hidden; text-overflow: ellipsis; }
+.orden-chip .bola-ag { width: 8px; height: 8px; }
+.orden-chip svg { color: var(--tx-2); }
+.orden-campo { font-size: var(--fs-13); letter-spacing: -0.003em; caret-color: var(--acento); }
+.orden-mic, .orden-enviar { flex: none; width: 28px; height: 28px; margin: 0; border-radius: 14px; display: grid; place-items: center; }
+.orden-mic { color: var(--tx-2); }
+.orden-enviar { color: var(--sobre-acento); background: var(--acento-solido); transition: background-color 0.15s var(--ease), transform 0.12s var(--ease); }
+.orden-enviar:hover { background: var(--acento-solido-hover); }
+.orden-enviar:active { transform: scale(0.94); }
+
+/* what opens under the capsule: one column (notice, reply hint, panel), so they never land on each other */
+.orden-bajo { position: absolute; left: 0; right: 0; top: calc(100% + var(--e-2)); display: flex; flex-direction: column; align-items: stretch; gap: var(--e-2); pointer-events: none; }
+.orden-bajo > * { position: static; transform: none; pointer-events: auto; }
+.orden-bajo > .aviso-barra { align-self: center; max-width: 100%; }
+.orden-bajo > .pista-respuesta { border-radius: 12px; }
+
+.menciones { padding: var(--e-2); border-radius: 24px; max-height: min(440px, calc(100vh - 190px)); overflow-y: auto; scrollbar-width: none; -webkit-backdrop-filter: blur(10px) saturate(1.7); backdrop-filter: blur(10px) saturate(1.7); }
+.menciones[style*="--lente"] { -webkit-backdrop-filter: var(--lente) blur(10px) saturate(1.7); backdrop-filter: var(--lente) blur(10px) saturate(1.7); }
+.menciones .titulo-sec { height: var(--alto-rotulo); padding: 0 10px; font: 600 var(--fs-11)/var(--alto-rotulo) var(--sans); color: var(--tx-2); }
+.mencion { height: 36px; min-height: 36px; padding: 0 10px; gap: var(--e-2); border-radius: var(--radio-fila); white-space: nowrap; }
+.mencion.sel, .mencion:hover { background: rgba(255, 255, 255, 0.07); }
+html.claro .mencion.sel, html.claro .mencion:hover { background: rgba(0, 0, 0, 0.06); }
+.mencion b { flex: none; font-weight: 600; font-size: var(--fs-13); max-width: 40%; overflow: hidden; text-overflow: ellipsis; }
+.mencion small { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-12); color: var(--tx-2); }
+.mencion .mencion-rol { color: var(--tx-3); }
+.mencion .hueco { flex: 1; min-width: var(--e-1); }
+.mencion > svg { flex: none; color: var(--tx-2); }
+.mencion .accion-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.mencion-estado { flex: none; gap: 5px; font: 500 var(--fs-12)/1 var(--sans); color: var(--tx-2); }
+.menciones .mencion[data-estado] .mencion-estado { color: var(--tx-2); }
+.menciones .mencion[data-estado=necesita] .mencion-estado { color: var(--acento-texto); }
+.menciones .mencion[data-estado=error] .mencion-estado, .menciones .mencion[data-estado=pausada] .mencion-estado { color: var(--rojo-fuerte); }
+.mencion[data-estado=trabajando] .bola-ag { animation: latido-bola 1.6s ease-in-out infinite; }
+.mencion-teclas { flex: none; display: flex; gap: var(--e-1); }
+.orden-pie { display: flex; align-items: center; gap: 6px; height: 30px; margin-top: 2px; padding: 0 10px; font: 500 var(--fs-11)/1 var(--sans); color: var(--tx-2); white-space: nowrap; overflow: hidden; }
+.orden-pie span { margin-right: var(--e-2); }
+.mencion-vacia { padding: var(--e-2) 10px; }
+/* opening: the spring of 31-liquid-glass.css; closing: 120 ms ease-out, no bounce (the panel fades where it is) */
+.orden-bajo > .menciones[hidden] { display: block !important; position: absolute; left: 0; right: 0; visibility: hidden; opacity: 0; pointer-events: none; animation: none; transition: opacity var(--t-cerrar) ease-out, visibility 0s var(--t-cerrar); }
+@media (prefers-reduced-motion: reduce) { .orden-bajo > .menciones[hidden] { transition: none; } .mencion[data-estado=trabajando] .bola-ag { animation: none; } }

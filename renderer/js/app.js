@@ -57,7 +57,7 @@ import { crearCajon } from './cajon.js';
 import { esIdTarjetaApp } from './apps-core.js';
 import { crearTeclas, desplazar } from './teclas-hypr.js';
 import { contexto as contextoTeclado, resolver as resolverTecla, ciclo as cicloItems, ACCION_TABLERO } from './teclas-tablero.js';
-import { combo as comboTecla, accionDe as accionDeAtajo, puedeAqui as puedeAtajoAqui, vigente as vigenteAtajos, fijar as fijarAtajos } from './atajos.js';
+import { combo as comboTecla, accionDe as accionDeAtajo, puedeAqui as puedeAtajoAqui, vigente as vigenteAtajos, fijar as fijarAtajos, texto as textoAtajo, primera as primeraAtajo } from './atajos.js';
 import { itemsTablero, vecinoItem } from './externas-core.js';
 import { crearPaleta } from './paleta.js';
 import { crearVidrio } from './vidrio.js';
@@ -174,7 +174,21 @@ const consolas = crearConsolas({
   },
 });
 equipos = crearEquipos({ externas: () => externasUi, nodos: () => nodos, mundo: $('#mundo'), tablero, consolas, espacios, alCambiar: () => barra(), alGuardar: () => guardarLuego(), puedePodar: () => restaurado, paraleloDe: (id) => !!(paralelo && paralelo.deEquipo(id)), alComparar: (id) => paralelo && paralelo.comparar(paralelo.deEquipo(id)) });
-const barraOrden = crearBarra({ consolas, equipos: () => equipos.lista(), externas: () => (externasUi ? externasUi.vivas() : []) });
+// Actions the order bar lists under its agents (the bar is a palette): Relay from the agent the order goes to, the brake, and the full palette.
+const atajoDe = (id) => { try { return textoAtajo(primeraAtajo(id, vigenteAtajos())) || ''; } catch { return ''; } };
+function accionesBarra({ objetivo = [] } = {}) {
+  const r = [];
+  const o = objetivo.length === 1 && objetivo[0].puedeOrdenes === undefined && consolas.vivo(objetivo[0]) ? objetivo[0] : null;   // a console of Paddock
+  if (o && traspaso) {
+    const otras = consolas.ordenadas().filter((c) => c !== o && consolas.vivo(c)).slice(0, 2);
+    otras.forEach((d, i) => r.push({ id: 'relay-' + d.id, ic: 'traspaso', txt: S.orden.relay(o.nombre, d.nombre), atajo: i === 0 ? 'Ctrl R' : '', propio: true, fn: () => lanzarTraspaso(o, { consola: d }) }));
+    r.push({ id: 'relay-nueva', ic: 'traspaso', txt: S.orden.relayNueva(o.nombre), atajo: otras.length ? '' : 'Ctrl R', propio: true, fn: () => lanzarTraspaso(o, { agente: o.agente }) });
+  }
+  r.push({ id: 'pausa', ic: 'pausa', txt: document.body.classList.contains('hay-pausa') ? S.pausa.reanudar : S.pausa.pausar, atajo: atajoDe('pausa'), fn: () => alternarPausa() });
+  r.push({ id: 'paleta', ic: 'mira', txt: S.orden.abrirPaleta, atajo: atajoDe('paleta'), fn: () => paleta.abrir() });
+  return r;
+}
+const barraOrden = crearBarra({ consolas, equipos: () => equipos.lista(), externas: () => (externasUi ? externasUi.vivas() : []), acciones: accionesBarra });
 const ayuda = crearAyuda({ alTour: () => recorrido.abrir(), atajos: () => estado.ajustes.atajos || {},
   guardar: async (atajos) => { estado.ajustes = await window.paddock.ajustes.guardar({ atajos }); fijarAtajos(estado.ajustes.atajos); return estado.ajustes.atajos; } });
 
@@ -1018,7 +1032,7 @@ if (new URLSearchParams(location.search).get('prueba') === '1') {
     todas: () => consolas.ordenadas().map((c) => ({ id: c.id, nombre: c.nombre, agente: c.agente.id, estado: c.estado, pty: c.pty, sessionId: c.sessionId, pendiente: c.pendiente, cola: c.cola.cantidad, caja: c.caja })),
     adoptar: () => { creadas.length = 0; consolas.ordenadas().forEach((c) => creadas.push(c)); return creadas.length; },
     cerrarConsolas: () => { consolas.cerrarTodas(); creadas.length = 0; },
-    barraEscribir: (t) => barraOrden.escribir(t),
+    barraEscribir: (t) => barraOrden.escribir(t), barraModo: () => barraOrden.modo, barraDestino: () => barraOrden.destino, barraEnfocar: () => barraOrden.enfocar(),
     barraTexto: () => barraOrden.campo.value,
     barraEnfocada: () => barraOrden.enfocada,
     enfocadaId: () => (consolas.enfocada ? consolas.enfocada.id : null),
