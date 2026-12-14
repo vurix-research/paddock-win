@@ -12,7 +12,7 @@ const { spawn } = require('child_process');
 
 const MODOS = ['off', 'command', 'api', 'local'];
 const MAX_AUDIO = 25 * 1024 * 1024; // OpenAI's own limit for one file
-const VOZ_DEFECTO = Object.freeze({ modo: 'off', comando: '', url: 'https://api.openai.com/v1', modelo: 'whisper-1', idioma: '' });
+const VOZ_DEFECTO = Object.freeze({ modo: 'off', comando: '', url: 'https://api.openai.com/v1', modelo: 'whisper-1', idioma: 'en' });
 
 const texto = (v, max) => (typeof v === 'string' && v.length <= max && !v.includes('\0') ? v.trim() : null);
 

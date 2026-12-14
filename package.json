@@ -2,7 +2,7 @@
   "name": "paddock-terminal-dashboard",
   "productName": "Paddock-Terminal-Dashboard",
   "desktopName": "paddock-terminal-dashboard.desktop",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "Paddock-Terminal-Dashboard: one board for all your terminal AI agents. See who is working, who needs you and who is done, and jump to the real terminal.",
   "main": "main/index.js",
   "license": "MIT",
