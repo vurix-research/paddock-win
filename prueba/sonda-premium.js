@@ -67,7 +67,7 @@ app.whenReady().then(async () => {
     await hasta(async () => (await js('__paddock.estados()')).every((c) => c.pty));
     await espera(1500);
     await js('__paddock.encuadrar && __paddock.encuadrar()'); await espera(800);
-    const pasos = require('./sonda-premium-pasos.js');
+    const pasos = require(process.env.PADDOCK_SONDA_PASOS || './sonda-premium-pasos.js');
     await pasos({ win, js, ok, foto, espera, hasta, CROMO });
     const c = await js(CROMO);
     ok(c.enc.length === 0, `chrome: ${c.n} blocks, none overlapping${c.enc.length ? ' → ' + c.enc.join(', ') : ''}`);

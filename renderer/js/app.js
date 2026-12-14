@@ -60,6 +60,7 @@ import { contexto as contextoTeclado, resolver as resolverTecla, ciclo as cicloI
 import { combo as comboTecla, accionDe as accionDeAtajo, puedeAqui as puedeAtajoAqui, vigente as vigenteAtajos, fijar as fijarAtajos } from './atajos.js';
 import { itemsTablero, vecinoItem } from './externas-core.js';
 import { crearPaleta } from './paleta.js';
+import { crearVidrio } from './vidrio.js';
 import { iniciarDesencimar } from './desencimar-ui.js';
 import { iniciarRepos } from './repos-ui.js';
 import { restaurarTablero } from './restaurar-ui.js';
@@ -106,8 +107,11 @@ async function ponerFondo(archivo) {
 const ponerTema = (t) => { document.documentElement.classList.toggle('claro', t === 'claro'); document.documentElement.style.colorScheme = t === 'claro' ? 'light' : 'dark'; };
 ponerTema(estado.ajustes.tema);
 ponerFondo(estado.ajustes.fondo);
-const ponerVidrio = (v) => document.documentElement.classList.toggle('sin-vidrio', v === false);   // rendimiento.css turns the blur off
+// Glass off (low-power mode): rendimiento.css and 31-liquid-glass.css go solid, and vidrio.js builds no lens filters.
+let vidrio = null;
+const ponerVidrio = (v) => { document.documentElement.classList.toggle('sin-vidrio', v === false); if (vidrio) vidrio.refrescar(); };
 ponerVidrio(estado.ajustes.vidrio);
+vidrio = crearVidrio({ activo: () => !document.documentElement.classList.contains('sin-vidrio') });
 const ponerPizarra = (v) => document.body.classList.toggle('con-pizarra', !!v);   // Whiteboard tools in the left toolbar
 ponerPizarra(estado.ajustes.pizarra);
 
@@ -1001,6 +1005,7 @@ if (new URLSearchParams(location.search).get('prueba') === '1') {
     extIds: () => externasUi.tarjetas().map((c) => c.id), equipoExt: (extId, eqId) => { const c = externasUi.porId(extId); if (c) equipos.asignarExt(c, eqId); return !!c; }, extCaja: (extId) => { const c = externasUi.porId(extId); return c ? { ...c.caja, equipo: c.equipo } : null; },
     relay: (a, b, ms) => { relay.mostrar(consolas.porId(a), consolas.porId(b), ms); return relay.cuantas(); }, relayN: () => relay.cuantas(), hilosN: () => hilos.cuantos(), hilosUsos: () => [...hilos.usos()],
     cantidad: () => consolas.lista().length,
+    vidrio: () => ({ filtros: vidrio.filtros(), paneles: vidrio.paneles(), conLente: vidrio.conLente(), roto: vidrio.roto }), ponerVidrio: (v) => ponerVidrio(v),
     // In the zoomed-out simple view a header part may be hidden: then the nearest visible ancestor (the header) is measured.
     rect: (i, sel) => { let e = creadas[i].el.querySelector(sel); while (e && !e.getClientRects().length && e.parentElement) e = e.parentElement; const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; },
     boton: (i, n) => creadas[i].el.querySelectorAll('.b-cab')[n].click(),
