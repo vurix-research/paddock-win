@@ -34,6 +34,7 @@ export const ACCIONES = [
   { id: 'barraOrden', grupo: 'app', defecto: ['/', 'Ctrl+Shift+B'] },
   { id: 'paleta', grupo: 'app', defecto: ['Ctrl+K', 'Ctrl+Shift+E'], siempre: true },
   { id: 'ajustes', grupo: 'app', defecto: ['Ctrl+,'], siempre: true },
+  { id: 'radio', grupo: 'app', defecto: ['I', 'Ctrl+I', 'Ctrl+Shift+I'] },
   { id: 'ayuda', grupo: 'app', defecto: ['?'] },
 ];
 export const IDS = ACCIONES.map((a) => a.id);

@@ -44,7 +44,7 @@ export const S = {
     menuTablero: 'Add here', vista: 'Preview', vistaSub: 'A page served on this computer or an .html file',
   },
   barra: {
-    necesitanTitulo: 'Jump to the next console that needs you, in Paddock or outside (N)',
+    necesitanTitulo: 'Open the Radio: answer what your agents ask, without opening the terminal (I)',
     necesitan: (n) => plural(n, 'needs you', 'need you'),
     activas: 'active',
     atajosNombre: 'Shortcuts', nuevaConsola: 'New terminal: Shell, Claude Code, Codex or Gemini (Ctrl+T opens Claude Code right away; Ctrl+Shift+T lets you pick)', nuevoAgente: 'New agent: any other AI you added, or add one (Ctrl+Shift+A)', ajustes: 'Settings (Ctrl+,)',
@@ -94,6 +94,22 @@ export const S = {
     pie: { elegir: 'choose', destino: 'one agent or all', mencionar: 'mention', cerrar: 'close' },
     relay: (a, b) => `Relay: pass the context of ${a} to ${b}`, relayNueva: (a) => `Relay: ${a} to a new session`,
     abrirPaleta: 'Command palette',
+  },
+
+  // ---- Radio: the tray with everything the agents ask (radio.js)
+  radio: {
+    titulo: 'Radio', sub: 'Everything your agents are asking, in one place', cerrar: 'Close',
+    esperando: (n) => plural(n, '1 waiting', `${n} waiting`),
+    permiso: 'Permission', pregunta: 'Question', pidePermiso: 'Asks for permission', pidePregunta: 'Asks you a question',
+    nadie: 'Nobody is waiting', nadieSub: 'When an agent asks for something it shows up here.',
+    si: 'Yes', no: 'No', escribir: 'Reply', abrir: 'Open terminal', enviar: 'Send',
+    campo: 'Write your answer', campoEsc: 'Write what it should do instead',
+    enviada: 'Sent', enviadaLarga: 'Answer sent. Waiting for the agent to take it.',
+    soloLectura: 'This session was not started with paddock-run: answer it in its terminal.',
+    masPreguntas: (n) => `${plural(n, '1 more question', `${n} more questions`)} after this one: open the terminal to answer them.`,
+    ultimasLineas: 'Last lines of the terminal',
+    fallo: (n) => `The answer did not reach ${n}. Open its terminal.`,
+    pie: { mover: 'move', si: 'yes', no: 'no', opcion: 'pick', escribir: 'reply', abrir: 'open', cerrar: 'close' },
   },
 
   // ---- third parties: the ? boxes next to Groq, the local voice model and Notion (panel.js › ayudaTercero)
@@ -248,7 +264,7 @@ export const S = {
       cerrarConsola: 'Close the console', modoFoco: 'Focus mode', siguiente: 'Next that needs you', externa: 'Outside card that needs you', pausa: 'Pause all / Resume all',
       agrupar: 'Group into a team', cerrarTarjeta: 'Close the focused card', expandir: 'Card fills Paddock', achicar: 'Back to the board', agrandar: 'Enlarge / restore the card',
       ordenar: 'Sort cards by state', dibujar: 'Draw', encuadrar: 'Fit everything', zoomMas: 'Zoom in', zoomMenos: 'Zoom out', mapa: 'Pit wall',
-      barraOrden: 'Order bar', paleta: 'Search everything', ajustes: 'Settings', ayuda: 'This help',
+      barraOrden: 'Order bar', paleta: 'Search everything', ajustes: 'Settings', ayuda: 'This help', radio: 'Radio',
     },
     desc: {
       nuevaClaude: 'Right away, in the current folder', panelTerminal: 'Shell, Claude Code, Codex, Gemini', shell: 'Same folder, no questions',
@@ -256,6 +272,7 @@ export const S = {
       siguiente: 'The one waiting longest first', externa: 'A Claude session in another terminal', pausa: 'Freezes every console in Paddock', agrupar: 'The selected consoles',
       cerrarTarjeta: 'A console asks first', expandir: 'Like Super+D', achicar: 'Leaves focus mode', agrandar: 'Also: double-click its header', ordenar: 'Undo in the notice',
       dibujar: 'Pencil on the board', mapa: 'Every console of every space', barraOrden: 'Type an order to a console', paleta: 'Actions, consoles, notes, agents',
+      radio: 'Answer what the agents ask, without opening the terminal',
     },
     titulo: 'Your shortcuts', ayuda: 'Click a key to change it, + to add another. Plain keys work on the board; Ctrl+Shift keys also inside a terminal; Ctrl keys outside a terminal.',
     agregar: 'Add a key', presiona: 'Press the new keys… (Esc cancels)', quitar: (k) => `Remove ${k}`, cambiar: (k) => `Change ${k}`, sinTecla: 'No key',

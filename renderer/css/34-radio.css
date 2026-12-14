@@ -1,0 +1,51 @@
+/* Radio (js/radio.js): the tray with everything the agents ask. Glass panel under the order bar; the list on the left, the request on the right.
+   Heights on the grid: header 48, rows 48, footer 32. */
+.radio { position: fixed; z-index: 60; top: 104px; left: 50%; width: min(760px, calc(100vw - 180px)); max-height: min(520px, calc(100vh - 200px)); translate: -50% 0;
+  display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radio-vidrio); color: var(--tx); outline: none; }
+.radio[hidden] { display: none; }
+.radio:not([hidden]) { animation: vidrio-abrir var(--t-abrir) var(--resorte); }
+.radio-cab { flex: none; height: 48px; display: flex; align-items: center; gap: var(--e-2); padding: 0 var(--e-3) 0 var(--e-4); }
+.radio-cab h2 { margin: 0; font: 600 var(--fs-16)/24px var(--sans); letter-spacing: -0.01em; }
+.radio-cuenta { font: 500 var(--fs-12)/1 var(--num); font-variant-numeric: tabular-nums; color: var(--tx-2); }
+.radio .hueco { flex: 1; }
+.radio-cuerpo { flex: 1; min-height: 0; display: grid; grid-template-columns: 240px minmax(0, 1fr); border-top: 0.5px solid var(--borde); border-bottom: 0.5px solid var(--borde); }
+.radio.vacia .radio-cuerpo { grid-template-columns: minmax(0, 1fr); }
+.radio.vacia .radio-lista { display: none; }
+.radio-lista { overflow-y: auto; scrollbar-width: none; padding: var(--e-2); display: flex; flex-direction: column; gap: 2px; border-right: 0.5px solid var(--borde); }
+.radio-fila { flex: none; height: 48px; display: flex; align-items: center; gap: var(--e-2); padding: 0 10px; border-radius: var(--radio-fila); text-align: left; color: var(--tx); }
+.radio-fila:hover, .radio-fila.sel { background: rgba(255, 255, 255, 0.07); }
+html.claro .radio-fila:hover, html.claro .radio-fila.sel { background: rgba(0, 0, 0, 0.06); }
+.radio-fila.enviada { opacity: 0.55; }
+.radio-quien { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.radio-quien b { font: 600 var(--fs-13)/16px var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.radio-quien small { font: 500 var(--fs-11)/14px var(--sans); color: var(--acento-texto); }
+.radio-fila.enviada .radio-quien small { color: var(--tx-2); }
+.radio-hace { flex: none; font: 500 var(--fs-11)/1 var(--num); font-variant-numeric: tabular-nums; color: var(--tx-3); }
+.radio-detalle { min-width: 0; overflow-y: auto; scrollbar-width: thin; padding: var(--e-4); display: flex; flex-direction: column; gap: var(--e-2); }
+.radio-de { display: flex; align-items: center; gap: var(--e-2); min-width: 0; }
+.radio-de b { font: 600 var(--fs-13)/16px var(--sans); }
+.radio-de small { font: 400 var(--fs-12)/16px var(--sans); color: var(--tx-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.radio-tipo { font: 600 var(--fs-11)/16px var(--sans); color: var(--acento-texto); }
+.radio-texto { margin: 0; font: 400 var(--fs-13)/20px var(--sans); overflow-wrap: anywhere; }
+.radio-codigo { margin: 0; padding: var(--e-2) var(--e-3); border-radius: 8px; background: var(--mat-solido, #0b0b0c); border: 0.5px solid var(--borde); font: 400 var(--fs-12)/18px var(--mono); color: var(--tx);
+  white-space: pre-wrap; overflow-wrap: anywhere; max-height: 168px; overflow-y: auto; scrollbar-width: thin; }
+.radio-codigo.terminal { color: var(--tx-2); }
+.radio-ops { margin: 0; padding-left: var(--e-5); font: 400 var(--fs-13)/20px var(--sans); }
+.radio-ops small { color: var(--tx-2); font-size: var(--fs-12); }
+.radio-nota { font: 400 var(--fs-12)/16px var(--sans); color: var(--tx-2); }
+.radio-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); margin-top: auto; padding-top: var(--e-2); }
+.radio-boton { height: 32px; display: inline-flex; align-items: center; gap: var(--e-2); padding: 0 var(--e-3) 0 var(--e-2); border-radius: 8px; background: var(--hover-2); color: var(--tx); font: 500 var(--fs-13)/1 var(--sans);
+  max-width: 100%; transition: background-color 0.15s var(--ease); }
+.radio-boton > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.radio-boton:hover { background: color-mix(in srgb, var(--tx) 16%, transparent); }
+.radio-boton.principal { background: var(--acento-solido); color: var(--sobre-acento); }
+.radio-boton.principal:hover { background: var(--acento-solido-hover); }
+.radio-boton.principal kbd { background: rgba(0, 0, 0, 0.22); color: inherit; border-color: transparent; }
+.radio-campo { flex: 1; min-width: 160px; height: 32px; padding: 0 var(--e-3); border-radius: 8px; border: 0.5px solid var(--borde-2); background: var(--mat-solido, #0b0b0c); color: var(--tx); font: 400 var(--fs-13)/1 var(--sans); outline: none; }
+.radio-campo:focus { border-color: var(--acento); }
+.radio-nadie { flex: 1; min-height: 168px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--e-1); color: var(--tx-2); text-align: center; }
+.radio-nadie b { font: 600 var(--fs-13)/20px var(--sans); color: var(--tx); }
+.radio-nadie small { font: 400 var(--fs-12)/16px var(--sans); }
+.radio-pie { flex: none; height: 32px; display: flex; align-items: center; gap: 6px; padding: 0 var(--e-4); font: 500 var(--fs-11)/1 var(--sans); color: var(--tx-2); white-space: nowrap; overflow: hidden; }
+.radio-pie span { margin-right: var(--e-2); }
+@media (max-width: 760px) { .radio { width: calc(100vw - 32px); } .radio-cuerpo { grid-template-columns: 168px minmax(0, 1fr); } }

@@ -20,6 +20,7 @@ import { crearEquipos } from './teams.js';
 import { crearPresets } from './presets.js';
 import { crearMapa } from './missionmap.js';
 import { crearPrioridad } from './prioridad.js';
+import { crearRadio } from './radio.js';
 import { crearAusenciaUi } from './ausencia.js';
 import { crearOrquestador } from './orquestador.js';
 import { crearMenuCab } from './menucab.js';
@@ -125,6 +126,7 @@ let plan = null, usoPanel = null, gitUi = null, diffUi = null, paralelo = null;
 let nodos = null, diagramas = null, memoria = null, notaBoveda = null, destino = null, ofertasVista = null;
 let aplicarInterfaz = null, guia = null;   // Customize's aplicar, once it exists (the top bar is drawn before it)
 let externasUi = null; // Outside Claude sessions (cards on the board)
+let radio = null;   // the tray with everything the agents ask (radio.js)
 let prioridad = null; // the "needs you" strip, Sort and calm cards (prioridad.js)
 let avisoNuevas = null, avisosListos = false; // a pill for new cards outside the view (only after the start-up restore)
 const tablero = crearTablero({
@@ -614,6 +616,39 @@ function encuadreDeArranque() {
 }
 presets = crearPresets({ consolas, espacios, tablero, selector, equipos, encuadrar: () => encuadrarTodo() });
 mapa = crearMapa({ consolas, espacios, equipos, home, alIr: (c) => (externasUi.tarjetas().includes(c) ? saltarAExterna(c) : consolas.irA(c)), loops, externas: externasUi, alOrdenar: () => ordenarTablero() });
+// Radio: every pending permission or question in one tray, answered without opening the terminal. Keys go by the road each card already
+// uses: the pty of a Paddock console, paddock-run for an outside session.
+const carpetaCorta = (r) => String(r || '').replace(/\/+$/, '').split('/').pop() || '';
+const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
+radio = crearRadio({
+  fuentes: () => ({
+    consolas: consolas.lista().map((c) => ({ id: c.id, nombre: c.nombre, color: c.color, proyecto: carpetaCorta(c.proyecto || c.cwd), agente: c.agente, estado: c.congelada ? 'pausada' : c.estado, mensaje: c.mensaje, desde: c.desde,
+      vivo: consolas.vivo(c), lineas: c.estado === 'necesita' ? (() => { try { return consolas.leerLineas(c, 10).filter((l) => l.trim()); } catch { return []; } })() : [] })),
+    externas: externasUi ? externasUi.tarjetas().map((c) => ({ id: c.id, nombre: c.nombre, color: c.color, proyecto: carpetaCorta(c.proyecto || c.carpeta), estado: c.estado, desde: c.desde, fin: c.fin, tipo: c.tipo, puedeOrdenes: c.puedeOrdenes, pedido: c.vista && c.vista.pedido })) : [],
+  }),
+  enviar: async (item, pasos) => {
+    if (item.origen === 'consola') {
+      const c = consolas.porId(item.id);
+      if (!c || !consolas.vivo(c) || c.estado !== 'necesita') return false;
+      for (const [k, p] of pasos.entries()) {
+        if (k) await esperar(260);   // the agent needs a moment to leave its prompt before the text arrives
+        if (!consolas.vivo(c)) return false;
+        if (p.tipo === 'tecla') window.paddock.pty.escribir(c.pty, p.dato); else if (consolas.enviar(c, p.dato) === 'rechazada') return false;
+      }
+      return true;
+    }
+    const c = externasUi.porId(item.id);
+    if (!c || c.fin || !c.puedeOrdenes || c.estado !== 'necesita') return false;
+    for (const [k, p] of pasos.entries()) {
+      if (k) await esperar(260);
+      const r = await window.paddock.externas.enviar(c.id, p.dato, ...(p.tipo === 'tecla' ? ['keys'] : [])).catch(() => null);
+      if (!r || !r.ok) return false;
+    }
+    return true;
+  },
+  abrir: (item) => { if (item.origen === 'consola') { const c = consolas.porId(item.id); if (c) consolas.irA(c); } else { const c = externasUi.porId(item.id); if (c) saltarAExterna(c); } },
+  avisar: (t, tipo) => avisoT4(t, tipo, 6000),
+});
 prioridad = crearPrioridad({
   items: () => mapa.items({ mensajes: false }), alIr: irACarta, consolas, externas: externasUi, equipos, tablero, contenedor: $('#tablero'),
   nodosActivos: () => (nodos ? nodos.lista().filter((n) => n.espacio === espacios.activo) : []),
@@ -729,7 +764,7 @@ $('#activas').addEventListener('click', alternarMapa);
 $('#b-pausa').addEventListener('click', () => alternarPausa());   // the "N active" pill opens the Pit wall
 // The counter also counts outside cards that are not agents yet (a new Claude asking to trust its folder); the queue skips them, so jump there.
 const saltarANecesitaSuelta = () => { const c = externasUi.tarjetas().find((t) => t.estado === 'necesita' && !t.fin); if (c) saltarAExterna(c); return !!c; };
-$('#necesitan').addEventListener('click', () => saltarSiguiente() || saltarANecesitaSuelta());
+$('#necesitan').addEventListener('click', () => radio.alternar());   // the pill opens the Radio; N still jumps to the next that needs you
 $('#retomar-todas').addEventListener('click', () => consolas.retomarTodas());
 $('#b-ayuda').addEventListener('click', () => ayuda.abrir());
 // Click on a notification: that outside card (where its answer buttons are), or the next one that needs you.
@@ -810,6 +845,7 @@ const ctxPaleta = {
   nodo: (t) => nodos.nuevo(t), dibujar: () => nodos.usar('lapiz'), imagen: () => pedirImagen(), vista: () => nodos.vista(''), musica: () => nodos.musica(), widget: (w) => nodos.widget(w),
   app: () => menuApps(innerWidth / 2 - 140, innerHeight / 3), hayPausa: () => document.body.classList.contains('hay-pausa'), alternarPausa, saltarSiguiente,
   layouts: () => presets.abrir($('#b-presets')), encuadrar: () => encuadrarTodo(), barraOrden: () => barraOrden.enfocar(), nuevoEspacio,
+  radio: () => radio.abrir(),
   mapa: () => { if (!mapa.abierto) alternarMapa(); }, memoria: () => { rendimiento.cerrar(); memoria.abrir(); }, uso: () => { rendimiento.cerrar(); usoPanel.abrir(); }, sistema: () => rendimiento.abrir(),
   personalizar: () => interfaz.abrir(), ajustes: (tab) => { if (!tab) { if (!panel.abierto) alternarAjustes(); return; } mapa.cerrar(); usoPanel.cerrar(); memoria.cerrar(); rendimiento.cerrar(); panel.abrirEn(tab); },
   ayuda: (p) => ayuda.abrir(p), recorrido: () => recorrido.abrir(),
@@ -946,6 +982,7 @@ const HACER_ATAJO = {
   agrupar: () => equipos.agrupar({ renombrar: true }), ordenar: () => ordenarTablero(), dibujar: () => nodos.usar('lapiz'),
   encuadrar: () => encuadrarTodo(), zoomMas: () => tablero.zoomPaso(1.25), zoomMenos: () => tablero.zoomPaso(1 / 1.25), mapa: () => alternarMapa(),
   barraOrden: () => barraOrden.enfocar(), paleta: () => paleta.alternar(), ajustes: () => alternarAjustes(), ayuda: () => ayuda.abrir(),
+  radio: () => radio.alternar(),
 };
 function correrAtajo(id, e) {
   if (ACCION_TABLERO[id]) return correrTablero({ accion: ACCION_TABLERO[id] }, e);
@@ -978,6 +1015,7 @@ addEventListener('keydown', (e) => {
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' || e.defaultPrevented || (document.activeElement && document.activeElement.closest('.xterm, input'))) return;
   if (document.querySelector('.velo-dialogo, .flotante')) return;
+  if (radio && radio.abierto) { radio.cerrar(); return; }
   if (nodos && nodos.herramienta && nodos.herramienta !== 'seleccionar') { nodos.usar('seleccionar'); return; }   // Esc = Select (the rail has no Select button)
   if (consolas.enFoco || externasUi.enFoco) { salirDeFoco(); return; }
   if (equipos.seleccion.length) { equipos.limpiar(); return; }
@@ -1032,6 +1070,7 @@ if (new URLSearchParams(location.search).get('prueba') === '1') {
     todas: () => consolas.ordenadas().map((c) => ({ id: c.id, nombre: c.nombre, agente: c.agente.id, estado: c.estado, pty: c.pty, sessionId: c.sessionId, pendiente: c.pendiente, cola: c.cola.cantidad, caja: c.caja })),
     adoptar: () => { creadas.length = 0; consolas.ordenadas().forEach((c) => creadas.push(c)); return creadas.length; },
     cerrarConsolas: () => { consolas.cerrarTodas(); creadas.length = 0; },
+    radio: () => ({ abierto: radio.abierto, items: radio.items().map((i) => ({ clave: i.clave, nombre: i.nombre, tipo: i.tipo, texto: i.texto, puede: i.puede })) }), radioAbrir: () => radio.abrir(), radioCerrar: () => radio.cerrar(), radioHacer: (a) => radio.hacer(a),
     barraEscribir: (t) => barraOrden.escribir(t), barraModo: () => barraOrden.modo, barraDestino: () => barraOrden.destino, barraEnfocar: () => barraOrden.enfocar(),
     barraTexto: () => barraOrden.campo.value,
     barraEnfocada: () => barraOrden.enfocada,

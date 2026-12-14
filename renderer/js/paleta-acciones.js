@@ -4,7 +4,7 @@
 import { S } from './strings.js';
 import { primera, texto, vigente } from './atajos.js';
 // palette action → shortcut action (atajos.js): its hint shows the key the person uses now, not the factory one
-const DE_ATAJO = { terminal: 'panelTerminal', claude: 'nuevaClaude', shell: 'shell', agente: 'panelAgente', dibujar: 'dibujar', pausa: 'pausa', siguiente: 'siguiente', encuadrar: 'encuadrar', orden: 'barraOrden', mapa: 'mapa', ajustes: 'ajustes', atajos: 'ayuda' };
+const DE_ATAJO = { terminal: 'panelTerminal', claude: 'nuevaClaude', shell: 'shell', agente: 'panelAgente', dibujar: 'dibujar', pausa: 'pausa', siguiente: 'siguiente', encuadrar: 'encuadrar', orden: 'barraOrden', mapa: 'mapa', radio: 'radio', ajustes: 'ajustes', atajos: 'ayuda' };
 
 const P = S.paleta;
 // { id, txt, sub?, claves?, atajo?, ic, hacer(ctx), si?(ctx) }. txt may be a function of ctx (Pause all / Resume all).
@@ -40,6 +40,7 @@ export const ACCIONES = [
   { id: 'comparar-paralelo', txt: S.paralelo.compararPaleta, sub: S.paralelo.compararSub, claves: S.paralelo.paletaClaves, ic: 'rama', hacer: (c) => c.compararParalelo(), si: (c) => typeof c.hayParalelo === 'function' && c.hayParalelo() },
   { id: 'espacio-nuevo', txt: P.espacioNuevo, claves: 'workspace tab new', ic: 'mas', hacer: (c) => c.nuevoEspacio() },
   // panels
+  { id: 'radio', txt: S.radio.titulo, sub: S.radio.sub, claves: 'radio inbox permissions questions answer waiting needs you', atajo: 'I', ic: 'ondas', hacer: (c) => c.radio() },
   { id: 'mapa', txt: S.riel.mapa, sub: P.mapaSub, claves: 'mission map every console state', atajo: 'M', ic: 'pulso', hacer: (c) => c.mapa() },
   { id: 'memoria', txt: S.riel.memoria, sub: P.memoriaSub, claves: 'claude.md project memory brain', ic: 'cerebro', hacer: (c) => c.memoria() },
   { id: 'uso', txt: S.riel.uso, sub: P.usoSub, claves: 'tokens limits plan usage', ic: 'barras', hacer: (c) => c.uso() },

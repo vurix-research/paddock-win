@@ -52,6 +52,7 @@ module.exports = async function pasos({ win, js, ok, foto, espera }) {
   console.log('M4 order bar as a palette:');
   await js('__paddock.enfocarId(__paddock.estados()[0].id)'); await espera(200);
   await js('__paddock.barraEnfocar()'); await espera(900);
+  for (let k = 0; k < 20 && (await js(`document.querySelector('.menciones').getAnimations().length`)); k++) await espera(200);   // the spring ends late without a GPU
   const m4 = await js(`(() => { const p = document.querySelector('.orden-pildora'), l = document.querySelector('.menciones'), r = p.getBoundingClientRect(), lr = l.getBoundingClientRect(), chip = document.querySelector('.orden-chip');
     return { alto: r.height, radio: getComputedStyle(p).borderRadius, modo: __paddock.barraModo(), oculta: l.hidden, grupos: [...l.querySelectorAll('.titulo-sec')].map((e) => e.textContent), agentes: l.querySelectorAll('.mencion:not(.accion-m)').length,
       acciones: [...l.querySelectorAll('.accion-m')].map((e) => e.dataset.accion), teclas: l.querySelectorAll('.mencion kbd').length, pie: !!l.querySelector('.orden-pie kbd'), chip: chip && !chip.hidden ? chip.textContent : '', bola: !!(chip && chip.querySelector('.bola-ag')),
@@ -81,4 +82,48 @@ module.exports = async function pasos({ win, js, ok, foto, espera }) {
   tecla('Escape'); await espera(300);
   ok(await js(`document.querySelector('.menciones').hidden`), 'Esc closes the panel');
   tecla('Escape'); await espera(200);
+
+  console.log('F1 Radio:');
+  const ids = (await js('__paddock.estados()')).map((c) => c.id);
+  const hook = async (consola, estado, mensaje) => { win.webContents.send('hook:evento', { consola, estado, mensaje, evento: 'Notification' }); await espera(200); };
+  await hook(ids[0], 'necesita', 'Claude needs your permission to use Bash');
+  await espera(1100);
+  await hook(ids[1], 'necesita', 'Claude has a question: which branch should I use?');
+  const cont = await js('__paddock.contador()');
+  ok(cont.visible && cont.n === '2', `the pill counts who needs you (${cont.n})`);
+  await js(`document.querySelector('#necesitan').click()`); await espera(1300);
+  const r1 = await js(`(() => { const e = document.querySelector('.radio'), b = e.getBoundingClientRect(), p = document.querySelector('.orden-pildora').getBoundingClientRect();
+    return { abierto: !e.hidden, filas: [...e.querySelectorAll('.radio-fila b')].map((x) => x.textContent), tipos: [...e.querySelectorAll('.radio-fila small')].map((x) => x.textContent), cuenta: e.querySelector('.radio-cuenta').textContent,
+      botones: [...e.querySelectorAll('.radio-acciones kbd')].map((x) => x.textContent), texto: (e.querySelector('.radio-texto') || {}).textContent, lineas: !!e.querySelector('.radio-codigo.terminal'), pie: e.querySelector('.radio-pie').textContent,
+      bajoBarra: b.top >= p.bottom, enVentana: b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight, fondo: getComputedStyle(e).backdropFilter, lente: !!e.style.getPropertyValue('--lente'), foco: document.activeElement === e,
+      desborda: [...e.querySelectorAll('.radio-fila, .radio-pie, .radio-cab')].some((x) => x.scrollWidth > x.clientWidth + 1) }; })()`);
+  const nombres = (await js('__paddock.estados()')).map((c) => c.nombre);
+  ok(r1.abierto && r1.filas.join() === [nombres[0], nombres[1]].join() && r1.cuenta === '2 waiting', `the pill opens the Radio; longest wait first: ${r1.filas.join(', ')} (${r1.cuenta})`);
+  ok(r1.tipos.join() === 'Permission,Question', `kind of each request: ${r1.tipos.join(', ')}`);
+  ok(r1.botones.join() === 'S,N,R,Enter' && /permission to use Bash/.test(r1.texto) && r1.lineas, `the request in view shows its text, the last lines of its terminal and the keys ${r1.botones.join(' ')}`);
+  ok(r1.bajoBarra && r1.enVentana && !r1.desborda && r1.foco, 'the tray opens under the order bar, inside the window, nothing clipped, with the keyboard');
+  ok(/blur/.test(r1.fondo) && r1.lente, `the tray is glass with its lens (${r1.fondo.slice(0, 40)}…)`);
+  await foto(win, 'sonda-4-radio.png');
+  const tk = (keyCode) => { win.webContents.sendInputEvent({ type: 'keyDown', keyCode }); win.webContents.sendInputEvent({ type: 'char', keyCode }); win.webContents.sendInputEvent({ type: 'keyUp', keyCode }); };
+  // S: key "1" goes to the terminal of the first one (the sim is `cat`: the terminal echoes it)
+  const antes0 = await js('__paddock.texto(0)');
+  tk('s'); await espera(700);
+  const tras0 = await js('__paddock.texto(0)');
+  ok(!/\n1\n/.test(antes0) && tras0.replace(/\n+$/, '') === antes0.replace(/\n+$/, '') + '\n1', 'S sends the key 1 to that terminal, and nothing else');
+  tk('s'); await espera(400);
+  ok((await js('__paddock.texto(0)')) === tras0, 'a second S on a request already answered sends nothing');
+  const r2 = await js(`(() => { const e = document.querySelector('.radio'); return { sel: e.querySelector('.radio-fila.sel b').textContent, enviada: e.querySelector('.radio-fila.enviada b').textContent, botones: [...e.querySelectorAll('.radio-acciones kbd')].map((x) => x.textContent) }; })()`);
+  ok(r2.sel === nombres[1] && r2.enviada === nombres[0] && r2.botones.join() === 'R,Enter', `it moves on to the next one (${r2.sel}); a question offers only ${r2.botones.join(' ')}`);
+  // R: a written answer
+  tk('r'); await espera(300);
+  ok(await js(`document.activeElement.classList.contains('radio-campo')`), 'R opens the field to write the answer');
+  for (const ch of 'main') { tk(ch); await espera(30); }
+  win.webContents.sendInputEvent({ type: 'keyDown', keyCode: 'Enter' }); win.webContents.sendInputEvent({ type: 'keyUp', keyCode: 'Enter' }); await espera(1200);
+  ok(/main/.test(await js('__paddock.texto(1)')), 'the written answer reaches the terminal of that agent');
+  await hook(ids[0], 'trabajando', ''); await hook(ids[1], 'trabajando', ''); await espera(900);
+  const r3 = await js(`(() => { const e = document.querySelector('.radio'); return { vacia: e.classList.contains('vacia'), texto: (e.querySelector('.radio-nadie b') || {}).textContent }; })()`);
+  ok(r3.vacia && r3.texto === 'Nobody is waiting', `once they are answered: "${r3.texto}"`);
+  await espera(1800);
+  ok(await js(`document.querySelector('.radio').hidden`), 'and the tray closes by itself');
+  await hook(ids[0], 'listo', ''); await hook(ids[1], 'listo', '');
 };
